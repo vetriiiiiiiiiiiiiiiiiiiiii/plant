@@ -1,3 +1,4 @@
+import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import type { Locale } from '@/lib/i18n';
@@ -23,8 +24,9 @@ export default async function Contact({ params, searchParams }: { params: Promis
         <div className="art-bg" style={{ position: 'absolute', inset: 0, zIndex: -1, opacity: 0.5 }}><ContourArt seed={5} /></div>
         <div className="wrap contact-grid">
           <div className="contact-intro">
-            <p className="eyebrow" data-reveal>{c.hero.label}</p>
+            <p className="eyebrow" data-reveal>{c.hero.label}<ArPair en={c.hero.label} lang={lang} /></p>
             <Split as="h1" text={c.hero.title} className="display" lang={lang} id="ch" />
+            <ArPair en={c.hero.title} lang={lang} className="title-ar page-ar" />
             <p className="lede" data-reveal style={{ marginTop: 28, ['--d' as string]: '0.3s' }}>{c.hero.sub}</p>
             <dl className="contact-meta" data-reveal>
               <div>

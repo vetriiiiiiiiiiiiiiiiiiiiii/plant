@@ -891,3 +891,24 @@ html[lang='en'] .hero-title { max-width: none; font-weight: 600; }
 html[lang='en'] .hero-title .hero-l1, html[lang='en'] .hero-title em { white-space: nowrap; }
 @media (max-width: 640px) { html[lang='en'] .hero-title .hero-l1, html[lang='en'] .hero-title em { white-space: normal; } }
 html[lang='en'] .hero-title { font-size: calc(clamp(42px, 7vw, 128px) * var(--display-scale)); }
+
+/* ---------------------------------------------------------------------
+   Arabic alongside English (EN pages only). Ruqʿah calligraphy for the
+   display Arabic; text is the site's own Arabic translation.
+   --------------------------------------------------------------------- */
+.hero-ar { font-family: var(--font-ruqaa), var(--font-naskh), serif; font-weight: 700; color: var(--gold-hi);
+  font-size: calc(clamp(30px, 3.6vw, 64px) * var(--display-scale)); line-height: 1.5; margin-top: 18px; margin-bottom: -18px;
+  text-align: left; direction: rtl; display: block; width: fit-content; opacity: 0.92;
+  clip-path: inset(0 0 0 100%); animation: ar-write 1.6s cubic-bezier(.6,.05,.25,1) 0.25s forwards; }
+@keyframes ar-write { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-ar { animation: none; clip-path: none; } }
+.ar-pair { font-family: var(--font-ruqaa), var(--font-naskh), serif; font-weight: 400; font-size: 1.35em; letter-spacing: 0; text-transform: none;
+  margin-inline-start: 0.9em; padding-inline-start: 0.9em; border-inline-start: 1px solid rgba(230, 204, 144, 0.35); color: var(--gold-hi); opacity: 0.9; vertical-align: -0.1em; }
+.title-ar { display: block; font-family: var(--font-ruqaa), var(--font-naskh), serif; font-weight: 700; color: var(--gold-hi); opacity: 0.85;
+  font-size: calc(clamp(22px, 2.2vw, 38px) * var(--display-scale)); line-height: 1.6; margin-top: 10px; }
+.theme-light .ar-pair, .theme-light .title-ar, .theme-light .hero-ar { color: #8a6a2e; }
+.menu-ar { display: inline-block; white-space: nowrap; font-family: var(--font-ruqaa), var(--font-naskh), serif; font-size: 0.36em; line-height: 1; letter-spacing: 0; font-stretch: normal; color: var(--gold-hi); opacity: 0.75; margin-inline-start: 0.7em; vertical-align: 0.35em; }
+.menu-list a { white-space: nowrap; }
+.footer-ar { display: block; font-family: var(--font-ruqaa), var(--font-naskh), serif; font-weight: 700; font-size: clamp(22px, 2vw, 32px); color: var(--gold-hi); margin-top: 10px; line-height: 1.6; }
+.title-ar.page-ar { font-size: calc(clamp(28px, 3.2vw, 56px) * var(--display-scale)); margin-top: 6px; margin-bottom: 8px; }
+.title-ar, .footer-ar { text-align: left; }

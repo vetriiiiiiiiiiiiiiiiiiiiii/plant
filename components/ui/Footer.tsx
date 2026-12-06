@@ -1,3 +1,4 @@
+import ArPair from './ArPair';
 import { href, locales, localeMeta, type Locale } from '@/lib/i18n';
 import type { Dictionary } from '@/dictionaries';
 import { Mark, Wordmark, Arrow } from '../graphics/Mark';
@@ -12,6 +13,7 @@ export default function Footer({ lang, d }: { lang: Locale; d: Dictionary }) {
           <div>
             <Mark className="" />
             <p className="h3" style={{ marginTop: 28, maxWidth: '16ch' }}>{d.footer.tagline}</p>
+            <ArPair en={d.footer.tagline} lang={lang} className="footer-ar" />
             <TLink href={href(lang, 'contact')} className="btn" style={{ marginTop: 32 }} label={d.nav.contact} data-magnetic>
               {d.ui.enquire}
               <Arrow />

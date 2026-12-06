@@ -1,3 +1,4 @@
+import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
@@ -21,8 +22,9 @@ export default async function About({ params }: { params: Promise<{ lang: Locale
       <section className="page-hero" aria-labelledby="abh" style={{ minHeight: '100svh' }}>
         <div className="art-bg"><DuneArt seed={9} /></div>
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{a.hero.label}</p>
+          <p className="eyebrow" data-reveal>{a.hero.label}<ArPair en={a.hero.label} lang={lang} /></p>
           <Split as="h1" text={a.hero.title} className="display xl" lang={lang} id="abh" />
+          <ArPair en={a.hero.title} lang={lang} className="title-ar page-ar" />
           <p className="lede" data-reveal style={{ ['--d' as string]: '0.4s' }}>{a.hero.sub}</p>
         </div>
       </section>
@@ -34,6 +36,7 @@ export default async function About({ params }: { params: Promise<{ lang: Locale
                 <div>
                   <div>
                     <h2 className="h2" style={{ marginTop: 10, fontSize: 'calc(clamp(30px, 3.4vw, 56px) * var(--display-scale))' }}>{s.k}</h2>
+                    <ArPair en={s.k} lang={lang} className="title-ar" />
                   </div>
                 </div>
                 <p className="lede" style={{ maxWidth: '34ch', color: 'var(--fg)' }}>{s.v}</p>

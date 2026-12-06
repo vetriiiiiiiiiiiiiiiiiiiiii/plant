@@ -75,7 +75,7 @@ function SoundToggle({ ui }: { ui: UiDict }) {
   );
 }
 
-export default function Header({ lang, nav, ui }: { lang: Locale; nav: NavDict; ui: UiDict }) {
+export default function Header({ lang, nav, ui, arNav }: { lang: Locale; nav: NavDict; ui: UiDict; arNav?: NavDict }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const btn = useRef<HTMLButtonElement>(null);
@@ -162,6 +162,11 @@ export default function Header({ lang, nav, ui }: { lang: Locale; nav: NavDict; 
                 <li key={o.key}>
                   <TLink href={href(lang, o.route)} aria-current={i === idx ? 'page' : undefined} label={nav[o.key]} onClick={() => setOpen(false)}>
                     {nav[o.key]}
+                    {arNav && (
+                      <span className="menu-ar" lang="ar" dir="rtl">
+                        {arNav[o.key]}
+                      </span>
+                    )}
                   </TLink>
                 </li>
               ))}

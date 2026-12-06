@@ -1,3 +1,4 @@
+import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
@@ -26,8 +27,9 @@ export default async function Robotics({ params }: { params: Promise<{ lang: Loc
       <section className="page-hero" style={{ minHeight: '100svh' }} aria-labelledby="rh">
         <HeroVideo available={film.loop} />
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{r.hero.label}</p>
+          <p className="eyebrow" data-reveal>{r.hero.label}<ArPair en={r.hero.label} lang={lang} /></p>
           <Split as="h1" text={r.hero.title} className="display xl" lang={lang} chars id="rh" />
+          <ArPair en={r.hero.title} lang={lang} className="title-ar page-ar" />
           <p className="lede" data-reveal style={{ ['--d' as string]: '0.4s' }}>{r.hero.sub}</p>
         </div>
       </section>
@@ -69,7 +71,7 @@ export default async function Robotics({ params }: { params: Promise<{ lang: Loc
 
       <section className="section theme-light" aria-labelledby="rc">
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{r.capabilities.label}</p>
+          <p className="eyebrow" data-reveal>{r.capabilities.label}<ArPair en={r.capabilities.label} lang={lang} /></p>
           <Split as="h2" text={r.capabilities.title} className="display" lang={lang} id="rc" />
           <div className="feature-grid" style={{ marginTop: 64 }}>
             {r.capabilities.items.map((c, i) => (
@@ -85,7 +87,7 @@ export default async function Robotics({ params }: { params: Promise<{ lang: Loc
 
       <section className="section" aria-labelledby="ra">
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{r.applications.label}</p>
+          <p className="eyebrow" data-reveal>{r.applications.label}<ArPair en={r.applications.label} lang={lang} /></p>
           <Split as="h2" text={r.applications.title} className="h2" lang={lang} id="ra" />
           <ul className="apps-index" style={{ marginTop: 56 }}>
             {r.applications.items.map((a, i) => (

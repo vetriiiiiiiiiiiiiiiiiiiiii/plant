@@ -1,3 +1,4 @@
+import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
@@ -21,8 +22,9 @@ export default async function Applications({ params }: { params: Promise<{ lang:
       <section className="page-hero" aria-labelledby="ah" style={{ minHeight: '80svh' }}>
         <div className="art-bg"><ContourArt seed={77} /></div>
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{a.label}</p>
+          <p className="eyebrow" data-reveal>{a.label}<ArPair en={a.label} lang={lang} /></p>
           <Split as="h1" text={a.title} className="display" lang={lang} id="ah" />
+          <ArPair en={a.title} lang={lang} className="title-ar page-ar" />
           <p className="lede" data-reveal style={{ ['--d' as string]: '0.4s' }}>{a.sub}</p>
         </div>
       </section>

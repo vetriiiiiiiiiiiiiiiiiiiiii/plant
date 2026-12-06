@@ -1,3 +1,4 @@
+import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
@@ -24,8 +25,9 @@ export default async function Growing({ params }: { params: Promise<{ lang: Loca
         <div className="art-bg"><ContourArt seed={31} /></div>
         <div className="wrap split-2">
           <div>
-            <p className="eyebrow" data-reveal>{g.hero.label}</p>
+            <p className="eyebrow" data-reveal>{g.hero.label}<ArPair en={g.hero.label} lang={lang} /></p>
             <Split as="h1" text={g.hero.title} className="display xl" lang={lang} chars id="gh" />
+            <ArPair en={g.hero.title} lang={lang} className="title-ar page-ar" />
             <p className="lede" data-reveal style={{ ['--d' as string]: '0.4s' }}>{g.hero.sub}</p>
           </div>
           <div className="hero-figure" data-reveal style={{ color: 'var(--gold)', ['--d' as string]: '0.3s' }}>
@@ -58,7 +60,7 @@ export default async function Growing({ params }: { params: Promise<{ lang: Loca
 
       <section className="section theme-light" aria-labelledby="gp">
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{g.principles.label}</p>
+          <p className="eyebrow" data-reveal>{g.principles.label}<ArPair en={g.principles.label} lang={lang} /></p>
           <Split as="h2" text={g.principles.title} className="display" lang={lang} id="gp" />
           <div className="feature-grid four" style={{ marginTop: 64 }}>
             {g.principles.items.map((p, i) => (
@@ -73,7 +75,7 @@ export default async function Growing({ params }: { params: Promise<{ lang: Loca
 
       <section className="section" aria-labelledby="ge">
         <div className="wrap">
-          <p className="eyebrow" data-reveal>{g.environments.label}</p>
+          <p className="eyebrow" data-reveal>{g.environments.label}<ArPair en={g.environments.label} lang={lang} /></p>
           <Split as="h2" text={g.environments.title} className="h2" lang={lang} id="ge" />
           <div className="env-cards" style={{ marginTop: 56 }}>
             {(['residential', 'commercial'] as const).map((k, i) => (
@@ -90,7 +92,7 @@ export default async function Growing({ params }: { params: Promise<{ lang: Loca
       <section className="section" aria-labelledby="gb" style={{ borderTop: '1px solid var(--line)' }}>
         <div className="wrap split-2" style={{ alignItems: 'start' }}>
           <div style={{ position: 'sticky', top: 'calc(var(--header-h) + 40px)' }}>
-            <p className="eyebrow" data-reveal>{g.benefits.label}</p>
+            <p className="eyebrow" data-reveal>{g.benefits.label}<ArPair en={g.benefits.label} lang={lang} /></p>
             <Split as="h2" text={g.benefits.title} className="display" lang={lang} id="gb" />
           </div>
           <dl className="points" style={{ marginTop: 0 }}>

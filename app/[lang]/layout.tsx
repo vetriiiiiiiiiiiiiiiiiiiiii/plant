@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Archivo, Kufam, IBM_Plex_Sans, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from 'next/font/google';
+import { Archivo, Kufam, Aref_Ruqaa, IBM_Plex_Sans, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from 'next/font/google';
 import { isLocale, locales, localeMeta, siteUrl } from '@/lib/i18n';
 import { getDictionary } from '@/dictionaries';
 import Shell from '@/components/ui/Shell';
@@ -9,6 +9,7 @@ import Header from '@/components/ui/Header';
 import Footer from '@/components/ui/Footer';
 import '@/styles/globals.css';
 
+const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-ruqaa', display: 'swap' });
 const kufam = Kufam({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-kufam', display: 'swap' });
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
 const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plexsans', display: 'swap' });
@@ -42,7 +43,7 @@ export default async function LangLayout({ children, params }: { children: React
     knowsAbout: ['Smart growing systems', 'Hydroponics', 'Vertical farming', 'Agricultural robotics', 'Computer vision'],
   };
   return (
-    <html lang={meta.htmlLang} dir={meta.dir} className={`${kufam.variable} ${archivo.variable} ${plexSans.variable} ${plexMono.variable} ${plexAr.variable} ${naskh.variable} ${nastaliq.variable}`} suppressHydrationWarning>
+    <html lang={meta.htmlLang} dir={meta.dir} className={`${ruqaa.variable} ${kufam.variable} ${archivo.variable} ${plexSans.variable} ${plexMono.variable} ${plexAr.variable} ${naskh.variable} ${nastaliq.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
@@ -50,7 +51,7 @@ export default async function LangLayout({ children, params }: { children: React
       <body id="top">
         <a className="skip" href="#main">{d.ui.skip}</a>
         <Shell labels={{ explore: d.ui.explore, play: d.ui.play, drag: d.ui.drag, view: d.ui.view }} loading={d.ui.loading}>
-          <Header lang={lang} nav={d.nav} ui={d.ui} />
+          <Header lang={lang} nav={d.nav} ui={d.ui} arNav={lang === 'en' ? getDictionary('ar').nav : undefined} />
           {children}
           <Footer lang={lang} d={d} />
         </Shell>
