@@ -1,4 +1,3 @@
-import Lettering, { canLetter } from '@/components/ui/Lettering';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
@@ -41,20 +40,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           <div className="wrap">
             <p className="eyebrow" data-reveal>{h.hero.eyebrow}</p>
             <h1 id="hero-title" className="display xl hero-title" style={{ marginTop: 28 }}>
-              {lang === 'en' && canLetter(`${h.hero.line1} ${h.hero.line2}`) ? (
-                <>
-                  <span className="sr-only">{`${h.hero.line1} ${h.hero.line2}`}</span>
-                  <Lettering lines={[h.hero.line1, h.hero.line2]} />
-                </>
-              ) : (
-                <>
-                  <Split text={h.hero.line1} chars lang={lang} as="span" className="hero-l1" />
-                  <br />
-                  <em>
-                    <Split text={h.hero.line2} chars lang={lang} as="span" delay={0.35} />
-                  </em>
-                </>
-              )}
+              <Split text={h.hero.line1} chars lang={lang} as="span" className="hero-l1" />
+              <br />
+              <em>
+                <Split text={h.hero.line2} chars lang={lang} as="span" delay={0.35} />
+              </em>
             </h1>
             <div className="hero-foot">
               <p className="lede" data-reveal style={{ ['--d' as string]: '0.6s' }}>{h.hero.sub}</p>

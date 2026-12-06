@@ -856,17 +856,6 @@ html[lang='ar'] .still figcaption strong, html[lang='ur'] .still figcaption stro
 .still .frame { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; overflow: hidden; background: #0d0c0a; aspect-ratio: 16 / 10; cursor: pointer; }
 .still .frame:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 
-/* Hero lettering (EN): monoline strokes with diamond nuqta, written in on load */
-.hero-title:has(.lettering) { max-width: none; filter: drop-shadow(0 3px 22px rgba(12, 11, 9, 0.5)); }
-.lettering { display: flex; flex-direction: column; gap: calc(var(--k) * -6); }
-.lettering-line { display: block; overflow: visible; }
-.lt-stroke { fill: none; stroke: #f0eb98; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: lt-draw 0.9s cubic-bezier(.6,.05,.25,1) var(--d) forwards; }
-.lt-dot { fill: #f0eb98; transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-90deg);
-  animation: lt-dot 0.5s cubic-bezier(.22,1.4,.36,1) calc(var(--d) + 0.55s) forwards; }
-@keyframes lt-draw { to { stroke-dashoffset: 0; } }
-@keyframes lt-dot { to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lt-stroke, .lt-dot { animation: none; stroke-dashoffset: 0; transform: none; } }
 
 /* Rover cursor: the rover drives to the pointer, turning to face its heading */
 .cursor-rover { position: fixed; top: 0; left: 0; width: 58px; height: 41px; margin: -20.5px 0 0 -29px; pointer-events: none; will-change: transform;
@@ -895,3 +884,10 @@ html[lang='en'] .h3 { font-weight: 600; letter-spacing: 0; }
 html[lang='en'] .still figcaption strong { letter-spacing: 0; }
 .brand-word, .loader-count { font-family: var(--font-kufam), var(--font-archivo), sans-serif; font-stretch: normal; }
 .brand-word { font-weight: 600; letter-spacing: 0; }
+
+/* Hero headline: Kufam, in the lemon colour, both lines at full strength */
+.hero-title, .hero-title em { color: #f0eb98; }
+html[lang='en'] .hero-title { max-width: none; font-weight: 600; }
+html[lang='en'] .hero-title .hero-l1, html[lang='en'] .hero-title em { white-space: nowrap; }
+@media (max-width: 640px) { html[lang='en'] .hero-title .hero-l1, html[lang='en'] .hero-title em { white-space: normal; } }
+html[lang='en'] .hero-title { font-size: calc(clamp(42px, 7vw, 128px) * var(--display-scale)); }
