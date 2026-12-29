@@ -1,0 +1,223 @@
+/* Design tokens. Every colour, size and duration on the site comes from here.
+   Colour steps are even in lightness (OKLCH). The hex block is for older phones.
+   Text is in rem and breakpoints are in em, so both follow the reader's own text size:
+   16px = 1rem. A reader with double-size text on a desktop gets the tablet layout. */
+:root {
+  --paper: #f3f4ee;
+  --paper-2: #e8eae2;
+  --paper-3: #d9dbd1;
+  --line: #bfc2b6;
+  --edge: #737a6c;
+  --ink: #172019;
+  --ink-2: #445046;
+  --moss: #1c2820;
+  --moss-2: #28362c;
+  --moss-line: #4c5d50;
+  --on-moss: #f0f1ea;
+  --on-moss-2: #b9c2b4;
+  --water: #3f6f60;
+  --water-hi: #87b8a4;
+  --act: #f0eb98;
+  --act-2: #e3db6d;
+  --warn: #8d3b19;
+  --warn-hi: #f0b594;
+}
+@supports (color: oklch(0 0 0)) {
+  :root {
+    /* plaster: warm grey with a green undertone, so leaves stay the greenest thing on screen */
+    --paper: oklch(0.963 0.007 112);
+    --paper-2: oklch(0.933 0.009 112);
+    --paper-3: oklch(0.886 0.012 112);
+    --line: oklch(0.805 0.014 114);
+    --edge: oklch(0.565 0.022 128);
+    --ink: oklch(0.235 0.022 152);
+    --ink-2: oklch(0.415 0.022 148);
+    /* moss: the ground */
+    --moss: oklch(0.262 0.024 154);
+    --moss-2: oklch(0.318 0.026 154);
+    --moss-line: oklch(0.46 0.028 152);
+    --on-moss: oklch(0.955 0.01 112);
+    --on-moss-2: oklch(0.80 0.021 130);
+    /* water: only ever a level line or a filled gauge */
+    --water: oklch(0.505 0.06 168);
+    --water-hi: oklch(0.745 0.066 168);
+    /* one action colour, taken from the owner's reference */
+    --act: #f0eb98;
+    --act-2: oklch(0.87 0.125 106);
+    --warn: oklch(0.455 0.115 42);
+    --warn-hi: oklch(0.82 0.085 52);
+  }
+}
+
+:root {
+  /* grid: 4 columns on phones, 8 on tablets, 12 on desktops */
+  --cols: 4;
+  --m: 20px;
+  --g: 16px;
+  --max: 1520px;
+  /* one column of the grid */
+  --col: calc((100vw - 2 * var(--m) - (var(--cols) - 1) * var(--g)) / var(--cols));
+
+  /* 8px rhythm, 4px for fine adjustment */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+  --section: 88px;
+
+  --head: max(56px, 2.75rem);
+  --r: 4px;
+
+  /* focus ring: at least 3:1 against the ground it lies on. Each ground sets its own. */
+  --focus: var(--water);
+
+  /* type: ratio 1.25 from 16px, every line height a multiple of 4px */
+  --f-text: var(--font-plexsans), system-ui, sans-serif;
+  --f-display: var(--font-kufam), var(--font-plexsans), system-ui, sans-serif;
+  --f-ar: var(--font-ruqaa), var(--font-plexar), serif;
+  --w-display: 440;
+  --track: -0.012em;
+
+  --fs-s: 0.875rem;
+  --lh-s: 1.25rem;
+  --fs-t: 1rem;
+  --lh-t: 1.5rem;
+  --fs-l: 1.125rem;
+  --lh-l: 1.75rem;
+  --fs-4: 1.25rem;
+  --lh-4: 1.75rem;
+  --fs-3: 1.5625rem;
+  --lh-3: 2rem;
+  --fs-2: 1.9375rem;
+  --lh-2: 2.25rem;
+  --fs-1: 2.4375rem;
+  --lh-1: 2.75rem;
+
+  /* motion: things move once, for a reason, and stop */
+  --t-1: 160ms;
+  --t-2: 320ms;
+  --t-3: 720ms;
+  --e-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --e-io: cubic-bezier(0.62, 0.02, 0.2, 1);
+}
+@media (min-width: 37.5em) {
+  :root {
+    --cols: 8;
+    --m: 40px;
+    --g: 24px;
+    --section: 112px;
+    --fs-2: 2.4375rem;
+    --lh-2: 2.75rem;
+    --fs-1: 3.0625rem;
+    --lh-1: 3.5rem;
+  }
+}
+@media (min-width: 64em) {
+  :root {
+    --cols: 12;
+    --m: 48px;
+    --head: max(72px, 3.25rem);
+    --section: 144px;
+    --fs-l: 1.25rem;
+    --lh-l: 2rem;
+    --fs-2: 3.0625rem;
+    --lh-2: 3.5rem;
+    --fs-1: 3.8125rem;
+    --lh-1: 4rem;
+  }
+}
+@media (min-width: 90em) {
+  :root {
+    --m: 64px;
+    --section: 168px;
+    --fs-1: 4.75rem;
+    --lh-1: 5rem;
+  }
+}
+@media (min-width: 105em) {
+  :root {
+    --m: max(64px, calc((100vw - var(--max)) / 2));
+  }
+}
+
+/* Arabic: taller lines, no letter spacing, slightly larger text */
+:is(html, .as)[lang='ar'] {
+  --f-text: var(--font-plexar), var(--font-plexsans), system-ui, sans-serif;
+  --f-display: var(--font-kufam), var(--font-plexar), system-ui, sans-serif;
+  --track: 0;
+  --w-display: 460;
+  --fs-t: 1.0625rem;
+  --lh-t: 1.75rem;
+  --lh-s: 1.5rem;
+  --fs-l: 1.1875rem;
+  --lh-l: 2rem;
+  --lh-4: 2rem;
+  --lh-3: 2.5rem;
+  --lh-2: 3rem;
+  --lh-1: 3.75rem;
+}
+/* Urdu: Nastaliq hangs from the line, so it needs about twice the leading and smaller display sizes */
+:is(html, .as)[lang='ur'] {
+  --f-text: var(--font-nastaliq), var(--font-plexsans), serif;
+  --f-display: var(--font-nastaliq), var(--font-kufam), serif;
+  --track: 0;
+  --w-display: 500;
+  --fs-s: 0.8125rem;
+  --lh-s: 1.75rem;
+  --fs-t: 0.9375rem;
+  --lh-t: 2rem;
+  --fs-l: 1.0625rem;
+  --lh-l: 2.25rem;
+  --fs-4: 1.125rem;
+  --lh-4: 2.5rem;
+  --fs-3: 1.3125rem;
+  --lh-3: 3rem;
+  --fs-2: 1.625rem;
+  --lh-2: 3.5rem;
+  --fs-1: 1.9375rem;
+  --lh-1: 4.25rem;
+}
+@media (min-width: 37.5em) {
+  :is(html, .as)[lang='ar'] {
+    --lh-2: 3.5rem;
+    --lh-1: 4.5rem;
+  }
+  :is(html, .as)[lang='ur'] {
+    --fs-2: 1.9375rem;
+    --lh-2: 4.25rem;
+    --fs-1: 2.4375rem;
+    --lh-1: 5.25rem;
+  }
+}
+@media (min-width: 64em) {
+  :is(html, .as)[lang='ar'] {
+    --fs-l: 1.3125rem;
+    --lh-l: 2.25rem;
+    --lh-2: 4.5rem;
+    --lh-1: 5.25rem;
+  }
+  :is(html, .as)[lang='ur'] {
+    --fs-l: 1.125rem;
+    --lh-l: 2.5rem;
+    --fs-2: 2.4375rem;
+    --lh-2: 5.25rem;
+    --fs-1: 3.0625rem;
+    --lh-1: 6.5rem;
+  }
+}
+@media (min-width: 90em) {
+  :is(html, .as)[lang='ar'] {
+    --fs-1: 4.5rem;
+    --lh-1: 6rem;
+  }
+  :is(html, .as)[lang='ur'] {
+    --fs-1: 3.5rem;
+    --lh-1: 7.25rem;
+  }
+}

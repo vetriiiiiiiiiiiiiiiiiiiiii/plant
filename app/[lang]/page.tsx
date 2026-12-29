@@ -1,222 +1,210 @@
-import { arabicFor } from '@/lib/arabic';
-import ArPair from '@/components/ui/ArPair';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getDictionary } from '@/dictionaries';
+import { arabicFor } from '@/lib/arabic';
+import { CATEGORIES, tabletop, visible } from '@/lib/catalogue';
+import { comma, stop } from '@/lib/format';
 import { href, type Locale } from '@/lib/i18n';
-import { pageMetadata } from '@/lib/seo';
-import { demoVideo } from '@/lib/media';
-import Stage from '@/components/world/Stage';
-import HomeScroll from '@/components/world/HomeScroll';
-import { Split } from '@/components/ui/Split';
-import { TLink } from '@/components/ui/Transition';
-import Ecosystem from '@/components/ui/Ecosystem';
-import VideoPlayer from '@/components/ui/VideoPlayer';
-import { Arrow } from '@/components/graphics/Mark';
-import Stills from '@/components/ui/Stills';
+import { faqData, pageMetadata } from '@/lib/seo';
+import Ar from '@/components/site/Ar';
+import Faq from '@/components/site/Faq';
+import Json from '@/components/site/Json';
+import Pic from '@/components/site/Pic';
+import Stage from '@/components/home/Stage';
+import Care from '@/components/home/Care';
+import StartTray from '@/components/home/StartTray';
+import Selector from '@/components/shop/Selector';
 
-const HOME_STILLS = [
-  { src: '/media/stills/navigation.jpg', t: 54 },
-  { src: '/media/stills/detection.jpg', t: 78, h: 440 },
-  { src: '/media/stills/mist-spray.jpg', t: 114, h: 430 },
-  { src: '/media/stills/blade-weeder.jpg', t: 177 },
-  { src: '/media/stills/under-canopy.jpg', t: 222 },
-  { src: '/media/stills/cutting.jpg', t: 246 },
-];
-
-export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
+type P = { params: Promise<{ lang: Locale }> };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
   return pageMetadata((await params).lang, 'home');
 }
+/** Frames from the film, each with its place in `farms.jobs`. The first is shown large. */
+const FIELD = [['boom-spray', 452, 1], ['blade-weeder', 492, 0], ['cutting', 492, 2]] as const;
+const CAT_PIC = { pods: 'supplies/pods', 'plant-food': 'supplies/food', seeds: 'supplies/seeds', cartridges: 'supplies/cartridge' } as const;
 
-export default async function Home({ params }: { params: Promise<{ lang: Locale }> }) {
+export default async function Home({ params }: P) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  const film = demoVideo();
   const h = d.home;
+  const ar = (t: string) => (lang === 'en' ? arabicFor(t) : undefined);
+  const roomAlt = `${d.cat.plants.zz.name}${comma(lang)}${d.cat.finishes.lime.name}`;
+  const wide = '(max-aspect-ratio: 1/1) 160vh, max(100vw, 240vh)';
+  const tall = '(min-width: 600px) 137vh, 90vh';
+  const faqs = d.faqs.slice(0, 5);
+
   return (
     <>
-      <Stage note={d.ui.staticNote} />
-      <HomeScroll />
-      <main id="main">
-        {/* 00 — Hero */}
-        <section className="hero" data-chapter="0" data-trail aria-labelledby="hero-title">
-          <div className="wrap">
-            <p className="eyebrow" data-reveal>{h.hero.eyebrow}<ArPair en={h.hero.eyebrow} lang={lang} /></p>
-            {lang === 'en' && arabicFor(h.hero.line1) && (
-              <p className="hero-ar" lang="ar" dir="rtl" aria-hidden="true">
-                <span>{arabicFor(h.hero.line1)}</span> <span>{arabicFor(h.hero.line2)}</span>
-              </p>
-            )}
-            <h1 id="hero-title" className="display xl hero-title" style={{ marginTop: 28 }}>
-              <Split text={h.hero.line1} chars lang={lang} as="span" className="hero-l1" />
-              <br />
-              <em>
-                <Split text={h.hero.line2} chars lang={lang} as="span" delay={0.35} />
-              </em>
-            </h1>
-            <div className="hero-foot">
-              <p className="lede" data-reveal style={{ ['--d' as string]: '0.6s' }}>{h.hero.sub}</p>
-              <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }} data-reveal>
-                <a href="#manifesto" className="btn ghost" data-magnetic>
-                  {h.hero.cta}
-                  <Arrow />
-                </a>
-                <span className="scroll-cue mono" aria-hidden="true">
-                  <span className="stem" />
-                  {d.ui.scroll}
+      <Stage
+        d={{
+          l1: h.hero.l1, l2: h.hero.l2, sub: h.hero.sub, cta: h.hero.cta, ctaHref: href(lang, 'tabletop'), second: h.hero.second,
+          ar: lang === 'en' ? `${arabicFor(h.hero.l1)} ${arabicFor(h.hero.l2)}` : undefined,
+          roomsTitle: h.rooms.title, roomsBody: h.rooms.body, roomsGroup: h.rooms.group, office: h.rooms.office, home: h.rooms.home, roomsAr: ar(h.rooms.title),
+          closeTitle: h.close.title, closeBody: h.close.body, lift: h.close.lift, dock: h.close.dock, closeAr: ar(h.close.title), render: d.ui.render,
+        }}
+        shots={{
+          office: <Pic name="hero/office" tall="hero/office-port" alt={`${roomAlt}${stop(lang)}${h.rooms.office}`} sizes={wide} tallSizes={tall} priority />,
+          home: <Pic name="hero/home" tall="hero/home-port" alt={`${roomAlt}${stop(lang)}${h.rooms.home}`} sizes={wide} tallSizes={tall} />,
+          close: <Pic name="hero/close" tall="hero/close-port" alt={h.close.title} sizes={wide} tallSizes="110vw" />,
+          lifted: <Pic name="hero/lifted" tall="hero/lifted-port" alt="" sizes={wide} tallSizes="110vw" />,
+        }}
+      />
+
+      <Care d={{ ...h.care, alt: [h.care.labels.cartridge, h.care.labels.valve, h.care.labels.soil, h.care.labels.probe].join(comma(lang)), ar: ar(h.care.title), render: d.ui.render }} />
+
+      <Selector lang={lang} d={{ selector: d.selector, plants: d.cat.plants, casings: d.cat.casings, finishes: d.cat.finishes, ui: d.ui, title: h.choose.title, body: h.choose.body, ar: ar(h.choose.title), pets: d.cat.pets }} />
+
+      <section className="section buy" id="arrives">
+        <div className="wrap grid">
+          <div className="buy-box">
+            <h2 className="h2">{h.buy.title}<Ar t={h.buy.title} lang={lang} /></h2>
+            <ul className="things">
+              {visible(tabletop.contents) && tabletop.contents.value!.map((k) => <li key={k} className="h3">{d.cat.contents[k]}</li>)}
+            </ul>
+            <p className="muted">{h.buy.note}</p>
+          </div>
+          <div className="buy-before">
+            <h3 className="h4">{h.buy.beforeTitle}</h3>
+            <ul className="lines">{h.buy.before.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="link-row">
+              <Link className="link" href={href(lang, 'delivery')}>{d.nav.delivery}</Link>
+              <Link className="link" href={href(lang, 'warranty')}>{d.nav.warranty}</Link>
+              <Link className="link" href={href(lang, 'support/tabletop')}>{d.nav.guideTabletop}</Link>
+            </p>
+          </div>
+        </div>
+        <div className="gift grid">
+          <figure className="gift-pic"><Pic name="gift/row" alt={d.nav.gifting} sizes="(min-width: 1024px) 66vw, 100vw" /></figure>
+          <div className="gift-text">
+            <div>
+              <h3 className="h3">{h.buy.giftTitle}<Ar t={h.buy.giftTitle} lang={lang} /></h3>
+              <p>{h.buy.giftBody}</p>
+              <Link className="link" href={href(lang, 'gifting')}>{h.buy.giftCta}</Link>
+            </div>
+            <div>
+              <h3 className="h3">{h.buy.bulkTitle}<Ar t={h.buy.bulkTitle} lang={lang} /></h3>
+              <p>{h.buy.bulkBody}</p>
+              <Link className="link" href={`${href(lang, 'gifting')}#company`}>{h.buy.bulkCta}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="gard" id="gardens">
+        <div className="wrap grid gard-head">
+          <h2 className="h2">{h.gardens.title}<Ar t={h.gardens.title} lang={lang} /></h2>
+          <p className="lead">{h.gardens.body}</p>
+        </div>
+        <figure className="gard-pic"><Pic name="gardens/pair" alt={`${d.cat.systems.g12}${comma(lang)}${d.cat.systems.g30}`} sizes="(max-width: 700px) 200vw, 100vw" /></figure>
+        <div className="wrap">
+          <div className="gard-two" dir="ltr">
+            {(['g12', 'g30'] as const).map((g) => (
+              <Link key={g} href={href(lang, `gardens/${g.slice(1)}`)} dir={lang === 'en' ? 'ltr' : 'rtl'}>
+                <b className="big num">{g.slice(1)}</b>
+                <span>
+                  <span className="h4">{d.gardens.values[g === 'g12' ? 'counter' : 'floor']}</span>
+                  <span className="link">{g === 'g12' ? h.gardens.cta12 : h.gardens.cta30}</span>
                 </span>
-              </div>
+              </Link>
+            ))}
+          </div>
+          <p className="gard-end"><span className="small muted">{h.gardens.scale} {d.ui.render}.</span> <Link className="link" href={`${href(lang, 'gardens')}#finder`}>{h.gardens.help}</Link></p>
+        </div>
+      </section>
+
+      <section className="section begin">
+        <div className="wrap grid">
+          <div className="begin-text">
+            <h2 className="h2">{h.start.title}<Ar t={h.start.title} lang={lang} /></h2>
+            <p className="lead">{h.start.body}</p>
+          </div>
+          <StartTray lang={lang} d={d.garden} systems={d.cat.systems} crops={d.cat.crops} cropsTitle={d.gardens.rows.crops} />
+        </div>
+        <div className="wrap firsts">
+          <div className="grid keep-head">
+            <h3 className="h3">{h.start.stepsTitle}<Ar t={h.start.stepsTitle} lang={lang} /></h3>
+            <p>{d.support.gardensSub} <span className="next"><Link className="link" href={href(lang, 'support/gardens')}>{h.start.setup}</Link></span></p>
+          </div>
+          <ol className="firsts-row" tabIndex={0} aria-label={h.start.stepsTitle}>
+            {d.support.gardens.map((x, i) => (
+              <li key={x.k}>
+                <Pic name={`guide/gardens-${i + 1}`} alt="" sizes="(min-width: 1024px) 19vw, 272px" />
+                <span className="h4"><span className="num">{i + 1}</span> {x.k}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="wrap keep">
+          <div className="grid keep-head">
+            <h3 className="h3">{h.start.suppliesTitle}<Ar t={h.start.suppliesTitle} lang={lang} /></h3>
+            <p>{h.start.suppliesBody}</p>
+          </div>
+          <ul className="keep-cats">
+            {CATEGORIES.map((c) => (
+              <li key={c}>
+                <Link href={href(lang, `supplies/${c}`)}>
+                  <Pic name={CAT_PIC[c]} alt="" sizes="(min-width: 1024px) 24vw, 45vw" />
+                  <span className="h4">{d.cat.categories[c].name}</span>
+                  <span className="muted">{d.cat.categories[c].line}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="acts">
+            <Link className="btn" href={href(lang, 'supplies')}>{d.nav.chooseSystem}</Link>
+            <Link className="link" href={href(lang, 'supplies')}>{d.nav.browseAll}</Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="fields on-moss" id="farms" data-rover>
+        <div className="wrap grid">
+          <h2 className="h2">{h.farms.title}<Ar t={h.farms.title} lang={lang} /></h2>
+          <div className="fields-text">
+            <p className="lead">{h.farms.body}</p>
+            <div className="acts">
+              <Link className="btn" href={`${href(lang, 'farms')}#request`}>{h.farms.cta}</Link>
+              <Link className="link" href={`${href(lang, 'farms')}#film`}>{d.farms.filmTitle}</Link>
             </div>
           </div>
-        </section>
+          {FIELD.map(([pic, ht, job]) => (
+            <figure key={pic}>
+              <img src={`/media/stills/${pic}.jpg`} width={1024} height={ht} alt="" loading="lazy" />
+              <figcaption>{d.farms.jobs[job].k}</figcaption>
+            </figure>
+          ))}
+          <p className="note-r">{d.film.credit}</p>
+          <ul className="fields-paths">
+            {([['small', h.farms.small, h.farms.smallBody], ['large', h.farms.large, h.farms.largeBody], ['unsure', h.farms.unsure, h.farms.unsureBody]] as const).map(([k, t, b]) => (
+              <li key={k}>
+                <Link href={`${href(lang, 'farms')}?size=${k}#request`}>
+                  <span className="h3">{t}</span>
+                  <span>{b}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-        {/* 01 — Manifesto */}
-        <section id="manifesto" className="chapter section" data-chapter="1" aria-labelledby="manifesto-label">
-          <div className="wrap">
-            <p id="manifesto-label" className="eyebrow" data-reveal>{h.manifesto.label}<ArPair en={h.manifesto.label} lang={lang} /></p>
-            <Split as="p" text={h.manifesto.text} className="manifesto-text" lang={lang} />
-            {h.manifesto.sign && <p className="mono gold" style={{ marginTop: 40 }} data-reveal>{h.manifesto.sign}</p>}
+      <section className="section ask-s">
+        <div className="wrap grid">
+          <div className="ask-q">
+            <h2 className="h2">{h.ask.title}<Ar t={h.ask.title} lang={lang} /></h2>
+            <Faq items={faqs} />
+            <Link className="link" href={href(lang, 'support')}>{h.ask.more}</Link>
           </div>
-        </section>
-
-        {/* 02 — Transformation */}
-        <section className="chapter section" data-chapter="2" aria-labelledby="t-title">
-          <div className="wrap">
-            <div className="panel" style={{ maxWidth: 560 }} data-reveal>
-              <p className="eyebrow">{h.transformation.label}<ArPair en={h.transformation.label} lang={lang} /></p>
-              <h2 id="t-title" className="h2" style={{ marginTop: 20 }}>{h.transformation.title}</h2>
-              <ArPair en={h.transformation.title} lang={lang} className="title-ar" />
-              <p className="body" style={{ marginTop: 20 }}>{h.transformation.body}</p>
-              <dl className="points">
-                {h.transformation.points.map((p) => (
-                  <div key={p.k}>
-                    <div>
-                      <dt>{p.k}</dt>
-                      <dd>{p.v}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </section>
-
-        {/* 03 — Smart growing */}
-        <section className="chapter section" data-chapter="3" aria-labelledby="g-title">
-          <div className="wrap">
-            <div className="panel" style={{ maxWidth: 520 }} data-reveal>
-              <p className="eyebrow">{h.growing.label}<ArPair en={h.growing.label} lang={lang} /></p>
-              <h2 id="g-title" className="h2" style={{ marginTop: 20 }}>{h.growing.title}</h2>
-              <ArPair en={h.growing.title} lang={lang} className="title-ar" />
-              <p className="body" style={{ marginTop: 20 }}>{h.growing.body}</p>
-              <TLink href={href(lang, 'growing')} className="btn" style={{ marginTop: 32 }} label={d.nav.growing} data-magnetic>
-                {h.growing.cta}
-                <Arrow />
-              </TLink>
-            </div>
-          </div>
-        </section>
-
-        {/* 04 — Robotics (tall: the rover crosses the field) */}
-        <section className="chapter tall section" data-chapter="4" aria-labelledby="r-title" style={{ minHeight: '190vh', paddingBlock: 0 }}>
-          <div className="sticky">
-            <div className="wrap" style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <div className="panel" style={{ maxWidth: 480 }} data-reveal>
-                <p className="eyebrow">{h.robotics.label}<ArPair en={h.robotics.label} lang={lang} /></p>
-                <h2 id="r-title" className="h2" style={{ marginTop: 20 }}>{h.robotics.title}</h2>
-                <ArPair en={h.robotics.title} lang={lang} className="title-ar" />
-                <p className="body" style={{ marginTop: 20 }}>{h.robotics.body}</p>
-                <TLink href={href(lang, 'robotics')} className="btn" style={{ marginTop: 32 }} label={d.nav.robotics} data-magnetic>
-                  {h.robotics.cta}
-                  <Arrow />
-                </TLink>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 05 — Ecosystem */}
-        <section className="section veil-section" data-chapter="5" aria-labelledby="e-title">
-          <div className="wrap">
-            <p className="eyebrow" data-reveal>{h.showcase.label}<ArPair en={h.showcase.label} lang={lang} /></p>
-            <Split as="h2" text={h.showcase.title} className="h2" lang={lang} id="e-title" />
-            <p className="body" style={{ marginTop: 20 }} data-reveal>{h.showcase.intro}</p>
-            <div style={{ marginTop: 48 }} data-reveal>
-              <Ecosystem steps={h.showcase.steps} indoorLabel={h.showcase.indoorLabel} fieldLabel={h.showcase.fieldLabel} title={h.showcase.title} />
-            </div>
-          </div>
-        </section>
-
-        {/* 06 — Film */}
-        <section className="section veil-section solid" data-chapter="5.3" aria-labelledby="f-title">
-          <div className="wrap">
-            <div className="split-2" style={{ alignItems: 'end', marginBottom: 48 }}>
-              <div>
-                <p className="eyebrow" data-reveal>{h.film.label}<ArPair en={h.film.label} lang={lang} /></p>
-                <Split as="h2" text={h.film.title} className="display" lang={lang} id="f-title" />
-              </div>
-              <p className="body" data-reveal>{h.film.body}</p>
-            </div>
-            <div data-reveal>
-              <VideoPlayer d={d.video} playLabel={d.ui.play} available={film.available} poster={film.poster} />
-            </div>
-          </div>
-        </section>
-
-        {/* 07 — Applications */}
-        <section className="section veil-section solid" data-chapter="5.6" aria-labelledby="a-title">
-          <div className="wrap">
-            <div className="split-2" style={{ alignItems: 'end', marginBottom: 56 }}>
-              <div>
-                <p className="eyebrow" data-reveal>{h.applications.label}<ArPair en={h.applications.label} lang={lang} /></p>
-                <Split as="h2" text={h.applications.title} className="h2" lang={lang} id="a-title" />
-              </div>
-              <div style={{ justifySelf: 'end' }} data-reveal>
-                <TLink href={href(lang, 'applications')} className="btn ghost" label={d.nav.applications} data-magnetic>
-                  {h.applications.cta}
-                  <Arrow />
-                </TLink>
-              </div>
-            </div>
-            <ul className="apps-index">
-              {d.applications.items.map((a, i) => (
-                <li key={a.k} data-reveal style={{ ['--d' as string]: `${i * 0.05}s` }}>
-                  <TLink href={href(lang, 'applications')} className="apps-row" label={d.nav.applications} data-cursor="label" data-cursor-label={d.ui.view}>
-                    <span>
-                      <span className="h3" style={{ display: 'inline-block' }}>{a.k}</span>
-                      <span className="body" style={{ display: 'block', marginTop: 6, fontSize: 15 }}>{a.v}</span>
-                    </span>
-                    <Arrow />
-                  </TLink>
-                </li>
+          <div className="ask-c">
+            <h3 className="h3">{h.ask.contactTitle}<Ar t={h.ask.contactTitle} lang={lang} /></h3>
+            <ul className="lines">
+              {([['gifting', d.contact.topics.company], ['gardens', d.contact.topics.garden], ['farms#request', d.contact.topics.farm], ['support#ask', d.contact.topics.support], ['contact', d.contact.topics.other]] as const).map(([r, t]) => (
+                <li key={r}><Link href={href(lang, r)}>{t}</Link></li>
               ))}
             </ul>
           </div>
-        </section>
-
-        {/* 08 — Philosophy */}
-        <section className="section dawn-veil" data-chapter="6" aria-labelledby="p-title">
-          <div className="wrap">
-            <p className="eyebrow" data-reveal>{h.philosophy.label}<ArPair en={h.philosophy.label} lang={lang} /></p>
-            <Split as="h2" text={h.philosophy.title} className="display" lang={lang} id="p-title" />
-            <Stills playLabel={d.video.play} items={h.philosophy.items.map((it, i) => ({ ...HOME_STILLS[i], ...it }))} />
-          </div>
-        </section>
-
-        {/* 09 — Partnership */}
-        <section className="section dawn-veil-bottom" data-chapter="6" aria-labelledby="c-title" style={{ paddingBottom: '22vh' }}>
-          <div className="wrap cta-block">
-            <p className="eyebrow" data-reveal>{h.cta.label}<ArPair en={h.cta.label} lang={lang} /></p>
-            <Split as="h2" text={h.cta.title} className="display" lang={lang} id="c-title" />
-            <p className="lede" data-reveal>{h.cta.body}</p>
-            <div data-reveal>
-              <TLink href={href(lang, 'contact')} className="btn" label={d.nav.contact} data-magnetic>
-                {d.ui.enquire}
-                <Arrow />
-              </TLink>
-            </div>
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
+      <Json data={faqData(faqs)} />
     </>
   );
 }

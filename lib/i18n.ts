@@ -3,8 +3,8 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
 export const localeMeta: Record<Locale, { label: string; short: string; dir: 'ltr' | 'rtl'; htmlLang: string; og: string }> = {
-  en: { label: 'English', short: 'EN', dir: 'ltr', htmlLang: 'en', og: 'en_AE' },
-  ar: { label: 'العربية', short: 'ع', dir: 'rtl', htmlLang: 'ar', og: 'ar_AE' },
+  en: { label: 'English', short: 'EN', dir: 'ltr', htmlLang: 'en', og: 'en_OM' },
+  ar: { label: 'العربية', short: 'ع', dir: 'rtl', htmlLang: 'ar', og: 'ar_OM' },
   ur: { label: 'اردو', short: 'ار', dir: 'rtl', htmlLang: 'ur', og: 'ur_PK' },
 };
 
@@ -12,10 +12,16 @@ export function isLocale(v: string | undefined): v is Locale {
   return !!v && (locales as readonly string[]).includes(v);
 }
 
-export const routes = ['', 'growing', 'robotics', 'applications', 'about', 'contact'] as const;
-export type RouteKey = (typeof routes)[number];
+/** Every public page. The sitemap, tests and language switch use this list. */
+export const POLICIES = ['delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information'] as const;
+export type Policy = (typeof POLICIES)[number];
+export const routes = [
+  '', 'tabletop', 'gifting', 'gardens', 'gardens/12', 'gardens/30', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/cartridges',
+  'farms', 'support', 'support/tabletop', 'support/gardens', 'list', 'about', 'contact', ...POLICIES,
+] as const;
+export type Route = (typeof routes)[number];
 
-export function href(lang: Locale, route: RouteKey | string = '') {
+export function href(lang: Locale, route: string = '') {
   return route ? `/${lang}/${route}` : `/${lang}`;
 }
 

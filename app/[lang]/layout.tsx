@@ -1,32 +1,39 @@
 import type { ReactNode } from 'react';
 import type { Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Archivo, Kufam, Aref_Ruqaa, IBM_Plex_Sans, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic, Noto_Nastaliq_Urdu } from 'next/font/google';
-import { isLocale, locales, localeMeta, siteUrl } from '@/lib/i18n';
 import { getDictionary } from '@/dictionaries';
-import Shell from '@/components/ui/Shell';
-import Header from '@/components/ui/Header';
-import Footer from '@/components/ui/Footer';
-import '@/styles/globals.css';
+import { isLocale, locales, localeMeta, siteUrl, type Locale } from '@/lib/i18n';
+import { SITE } from '@/lib/site';
+import Header from '@/components/site/Header';
+import Footer from '@/components/site/Footer';
+import Review from '@/components/site/Review';
+import RoverCursor from '@/components/farm/RoverCursor';
+import '@/styles/fonts.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import '@/styles/site.css';
+import '@/styles/home.css';
+import '@/styles/shop.css';
+import '@/styles/pages.css';
 
-const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-ruqaa', display: 'swap' });
-const kufam = Kufam({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-kufam', display: 'swap' });
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
-const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plexsans', display: 'swap' });
-const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400'], variable: '--font-plexmono', display: 'swap' });
-const plexAr = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '500', '600'], variable: '--font-plexar', display: 'swap', preload: false });
-const naskh = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-naskh', display: 'swap', preload: false });
-const nastaliq = Noto_Nastaliq_Urdu({ subsets: ['arabic'], weight: ['400', '500'], variable: '--font-nastaliq', display: 'swap', preload: false });
+/** The fonts each language shows first. The browser finds the others itself (styles/fonts.css). */
+const firstFonts: Record<Locale, string[]> = {
+  en: ['kufam-latin', 'plex-latin'],
+  ar: ['kufam-arabic', 'plex-arabic-400'],
+  ur: ['nastaliq'],
+};
 
-export const viewport: Viewport = { themeColor: '#0c0b09', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#f3f4ee', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
-export function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
-}
+/**
+ * Runs before anything is drawn. Decides whether the opening moves with the
+ * scroll (`full`) or is shown as three still pictures (`lite`).
+ */
+const boot = `(function(){var h=document.documentElement,m='lite';try{var c=navigator.connection||{},r=JSON.parse(sessionStorage.getItem('mt-review')||'{}');if(r.on&&r.still)h.setAttribute('data-still','');else if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!c.saveData&&!/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')&&innerHeight>=480&&window.WebGL2RenderingContext)m='full'}catch(e){}h.setAttribute('data-motion',m)})()`;
 
-export const dynamicParams = false;
-
-const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('mt-intro'))d.classList.add('no-loader')}catch(e){}if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-loader')})();`;
+/** After a language change, open the page where the reader was. */
+const place = `(function(){try{var k='mt-place',p=JSON.parse(sessionStorage.getItem(k)||'null');if(!p)return;sessionStorage.removeItem(k);var y=-1,go=function(){if(y>=0&&Math.abs(scrollY-y)>2)return;var e=document.querySelectorAll('main > *')[p.i];if(!e)return;var r=e.getBoundingClientRect();scrollTo({top:r.top+scrollY+p.at*r.height-120,behavior:'instant'});y=scrollY};history.scrollRestoration='manual';go();if(document.fonts)document.fonts.ready.then(go);addEventListener('load',function(){go();history.scrollRestoration='auto'},{once:true})}catch(e){}})()`;
 
 export default async function LangLayout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -36,25 +43,28 @@ export default async function LangLayout({ children, params }: { children: React
   const org = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Project MT',
+    name: d.meta.siteName,
     url: `${siteUrl}/${lang}`,
     description: d.meta.home.description,
-    areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
-    knowsAbout: ['Smart growing systems', 'Hydroponics', 'Vertical farming', 'Agricultural robotics', 'Computer vision'],
+    areaServed: { '@type': 'Country', name: 'Oman' },
   };
   return (
-    <html lang={meta.htmlLang} dir={meta.dir} className={`${ruqaa.variable} ${kufam.variable} ${archivo.variable} ${plexSans.variable} ${plexMono.variable} ${plexAr.variable} ${naskh.variable} ${nastaliq.variable}`} suppressHydrationWarning>
+    <html lang={meta.htmlLang} dir={meta.dir} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
+        {firstFonts[lang].map((f) => (
+          <link key={f} rel="preload" href={`/fonts/v1/${f}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       </head>
-      <body id="top">
+      <body>
         <a className="skip" href="#main">{d.ui.skip}</a>
-        <Shell labels={{ explore: d.ui.explore, play: d.ui.play, drag: d.ui.drag, view: d.ui.view }} loading={d.ui.loading}>
-          <Header lang={lang} nav={d.nav} ui={d.ui} arNav={lang === 'en' ? getDictionary('ar').nav : undefined} />
-          {children}
-          <Footer lang={lang} d={d} />
-        </Shell>
+        <Header lang={lang} d={{ nav: d.nav, ui: d.ui, systems: d.cat.systems, categories: d.cat.categories, brand: d.meta.siteName }} />
+        <main id="main" tabIndex={-1}>{children}</main>
+        <Footer lang={lang} d={d} />
+        {SITE.roverCursor !== 'off' && <RoverCursor />}
+        {SITE.reviewTools && <Review />}
+        <script dangerouslySetInnerHTML={{ __html: place }} />
       </body>
     </html>
   );

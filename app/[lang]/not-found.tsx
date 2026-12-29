@@ -1,16 +1,14 @@
-import { ContourArt } from '@/components/graphics/Art';
+import { getDictionary } from '@/dictionaries';
+import { locales, type Locale } from '@/lib/i18n';
+import Lost from '@/components/site/Lost';
 
 export default function NotFound() {
-  return (
-    <main id="main" className="page-hero">
-      <div className="art-bg"><ContourArt seed={404} /></div>
-      <div className="wrap">
-        <span className="eyebrow">404</span>
-        <h1 className="display" style={{ marginTop: 24 }}>This field is still fallow.</h1>
-        <p className="lede" style={{ marginTop: 24 }}>
-          <a className="link" href="/">Return home</a>
-        </p>
-      </div>
-    </main>
-  );
+  const d = Object.fromEntries(
+    locales.map((l) => {
+      const x = getDictionary(l);
+      const links: [string, string][] = [['tabletop', x.nav.tabletop], ['gardens', x.nav.gardens], ['supplies', x.nav.supplies], ['farms', x.nav.farms], ['support', x.nav.support]];
+      return [l, { t: x.notFound, links }];
+    }),
+  ) as unknown as Record<Locale, { t: { title: string; body: string }; links: [string, string][] }>;
+  return <Lost d={d} />;
 }
