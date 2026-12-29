@@ -50,7 +50,7 @@ function hands(p) {
       await h.press(el.asElement());
     },
     press: async (el) => {
-      const e = typeof el === 'string' ? await p.waitForSelector(el, { timeout: 9000 }) : el;
+      const e = typeof el === 'string' ? await p.waitForSelector(el, { timeout: 9000 }) : await el;
       // like a person: bring it into view, wait until nothing covers it, then click it
       await e.evaluate((x) => x.scrollIntoView({ block: 'center', behavior: 'instant' }));
       const free = await p.waitForFunction(
@@ -87,6 +87,13 @@ function hands(p) {
     has: (s) => p.$(s).then(Boolean),
     until: (fn, msg, ...a) => p.waitForFunction(fn, { timeout: 9000 }, ...a).catch(() => ok(false, msg)),
     count: () => p.$eval('.head-count', (e) => Number(e.dataset.n)),
+    /** Choose a plant for a position of the chooser on this page. */
+    plant: async (position, crop) => {
+      await h.press((await p.$$('.pick-where .plan-at'))[position - 1]);
+      await h.press((await p.waitForSelector(`.pick-crops input[value="${crop}"]`)).evaluateHandle((x) => x.closest('label')).then((x) => x.asElement()));
+    },
+    chosen: () => p.$eval('.sum dd', (e) => e.innerText.replace(/\s+/g, ' ').trim()),
+    world: (sel) => p.$eval(sel, (e) => e.__world?.state ?? null),
     at: async (path) => {
       await p.waitForFunction((x) => location.pathname === x, { timeout: 15000 }, path).catch(async () => ok(false, `expected ${path}, at ${await p.evaluate(() => location.pathname)}`));
       await wait(250);
@@ -100,50 +107,47 @@ function hands(p) {
   return h;
 }
 
-/* ---------------------------------------------------------------- tabletop */
-test('Desk plant: choose and add without entering gardens', async (p, h, seen) => {
+/* ---------------------------------------------------------------- the desk product */
+test('C03: choose and add without entering the C08', async (p, h, seen) => {
   await h.go('/en');
-  await h.click('Explore tabletop plants');
-  await h.at('/en/tabletop');
-  const box = () => p.$eval('.pick-stack', (e) => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.left].map(Math.round).join(); });
+  await h.click('Look at the C03');
+  await h.at('/en/c03');
+  const box = () => p.$eval('.pick-view', (e) => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.left].map(Math.round).join(); });
   const before = await box();
-  await h.click('Snake plant', '.pick-panel');
-  await h.click('Soft square', '.pick-panel');
-  await h.click('Grey stone', '.pick-panel');
-  await wait(1200);
-  same(await box(), before, 'the pot moved while choices changed');
-  const code = await h.text('.pick-panel .code');
-  same(code, 'T1-SN-S-ST', 'product code');
-  ok((await p.$eval('.pick-stack', (e) => e.getAttribute('aria-label'))).includes('Snake plant'), 'the picture description did not follow the choice');
-  ok(await p.$eval('.pick-stack img', (e) => e.currentSrc.includes('snake-square-stone')), 'the picture did not follow the choice');
-  ok(await p.$$eval('.opt-finish input:disabled', (e) => e.length === 1), 'copper should be unavailable on the square casing');
+  await h.plant(1, 'mint');
+  await h.plant(2, 'tomato');
+  same(await h.chosen(), 'Mint 1, Peppers 1, Cherry tomatoes 1', 'the choice');
+  same(await box(), before, 'the product moved while choices changed');
+  same(await h.text('.pick-panel .code'), 'C03-WH', 'product code');
+  ok((await p.$eval('.pick-view', (e) => e.getAttribute('aria-label'))).includes('Mint'), 'the picture description did not follow the choice');
   ok(/On request/.test(await h.text('.pick-buy')), 'no total or price state');
   await h.click('Add to my list', '.pick-buy');
   same(await h.count(), 1, 'list count');
-  await h.click('See my list', '.pick-panel').catch(() => h.press('.done-line a'));
+  await h.press('.done-line a');
   await h.at('/en/list');
-  ok(/Soft square, Grey stone/.test(await h.text('.list-items')), 'the list lost the configuration');
-  ok(!seen.some((u) => /gardens/.test(u)), 'the journey went through gardens');
+  ok(/C03/.test(await h.text('.list-items')) && /Mint 1, Peppers 1, Cherry tomatoes 1/.test(await h.text('.list-items')), 'the list lost the choice');
+  ok(!seen.some((u) => /\/(c08|compare)/.test(u)), 'the journey went through the C08');
 });
 
-test('Desk plant: an impossible combination is flagged, never swapped', async (p, h) => {
-  await h.go('/en/tabletop');
-  await h.click('Brushed copper', '.pick-panel');
-  await h.click('Soft square', '.pick-panel');
-  ok(await h.has('.opt-finish [role="alert"]'), 'no message about the finish');
-  ok(await p.$eval('.pick-buy .btn', (e) => e.getAttribute('aria-disabled') === 'true'), 'the button still offers the impossible pot');
-  await h.press('.pick-buy .btn');
-  same(await h.count(), 0, 'an impossible pot was added');
-  await h.click('Fired clay', '.pick-panel');
+test('C03: an unconfirmed plant says so and cannot be chosen', async (p, h) => {
+  await h.go('/en/c03');
+  for (const k of ['lettuce', 'red']) ok(await p.$eval(`.pick-crops input[value="${k}"]`, (e) => e.disabled && /Not confirmed for the C03/.test(e.closest('label').innerText)), `${k} is offered for the C03`);
+  await h.click('Leave it open', '.pick-panel');
+  same(await h.chosen(), 'Peppers 2', 'leaving a position open');
+  await h.click('Herbs', '.presets');
+  same(await h.chosen(), 'Basil 2, Mint 1', 'a ready mix');
   await h.click('Add to my list', '.pick-buy');
-  same(await h.count(), 1, 'list count after fixing the finish');
+  same(await h.count(), 1, 'list count');
+  // nothing that costs extra was added along the way
+  await h.go('/en/list');
+  same(await p.$$eval('.list-items > li', (e) => e.length), 1, 'things on the list');
 });
 
 /* ---------------------------------------------------------------- order and repeat */
 test('Order request: errors, confirmation, then the same order again', async (p, h) => {
   await h.go('/en/supplies/pods');
-  await h.press('#POD-HERB .item-buy .btn');
-  await h.press('#POD-HERB .item-buy .btn').catch(() => {});
+  await h.press('#POD-BASIL .item-buy .btn');
+  await h.press('#POD-BASIL .item-buy .btn').catch(() => {});
   await h.go('/en/list');
   await h.press('form .btn[type=submit]');
   await h.until(() => document.querySelectorAll('form .err').length >= 2, 'an empty request was accepted');
@@ -164,14 +168,12 @@ test('Order request: errors, confirmation, then the same order again', async (p,
 });
 
 for (const lang of ['ar', 'ur'])
-  test(`Desk plant in ${lang}: choose, add, send the request`, async (p, h) => {
+  test(`C03 in ${lang}: choose, add, send the request`, async (p, h) => {
     const own = (t) => /[\u0600-\u06ff]/.test(t);
-    const pick = (group, n) => p.evaluate((g, i) => document.querySelectorAll(`${g} input`)[i].closest('label').click(), group, n);
-    await h.go(`/${lang}/tabletop`);
-    await pick('.opt-plant', 1);
-    await pick('.opt-finish', 1);
-    await h.until(() => document.querySelector('.pick-panel .code')?.textContent === 'T1-SN-R-ST', 'the code did not follow the choice');
-    ok(own(await p.$eval('.pick-stack', (e) => e.getAttribute('aria-label'))), 'the picture is not described in this language');
+    await h.go(`/${lang}/c03`);
+    await h.plant(3, 'mint');
+    ok(/ 1/.test(await h.chosen()) && own(await h.chosen()), `the choice is not in this language: ${await h.chosen()}`);
+    ok(own(await p.$eval('.pick-view', (e) => e.getAttribute('aria-label'))), 'the picture is not described in this language');
     await h.press('.pick-buy .btn');
     same(await h.count(), 1, 'list count');
     await h.go(`/${lang}/list`);
@@ -193,13 +195,14 @@ for (const lang of ['ar', 'ur'])
 test('Gift: contents shown, note kept; company quotation fails, then succeeds', async (p, h) => {
   await h.go('/en/gifting');
   ok((await p.$$eval('.side-l .lines li', (e) => e.length)) >= 4, 'the contents are not listed');
-  await h.click('Rubber plant', '.pick-panel');
+  await h.plant(1, 'basil');
   await h.click('Add to my list', '.pick-buy');
   await h.fails('fail');
   await h.press('#company .btn[type=submit]');
-  await h.until(() => document.querySelectorAll('#company .err').length >= 4, 'an empty quotation was accepted');
+  await h.until(() => document.querySelectorAll('#company .err').length >= 5, 'an empty quotation was accepted');
   await h.fill('name', 'Test Buyer', '#company form');
   await h.fill('contact', '90000000', '#company form');
+  await h.fill('model', 'c03', '#company form');
   await h.fill('quantity', '40', '#company form');
   await h.fill('city', 'Sohar', '#company form');
   await h.fill('date', inDays(40), '#company form');
@@ -219,14 +222,15 @@ test('Gift: contents shown, note kept; company quotation fails, then succeeds', 
   same(await p.$eval('.list-gift textarea', (e) => e.value), 'Good luck in the new office', 'the gift note was not kept');
 });
 
-/* ---------------------------------------------------------------- gardens */
-test('Gardens: two questions, one reasoned answer, or neither', async (p, h) => {
-  await h.go('/en/gardens');
+/* ---------------------------------------------------------------- C03 or C08 */
+test('Which one: two questions, one reasoned answer, or neither', async (p, h) => {
+  await h.go('/en/compare');
   for (const [where, what, want] of [
-    ['On a kitchen counter', 'Herbs for cooking', '12-plant garden'],
-    ['On the floor, against a wall', 'Salad leaves', '30-plant garden'],
+    ['On a desk in the office', 'Peppers or cherry tomatoes', 'C03'],
+    ['In a small home', 'Herbs for cooking', 'C03'],
+    ['On a counter in a family home', 'Salad leaves', 'C08'],
+    ['On a desk in the office', 'Salad leaves', 'C08'],
     ['On a balcony or outdoors', 'Herbs for cooking', null],
-    ['On a kitchen counter', 'Tomatoes, peppers or other fruit', null],
   ]) {
     await h.click(where, '.finder');
     await h.click(what, '.finder');
@@ -234,56 +238,147 @@ test('Gardens: two questions, one reasoned answer, or neither', async (p, h) => 
     if (want) ok((await h.text('.answer .btn')) === want, `${where} + ${what}: ${a}`);
     else ok(/Neither/.test(a) && (await p.$eval('.answer .btn', (e) => e.href.includes('/contact'))), `${where} + ${what} should fit neither: ${a}`);
   }
+  const table = await h.text('.versus');
+  ok(/120 mm wide/.test(table) && /Not confirmed yet/.test(table), 'known and unknown measurements are not told apart');
 });
 
-test('Gardens: starters stop at the allowance, positions counted apart', async (p, h) => {
-  await h.go('/en/gardens/12');
-  for (let i = 0; i < 9; i++) await h.press('.crops li:first-child .stepper button:last-child');
-  same(await h.text('.crops li:first-child output'), '6', 'starters chosen');
-  const key = await h.text('.tray-key');
-  ok(/6.*6/.test(key), `planted and open positions: ${key}`);
-  ok(await p.$eval('.crops li:first-child .stepper button:last-child', (e) => e.getAttribute('aria-disabled') === 'true'), 'more than the allowance is offered');
-  ok(/On request/.test(await h.text('#starters .pick-buy')), 'no total before adding');
-  await h.press('#starters .pick-buy .btn');
-  same(await h.count(), 1, 'list count');
+test('C08: eight positions, two colours, one plant everywhere', async (p, h) => {
+  await h.go('/en/c08');
+  same((await p.$$('.pick-where .plan-at')).length, 8, 'positions');
+  await h.plant(8, 'basil');
+  await h.click('Same plant everywhere', '.pick-panel');
+  same(await h.chosen(), 'Basil 8. White', 'one plant everywhere');
+  await h.click('Black', '.pick-panel');
+  same(await h.text('.pick-panel .code'), 'C08-BK', 'code of the black one');
+  await h.click('Add to my list', '.pick-buy');
+  await h.go('/en/list');
+  ok(/Black/.test(await h.text('.list-items')) && /Basil 8/.test(await h.text('.list-items')), 'the list lost colour or plants');
 });
 
-test('Gardens: tray and legend stay together, in view, while crops are chosen', async (p, h) => {
-  for (const [w, height] of [[1024, 768], [1280, 640], [1440, 900]]) {
-    await p.setViewport({ width: w, height });
-    for (const path of ['/ur/gardens/30', '/en/gardens/12']) {
+test('Homepage to the C08: a ready-made choice comes along', async (p, h) => {
+  await h.go('/en');
+  await h.press('.mixes li:nth-child(2) a');
+  await h.at('/en/c08');
+  await h.until(() => /Green lettuce\s4, Red lettuce\s4/.test(document.querySelector('.sum dd')?.textContent ?? ''), 'the plants did not come along');
+  await h.go('/en/c03');
+  same(await h.chosen(), 'Peppers 3', 'the choice for the C03 changed too');
+});
+
+test('Chooser: the product stays in view while the choices scroll', async (p, h) => {
+  for (const [w, height] of [[1024, 768], [1280, 640], [1440, 900], [390, 844]]) {
+    await p.setViewport({ width: w, height, isMobile: w < 700, hasTouch: w < 700 });
+    for (const path of ['/ur/c08', '/en/c03']) {
       await h.go(path);
-      // one screen position per crop, as a reader works down the list
-      for (let k = 0; k < 9; k++) {
-        const r = await p.evaluate((k) => {
-          document.querySelectorAll('.crops > li')[k].scrollIntoView({ block: 'center', behavior: 'instant' });
-          const last = [...document.querySelectorAll('.tray svg')].at(-1).getBoundingClientRect();
-          const key = document.querySelector('.tray-key').getBoundingClientRect();
-          return { apart: key.top - last.bottom, end: innerHeight - key.bottom };
-        }, k);
-        ok(r.apart >= 0, `${path} at ${w}x${height}, crop ${k + 1}: the legend lies ${Math.round(-r.apart)}px over the tray`);
-        if (k > 3) ok(r.end >= 0, `${path} at ${w}x${height}, crop ${k + 1}: the legend is ${Math.round(-r.end)}px below the screen`);
+      for (const sel of ['.pick-where', '.pick-crops', '.presets', '.sum']) {
+        const r = await p.evaluate((sel) => {
+          document.querySelector(sel).scrollIntoView({ block: 'end', behavior: 'instant' });
+          const v = document.querySelector('.pick-view').getBoundingClientRect(), t = document.querySelector(sel).getBoundingClientRect();
+          return { seen: Math.min(v.bottom, innerHeight) - Math.max(v.top, 0), under: v.right > t.left + 1 && v.left < t.right - 1 ? v.bottom - t.bottom : -1 };
+        }, sel);
+        ok(r.seen > height * 0.38, `${path} at ${w}x${height}, ${sel}: only ${Math.round(r.seen)}px of the product are in view`);
+        ok(r.under < 0, `${path} at ${w}x${height}: ${sel} is hidden behind the picture`);
       }
     }
   }
 });
 
-test('Gardens: moving from 30 to 12 keeps what fits and flags the rest', async (p, h) => {
-  await h.go('/en/gardens/30');
-  const plus = async (name, n) => {
-    for (let i = 0; i < n; i++) await h.press(`.stepper button[aria-label$=": ${name}"]:last-child`);
-  };
-  await plus('Chard', 2);
-  await plus('Basil', 4);
-  await plus('Mint', 4);
-  await h.click('12-plant garden', '.gp-text');
-  await h.at('/en/gardens/12');
+test('From the C08 to the C03: keeps what fits and flags the rest', async (p, h) => {
+  await h.go('/en/c08');
+  await h.plant(1, 'chili');
+  await h.click('C03', '.pick-panel');
+  await h.at('/en/c03');
   const note = await h.text('.moved');
-  ok(/Chard 2/.test(note), `Chard should be flagged: ${note}`);
-  const total = await p.$$eval('.crops output', (o) => o.reduce((a, e) => a + Number(e.textContent), 0));
-  ok(total > 0 && total <= 6, `starters after the change: ${total}`);
-  ok(!(await p.$$eval('.crops li', (l) => l.some((e) => /Chard/.test(e.innerText) && e.querySelector('output')))), 'Chard can still be chosen for the 12');
+  ok(/Red lettuce 1: not confirmed for the C03/.test(note) && /Green lettuce 1: not confirmed for the C03/.test(note), `lettuces should be flagged: ${note}`);
+  ok(/more than the C03 has room for/.test(note), `the surplus should be named: ${note}`);
+  same(await h.chosen(), 'Basil 1, Peppers 1, Cherry tomatoes 1', 'what is left for three positions');
+  await h.click('Got it', '.moved');
+  ok(!(await h.has('.moved')), 'the note cannot be closed');
 });
+
+/* ---------------------------------------------------------------- moving scenes */
+test('Moving scenes: they follow the choice, tell the growing story, and can be stopped', async (p, h) => {
+  await h.go('/en/c03');
+  if (process.env.CALM) {
+    // a visitor who asked for calm gets the same story in still pictures, and no buttons without a use
+    const shown = (box, file) => h.until((box, file) => [...document.querySelectorAll(`${box} img`)].find((e) => e.checkVisibility())?.currentSrc.includes(file), `the picture ${file} is not shown`, box, file);
+    await shown('.pick-view', 'c03-chili');
+    for (const i of [1, 2, 3]) await h.plant(i, 'mint');
+    await shown('.pick-view', 'c03-mint');
+    ok(!(await p.evaluate(() => [...document.querySelectorAll('.pick-look')].some((e) => e.checkVisibility()))), 'buttons for a moving view are shown');
+    await h.go('/en');
+    await p.$eval('#grow', (e) => e.scrollIntoView({ behavior: 'instant' }));
+    await h.press('.grow-steps li:nth-child(2) button');
+    await shown('.grow-view', 'grow-2');
+    await wait(1200);
+    ok(!(await p.evaluate(() => [...document.querySelectorAll('[data-live]')].length)), 'a scene moves although calm was asked for');
+    return;
+  }
+  await h.until(() => document.querySelector('.pick-view')?.dataset.live !== undefined, 'the 3D view did not start');
+  await h.plant(1, 'mint');
+  await h.until(() => document.querySelector('.pick-view').__world.e.meshes['mint/mint'], 'the chosen plant was not fetched');
+  await h.click('In the evening', '.pick-look');
+  await h.until(() => document.querySelector('.pick-view').__world.e.on > 0.9, 'the lamp did not come on');
+  await h.press('.pick-view .w3-pause');
+  await wait(5600);
+  const a = await h.world('.pick-view');
+  await wait(400);
+  same((await h.world('.pick-view')).t, a.t, 'the scene moves although it was stopped');
+  // while the live view takes over, picture or live view must cover the wall at every moment
+  await p.evaluateOnNewDocument(() => {
+    let low = 1, since = 0;
+    const look = () => {
+      const e = document.querySelector('.w3-home');
+      if (e?.dataset.live !== undefined) {
+        since ||= performance.now();
+        const of = (x) => (x ? Number(getComputedStyle(x).opacity) : 0);
+        const pic = [...e.querySelectorAll('.w3-one .w3-pic picture')].find((x) => x.checkVisibility());
+        low = Math.min(low, 1 - (1 - of(pic)) * (1 - of(e.querySelector('canvas'))));
+      }
+      window.__cover = { low, done: since > 0 && performance.now() - since > 800 };
+      if (!window.__cover.done) requestAnimationFrame(look);
+    };
+    look();
+  });
+  await h.go('/en');
+  await h.until(() => document.querySelector('.w3-home')?.dataset.live !== undefined, 'the opening did not start');
+  await h.until(() => window.__cover?.done, 'the change to the live view was not seen');
+  const cover = await p.evaluate(() => window.__cover.low);
+  ok(cover > 0.97, `the opening blinks when the live view takes over (${Math.round(cover * 100)}% covered)`);
+  for (const [at, scene] of [[0.45, '2'], [1, '3']]) {
+    await p.evaluate((at) => { const e = document.querySelector('.w3-home'); scrollTo({ top: (e.offsetHeight - innerHeight) * at, behavior: 'instant' }); }, at);
+    await h.until((s) => document.querySelector('.w3-home').dataset.scene === s, `scene ${scene} did not come`, scene);
+  }
+  await p.$eval('#grow', (e) => e.scrollIntoView({ behavior: 'instant' }));
+  await h.until(() => document.querySelector('.grow-view')?.dataset.live !== undefined, 'the growing story did not start');
+  await h.press('.grow-steps li:nth-child(2) button');
+  await h.until(() => document.querySelector('.grow-view').__world.e.parts.some((x) => x.open > 0.8 && x.show), 'the basket was not lifted');
+  ok((await p.$eval('.grow-view', (e) => e.getAttribute('aria-label'))).startsWith('Take root'), 'the scene is not described');
+});
+
+for (const [label, w] of [['desktop', 1440], ['phone', 390]])
+  test(`From page to page on a ${label}: the water rises, choices and links keep working`, async (p, h) => {
+    await p.evaluateOnNewDocument(() => {
+      const real = document.startViewTransition?.bind(document);
+      window.__ways = [];
+      if (real) document.startViewTransition = (f) => { const t = real(f); t.ready.then(() => window.__ways.push('ok'), (e) => window.__ways.push(String(e))); return t; };
+    });
+    await h.go('/en');
+    if (w < 1000) same(await p.evaluate(() => document.documentElement.scrollWidth), w, 'width of the page');
+    await h.until(() => document.querySelector('.w3-home')?.dataset.live !== undefined || document.documentElement.dataset.motion !== 'full', 'the opening did not start');
+    await p.bringToFront();
+    await h.press('.w3-one .btn');
+    await h.at('/en/c03');
+    await wait(1600);
+    const ways = await p.evaluate(() => window.__ways);
+    same(ways.join(), process.env.CALM ? '' : 'ok', 'the change of page');
+    same(await p.evaluate(() => Math.round(scrollY)), 0, 'the new page starts at its top');
+    if (!process.env.CALM) await h.until(() => document.querySelector('.pick-view')?.dataset.live !== undefined, 'the next scene did not start');
+    await p.goBack();
+    await h.at('/en');
+    // a place on the same page is no journey
+    await h.press('#real a, .w3-one .acts .link').catch(() => {});
+    same((await p.evaluate(() => window.__ways)).length, process.env.CALM ? 0 : 1, 'number of changes');
+  }, { w });
 
 /* ---------------------------------------------------------------- supplies */
 for (const [label, w] of [['desktop', 1440], ['phone', 390]])
@@ -292,28 +387,27 @@ for (const [label, w] of [['desktop', 1440], ['phone', 390]])
     await h.click(w > 1000 ? 'Pods, plant food & seeds' : 'Supplies', '.head');
     await h.until(() => document.querySelector('dialog[open]'), 'the supplies panel did not open');
     const panel = await h.text('dialog[open]');
-    for (const t of ['Pods', 'Plant food', 'Seeds', 'Water cartridges', 'Tabletop plant', '12-plant garden', '30-plant garden']) ok(panel.includes(t), `${t} is not in the supplies panel`);
-    await h.click('12-plant garden', 'dialog[open]');
+    for (const t of ['Pods', 'Plant food', 'Seeds', 'Baskets and domes', 'C03', 'C08']) ok(panel.includes(t), `${t} is not in the supplies panel`);
+    await h.click('C03', 'dialog[open]');
     await h.at('/en/supplies');
-    await h.until(() => document.querySelector('.mine input:nth-child(1)') && [...document.querySelectorAll('.mine label')].some((l) => /12/.test(l.innerText) && l.querySelector('input').checked), 'the system was not picked up');
-    ok(!(await h.has('#CART-T1')) && !(await h.has('#POD-CHRD')), 'supplies for other systems are still listed');
+    await h.until(() => [...document.querySelectorAll('.mine label')].some((l) => /C03/.test(l.innerText) && l.querySelector('input').checked), 'the system was not picked up');
+    ok(!(await h.has('#POD-LETTUCE .item-buy .btn')), 'supplies that are not confirmed for the C03 can be added');
     await p.type('.search input', 'basil');
-    await h.until(() => document.querySelector('#SEED-BAS') && !document.querySelector('#SEED-ROC'), 'search did not narrow the shelf');
-    await h.press('#SEED-BAS .item-buy .btn');
+    await h.until(() => document.querySelector('#SEED-BASIL') && !document.querySelector('#SEED-CHILI'), 'search did not narrow the shelf');
+    await h.press('#SEED-BASIL .item-buy .btn');
     same(await h.count(), 1, 'list count');
   }, { w });
 
-test('Supplies: one owner, several systems', async (p, h) => {
+test('Supplies: one owner, both products', async (p, h) => {
   await h.go('/en/supplies');
-  await h.click('Tabletop plant', '.mine');
-  await h.until(() => document.querySelector('#CART-T1') && !document.querySelector('#POD-HERB'), 'filter by tabletop');
-  await h.click('30-plant garden', '.mine');
-  await h.until(() => document.querySelector('#CART-T1') && document.querySelector('#POD-CHRD'), 'two systems together');
-  // a seed packet is confirmed for the 12 only: it stays visible, says so, and cannot be added for the 30
-  ok(await h.has('#SEED-BAS .flag'), 'an unconfirmed fit is not marked');
-  ok(!(await h.has('#SEED-BAS .item-buy .btn')), 'an unconfirmed fit can be added');
+  await h.click('C08', '.mine');
+  // spare baskets are confirmed for the C03 only: they stay visible, say so, and cannot be added for the C08
+  await h.until(() => document.querySelector('#BASKET-3 .flag'), 'an unconfirmed fit is not marked');
+  ok(!(await h.has('#BASKET-3 .item-buy .btn')), 'an unconfirmed fit can be added');
+  await h.click('C03', '.mine');
+  await h.until(() => document.querySelector('#BASKET-3 .item-buy .btn') && document.querySelector('#POD-LETTUCE .item-buy .btn'), 'two systems together');
   await h.click('Browse all supplies', '.mine');
-  await h.until(() => document.querySelectorAll('.item').length === 10, 'browse all should list everything');
+  await h.until(() => document.querySelectorAll('.item').length === 13, 'browse all should list everything');
 });
 
 /* ---------------------------------------------------------------- farms */
@@ -351,20 +445,20 @@ for (const lang of ['en', 'ar', 'ur'])
 
 /* ---------------------------------------------------------------- language, keyboard, comfort */
 test('Language change keeps the choice, the list and the place', async (p, h) => {
-  await h.go('/en/tabletop');
-  await h.click('Rubber plant', '.pick-panel');
-  await h.click('Fired clay', '.pick-panel');
+  await h.go('/en/c03');
+  await h.plant(2, 'mint');
   await h.click('Add to my list', '.pick-buy');
-  const code = await h.text('.pick-panel .code');
-  await p.evaluate(() => document.querySelector('.fins').scrollIntoView({ behavior: 'instant' }));
+  const plan = () => p.$$eval('.pick-where .plan-at input', (l) => l.map((e) => e.closest('label').querySelector('img')?.src.match(/top-(\w+)/)?.[1]).join());
+  const before3 = await plan();
+  await p.evaluate(() => document.querySelector('.shots').scrollIntoView({ behavior: 'instant' }));
   await wait(300);
   const at = () => p.evaluate(() => [...document.querySelectorAll('main > *')].findIndex((e) => { const r = e.getBoundingClientRect(); return r.top <= 140 && r.bottom > 140; }));
   const before = await at();
   await p.$eval('.head-langs a[lang=ar], .langs a[lang=ar]', (e) => e.click());
-  await h.at('/ar/tabletop');
+  await h.at('/ar/c03');
   await h.until(() => document.querySelector('.head')?.style.getPropertyValue('--pg'), 'page did not start');
   await wait(900);
-  same(await h.text('.pick-panel .code'), code, 'the choice changed with the language');
+  same(await plan(), before3, 'the choice changed with the language');
   same(await h.count(), 1, 'the list changed with the language');
   same(await at(), before, 'the reader lost their place');
 });
@@ -379,15 +473,19 @@ test('Keyboard only: skip link, menu, panels, choices', async (p, h) => {
   same((await focus()).id, 'main', 'skip link target');
   await p.keyboard.press('Tab');
   const cta = await focus();
-  same(cta.t, 'Explore tabletop plants', 'first stop in the page');
+  same(cta.t, 'Look at the C03', 'first stop in the page');
   ok(cta.ring, 'no visible focus on the main button');
   await p.keyboard.press('Enter');
-  await h.at('/en/tabletop');
-  await p.focus('.opt-plant input:checked');
+  await h.at('/en/c03');
+  await p.focus('.pick-where input:checked');
+  await p.keyboard.press('ArrowRight');
+  await wait(150);
+  ok(/position 2/.test(await h.text('.pick-what legend')), 'arrow keys on the positions');
+  await p.focus('.pick-crops input:checked');
   await p.keyboard.press('ArrowRight');
   await wait(200);
-  same((await h.text('.pick-panel .code')).slice(0, 5), 'T1-SN', 'arrow keys on the plant choice');
-  ok(await p.$eval('.opt-plant input:checked', (e) => { const s = getComputedStyle(e.closest('label')); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; }), 'no visible focus on the chosen plant');
+  same(await h.chosen(), 'Peppers 2, Cherry tomatoes 1', 'arrow keys on the plants');
+  ok(await p.$eval('.pick-crops input:checked', (e) => { const s = getComputedStyle(e.closest('label')); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; }), 'no visible focus on the chosen plant');
   await p.focus('.head-nav button');
   await p.keyboard.press('Enter');
   await h.until(() => document.querySelector('dialog[open]'), 'the panel did not open from the keyboard');
@@ -401,18 +499,18 @@ test('Keyboard only: skip link, menu, panels, choices', async (p, h) => {
 test('Reduced motion: still pictures, all words, nothing plays', async (p, h) => {
   await h.go('/en');
   same(await p.evaluate(() => document.documentElement.dataset.motion), 'lite', 'motion mode');
-  const text = await p.evaluate(() => [...document.querySelectorAll('.stage h1, .stage h2')].every((e) => { const r = e.getBoundingClientRect(); return r.height > 20 && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0.9; }));
+  const text = await p.evaluate(() => [...document.querySelectorAll('.w3 h1, .w3 h2')].every((e) => { const r = e.getBoundingClientRect(); return r.height > 20 && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0.9; }));
   ok(text, 'part of the opening is hidden');
   ok(await p.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused && !v.autoplay)), 'a film plays by itself');
-  ok(!(await p.evaluate(() => performance.getEntriesByType('resource').some((r) => /\/take\//.test(r.name)))), 'moving frames were downloaded');
+  ok(!(await p.evaluate(() => performance.getEntriesByType('resource').some((r) => /\/world\/.*\.bin/.test(r.name)))), '3D files were downloaded');
 }, { reduced: true });
 
-test('Slow connection or data saver: no moving frames are fetched', async (p, h) => {
+test('Slow connection or data saver: no 3D files are fetched', async (p, h) => {
   await p.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '3g' } }));
   await h.go('/en');
   await wait(1500);
   same(await p.evaluate(() => document.documentElement.dataset.motion), 'lite', 'motion mode');
-  ok(!(await p.evaluate(() => performance.getEntriesByType('resource').some((r) => /\/take\//.test(r.name)))), 'moving frames were downloaded');
+  ok(!(await p.evaluate(() => performance.getEntriesByType('resource').some((r) => /\/world\/.*\.bin/.test(r.name)))), '3D files were downloaded');
 });
 
 test('Slow phone: a choice tapped before the page is ready still counts', async (p, h) => {
@@ -424,49 +522,57 @@ test('Slow phone: a choice tapped before the page is ready still counts', async 
     if (r.resourceType() === 'script') await gate;
     r.continue().catch(() => {});
   });
-  const going = p.goto(`${BASE}/en/tabletop`, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
-  await p.waitForSelector('.opt-plant input', { timeout: 20000 });
+  const going = p.goto(`${BASE}/en/c03`, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForSelector('.pick-crops input', { timeout: 20000 });
   await p.evaluate(() => {
-    document.querySelectorAll('.opt-plant input')[1].closest('label').click();
-    document.querySelectorAll('.opt-finish input')[1].closest('label').click();
+    document.querySelectorAll('.pick-where .plan-at')[1].click();
+    document.querySelector('.pick-crops input[value=mint]').closest('label').click();
   });
   open();
   await going;
-  await h.until(() => document.querySelector('.pick-panel .code')?.textContent.startsWith('T1-SN-R-ST'), 'an early choice was dropped');
+  await h.until(() => /Mint\s1, Peppers\s2/.test(document.querySelector('.sum dd')?.textContent ?? ''), 'an early choice was dropped');
+  ok(await p.$eval('.pick-where .plan-at:nth-of-type(2) img', (e) => e.src.includes('mint')), 'the early choice went to another position');
 });
 
 test('Without scripts: words, pictures and links still work', async (p) => {
   await p.setJavaScriptEnabled(false);
   await p.goto(`${BASE}/en`, { waitUntil: 'load' });
-  ok(/A plant for your desk/.test(await p.$eval('h1', (e) => e.innerText)), 'no headline');
-  ok((await p.$eval('.stage a.btn', (e) => e.getAttribute('href'))) === '/en/tabletop', 'main link');
+  ok(/grown on your desk/.test(await p.$eval('h1', (e) => e.innerText)), 'no headline');
+  ok((await p.$eval('.w3 a.btn', (e) => e.getAttribute('href'))) === '/en/c03', 'main link');
   await p.goto(`${BASE}/ar/supplies`, { waitUntil: 'load' });
-  ok((await p.$$eval('.item', (e) => e.length)) === 10, 'the shelf is empty without scripts');
+  ok((await p.$$eval('.item', (e) => e.length)) === 13, 'the shelf is empty without scripts');
 });
 
 /* ---------------------------------------------------------------- pages and data */
 test('Unknown addresses: our own page, in the right language, with status 404', async (p) => {
-  for (const [path, word] of [['/en/nope', 'not here'], ['/ar/a/b/c', null], ['/ur/supplies/x', null], ['/en/gardens/20', 'not here']]) {
+  for (const [path, word] of [['/en/nope', 'not here'], ['/ar/a/b/c', null], ['/ur/supplies/x', null], ['/en/support/c99', 'not here']]) {
     const r = await p.goto(BASE + path, { waitUntil: 'networkidle0' });
     same(r.status(), 404, path);
-    const t = await p.$eval('.lost', (e) => e.innerText);
+    const t = await p.$eval('.w3-text', (e) => e.innerText);
     ok(word ? t.includes(word) : /[\u0600-\u06ff]/.test(t), `${path}: ${t.slice(0, 60)}`);
+  }
+});
+
+test('Old addresses lead to the new pages', async (p) => {
+  for (const [from, to] of [['/en/tabletop', '/en/c03'], ['/ar/gardens', '/ar/compare'], ['/ur/gardens/30', '/ur/c08'], ['/en/supplies/cartridges', '/en/supplies/spares'], ['/ar/support/tabletop', '/ar/support/c03'], ['/en/growing', '/en/c08'], ['/en/robotics', '/en/farms']]) {
+    await p.goto(BASE + from, { waitUntil: 'domcontentloaded' });
+    same(new URL(p.url()).pathname, to, from);
   }
 });
 
 test('Measuring: each key action is announced once, with nothing personal in it', async (p, h) => {
   const seen = (name) => p.evaluate((n) => (window.mtEvents ?? []).filter((e) => e.name === n).length, name);
-  await h.go('/en/tabletop');
+  await h.go('/en/c03');
   same(await p.evaluate(() => window.mtEvents?.length ?? 0), 0, 'something was announced before the visitor did anything');
-  await h.click('Snake plant', '.pick-panel');
-  await h.click('Fired clay', '.pick-panel');
+  await h.plant(1, 'basil');
+  await h.plant(2, 'mint');
   same(await seen('config_start'), 1, 'configuration started');
   await h.click('Add to my list', '.pick-buy');
   same(await seen('product_select'), 1, 'product selected');
-  await h.go('/en/gardens');
-  await h.click('On a kitchen counter', '.finder');
+  await h.go('/en/compare');
+  await h.click('In a small home', '.finder');
   await h.click('Herbs for cooking', '.finder');
-  ok((await seen('model_compare')) >= 1, 'the garden comparison was not announced');
+  ok((await seen('model_compare')) >= 1, 'the comparison was not announced');
   await h.go('/en/supplies');
   await p.type('.search input', 'basil');
   await wait(1000);
@@ -486,7 +592,7 @@ test('Measuring: each key action is announced once, with nothing personal in it'
 });
 
 test('Search data: language links, canonical, structured data', async (p) => {
-  for (const path of ['', '/tabletop', '/gardens/12', '/supplies/pods', '/farms']) {
+  for (const path of ['', '/c03', '/c08', '/compare', '/supplies/pods', '/farms']) {
     await p.goto(`${BASE}/ar${path}`, { waitUntil: 'domcontentloaded' });
     const d = await p.evaluate(() => ({
       alt: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => l.hreflang).sort().join(),
@@ -509,7 +615,7 @@ test('Enquiry service: refuses bad data, traps robots, slows floods', async () =
   same((await send({ ...good, kind: 'nope' }, 201))[0], 400, 'unknown form');
   same((await send({ ...good, consent: false }, 201))[0], 422, 'no consent');
   same((await send({ ...good, values: { ...good.values, topic: 'hack' } }, 202))[0], 422, 'unknown topic');
-  same((await send({ ...good, kind: 'order', items: [{ kind: 'supply', sku: 'X', system: 'g12', qty: 1 }] }, 202))[0], 422, 'unknown item');
+  same((await send({ ...good, kind: 'order', items: [{ kind: 'supply', sku: 'X', system: 'c03', qty: 1 }] }, 202))[0], 422, 'unknown item');
   // a robot that fills the hidden field is told it worked, and nothing is passed on
   const mark = `Robot ${Date.now()}`;
   same((await send({ ...good, values: { ...good.values, name: mark }, website: 'spam' }, 203))[0], 200, 'robot');

@@ -1,894 +1,185 @@
 /* ==========================================================================
-   Opening. Without `data-motion="full"` it is three still scenes, one under
-   the other. With it, one picture the reader scrolls through.
+   From the seed to the harvest: the scene on one side, four moments on the other
    ========================================================================== */
-.stage {
+.grow {
   position: relative;
-  background: #a5a39b;
-  --focus: #0a110c;
-  --c12: calc((100vw - 2 * var(--m) - 11 * var(--g)) / 12);
-  --text: calc(5 * var(--c12) + 4 * var(--g));
-  /* upright screens: how far down the words reach, and how far up the buttons */
-  --tb: 18rem;
-  --bb: 6.5rem;
 }
-html[lang='ar'] .stage {
-  --tb: 17rem;
-}
-html[lang='ur'] .stage {
-  --tb: 22.25rem;
-}
-.stage-gl {
-  display: none;
-}
-.scene {
+.grow-view {
   position: relative;
-  min-height: 100svh;
-  display: grid;
+  block-size: min(82vw, 60svh);
   overflow: clip;
-}
-.shot {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
   container-type: size;
-  background: #a5a39b;
+  background: #cbc5b9;
 }
-.shot picture {
-  display: contents;
-}
-.shot img {
-  position: absolute;
-  max-width: none;
-  /* landscape: the pot stands at 65% of the width, or 35% where text runs from the right */
-  width: max(100cqw, 240cqh);
-  height: auto;
-  aspect-ratio: 2.4;
-  bottom: 0;
-  left: min(0px, max(100cqw - 240cqh, 65cqw - 120cqh));
-}
-[dir='rtl'] .shot img {
-  left: min(0px, max(100cqw - 240cqh, 35cqw - 120cqh));
-}
-.shot-alt {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 500ms;
-  pointer-events: none;
-}
-.shot-alt[data-show='true'] {
-  opacity: 1;
-}
-.copy {
-  position: relative;
-  z-index: 1;
-}
-.copy-1,
-.copy-2 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 32px;
-  /* over a picture the ink is a shade deeper, so small words keep 4.5:1 on its darkest parts */
-  --ink: #0a110c;
-  color: var(--ink);
-  padding-block: calc(var(--head) + 24px) 40px;
-}
-.copy-text {
-  max-width: var(--text);
-}
-.copy-1 .h1 {
-  font-size: clamp(2.375rem, min(4.3vw, 7.4svh), 4.5rem);
-  line-height: 1.06;
-}
-html[lang='ar'] .copy-1 .h1 {
-  font-size: clamp(2.25rem, min(4vw, 7svh), 4.125rem);
-  line-height: 1.32;
-}
-html[lang='ur'] .copy-1 .h1 {
-  font-size: clamp(1.875rem, min(3.1vw, 5.4svh), 3.25rem);
-  line-height: 2.06;
-}
-@media (min-aspect-ratio: 1/1) {
-  /* the words stand on the wall, above the edge of the desk, whatever the window size */
-  .copy-1 {
-    justify-content: flex-end;
-    padding-block-end: calc(max(27.5svh, 11.46vw) + 28px);
-  }
-  /* here the switch lies on the table, just past the same edge */
-  .copy-2 {
-    justify-content: flex-end;
-    gap: 56px;
-    padding-block-end: max(20px, calc(max(27.5svh, 11.46vw) - 28px - 3rem));
-  }
-  .copy-2 .h2 {
-    font-size: min(var(--fs-2), calc(var(--text) / 8.1));
-  }
-}
-@media (min-aspect-ratio: 1/1) and (max-height: 45em) {
-  .copy-1 .ar,
-  .copy-2 .ar {
-    display: none;
-  }
-  .copy-1 {
-    gap: 24px;
-  }
-}
-.copy .ar {
-  color: var(--ink);
-  margin-block-start: 16px;
-  font-size: max(1.25rem, 0.5em);
-}
-.copy-1 .ar {
-  margin-block-start: 20px;
-  font-size: clamp(1.625rem, 2.3vw, 2.375rem);
-}
-.ln {
-  display: block;
-}
-.copy-text .lead {
-  max-width: 25em;
-  margin-block-start: 20px;
-}
-@media (min-aspect-ratio: 1/1) {
-  /* the first line stops short of the window frame behind it */
-  html[lang='ar'] .copy-1 .lead {
-    max-width: min(25em, var(--text) - 1.75rem);
-  }
-}
-@media (min-aspect-ratio: 1/1) and (min-width: 75em) {
-  .copy-2 .copy-text {
-    max-width: calc(4 * var(--c12) + 3 * var(--g));
-  }
-}
-.copy-2 .seg {
-  flex: none;
-  align-self: flex-start;
-}
-.leader,
-.grip {
-  display: none;
-}
-/* always on the right, in every language: that side of the desk is in the sun */
-.stage-note {
-  position: absolute;
-  z-index: 3;
-  inset: auto var(--m) 12px auto;
-  color: var(--ink);
-}
-@media (min-aspect-ratio: 1/1) {
-  /* above the tip of the leaf shadow, which reaches further into squarer windows */
-  .stage-note {
-    inset-block-end: 5svh;
-  }
-}
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  .stage-note {
-    inset-block-end: 9svh;
-  }
-}
-
-/* scene 3: words above and below the water line */
-.copy-3 {
-  --ink: #0a110c;
-  color: var(--ink);
-  align-self: center;
-  width: calc(4 * var(--c12) + 3 * var(--g));
-  margin-inline-start: var(--m);
-  padding-block: 96px;
-}
-.copy-low {
+.grow-text {
   display: grid;
-  gap: 24px;
+  gap: 20px;
   justify-items: start;
-  margin-block-start: 24px;
+  padding: 40px var(--m) 0;
 }
-
-/* --- portrait screens ----------------------------------------------------- */
-@media (max-aspect-ratio: 1/1) {
-  .stage {
-    --text: 100%;
-  }
-  /* The whole pot stands clear between the words and the button.
-     --s is one unit of the picture in pixels: the picture is 0.52 by 0.72 units,
-     pot and plant are 0.2038 tall and stand 0.1905 above its lower edge.
-     --base is how far the pot stands above the lower edge of the screen: on tall
-     screens it moves up into the free space, so its shadow shows on the desk. */
-  .shot {
-    --w: 100cqw;
-    --h: 100cqh;
-  }
-  .stage-note {
-    --w: 100vw;
-    --h: 100svh;
-  }
-  .shot,
-  .stage-note {
-    --free: calc(var(--h) - var(--tb) - var(--bb) - 28px);
-    --s: clamp(max(var(--w) / 0.52, (var(--h) - var(--bb)) / 0.5295), var(--free) / 0.2038, var(--w) / 0.2584);
-    --base: calc(var(--bb) + max(0px, (var(--free) - 0.2038 * var(--s)) * 0.5));
-  }
-  .shot img,
-  [dir='rtl'] .shot img {
-    width: calc(0.52 * var(--s));
-    aspect-ratio: 0.52 / 0.72;
-    left: calc(50% - 0.26 * var(--s));
-    bottom: min(0px, var(--base) - 0.1905 * var(--s));
-  }
-  .copy-1,
-  .copy-2 {
-    justify-content: space-between;
-    padding-block: calc(var(--head) + 12px) calc(20px + env(safe-area-inset-bottom));
-  }
-  .copy-1 .h1,
-  html[lang] .copy-1 .h1 {
-    font-size: var(--fs-1);
-    line-height: var(--lh-1);
-  }
-  html[lang='en'] .copy-1 .h1 {
-    /* the first line fits every phone, so the headline takes three lines */
-    font-size: clamp(1.75rem, (100vw - 40px) / 10.1, var(--fs-1));
-    line-height: 1.13;
-  }
-  .copy .h1 span {
-    display: block;
-  }
-  .copy-2 .copy-text {
-    max-width: none;
-  }
-  .copy-text .lead {
-    margin-block-start: 12px;
-    max-width: 30em;
-  }
-  .copy-1 .ar {
-    display: none;
-  }
-  .copy-1 .btn {
-    width: 100%;
-  }
-  /* one message, one action: the next scenes show the watering anyway */
-  .copy-1 .link {
-    display: none;
-  }
-  .copy-2 .seg {
-    align-self: stretch;
-  }
-  .copy-2 .seg > * {
-    flex: 1;
-  }
-  .stage-note {
-    /* on the bare wall left of the pot, just above the far edge of the desk */
-    inset: calc(100svh - var(--base) - 0.0307 * var(--s) - 4px) auto auto var(--m);
-    translate: 0 -100%;
-  }
-  .stage:not([data-scene='1']) .stage-note {
-    opacity: 0;
-  }
-  .scene-3 {
-    min-height: 0;
-    grid-template-rows: 62svh auto;
-  }
-  .scene-3 .shot {
-    position: relative;
-    inset: auto;
-    grid-row: 1;
-  }
-  .scene-3 .shot img,
-  [dir='rtl'] .scene-3 .shot img {
-    --s: max(100cqw / 0.25845, 100cqh / 0.44444);
-    width: calc(0.25845 * var(--s));
-    aspect-ratio: 0.25845 / 0.44444;
-    left: calc(50% - 0.129225 * var(--s));
-    bottom: auto;
-    top: calc(50% - 0.2362 * var(--s));
-  }
-  .copy-3 {
-    grid-row: 2;
-    width: 100%;
-    margin: 0;
-    padding: 28px var(--m) calc(28px + env(safe-area-inset-bottom));
-    background: var(--paper);
-  }
-  .copy-3 .ar {
-    display: none;
-  }
-  .copy-low {
-    margin-block-start: 12px;
-    gap: 16px;
-  }
+.grow-steps {
+  inline-size: 100%;
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--line);
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 37.5em) {
-  .stage {
-    --tb: 22rem;
-    --bb: 5.75rem;
-  }
-  html[lang='ar'] .stage {
-    --tb: 23rem;
-  }
-  html[lang='ur'] .stage {
-    --tb: 27.5rem;
-  }
-  .copy-1 .btn {
-    width: auto;
-  }
-  .copy-2 .seg {
-    align-self: flex-start;
-  }
+.grow-steps li {
+  border-block-end: 1px solid var(--line);
 }
-
-/* upright screens tall enough for one more line: the headline in Arabic too */
-@media (max-aspect-ratio: 1/1) and (min-height: 47em) {
-  .copy-1 .ar {
-    display: block;
-    margin-block-start: 10px;
-  }
-}
-@media (max-aspect-ratio: 1/1) and (min-height: 47em) and (max-width: 37.4375em) {
-  html[lang='en'] .stage {
-    --tb: 21rem;
-  }
-}
-@media (max-aspect-ratio: 1/1) and (min-height: 47em) and (min-width: 56em) {
-  html[lang='en'] .stage {
-    --tb: 25rem;
-  }
-}
-
-/* phones with the browser bars showing: the words of both scenes end above the window behind them */
-@media (max-aspect-ratio: 1/1) and (max-width: 37.4375em) and (max-height: 46.9375em) {
-  html[lang='en'] .stage {
-    /* the headline grows with the width of the screen */
-    --tb: calc(18.25rem + 0.35 * (100vw - 24.375rem));
-  }
-  html[lang='ar'] .stage {
-    --tb: 17.5rem;
-  }
-  html[lang='ur'] .stage {
-    --tb: 23rem;
-  }
-  .copy-2 .copy-text .lead {
-    margin-block-start: 8px;
-  }
-  .copy-2 .ar {
-    margin-block-start: 6px;
-  }
-  html[lang='ar'] .copy-2 .h2 {
-    line-height: 2.5rem;
-  }
-  html[lang='ur'] .copy-2 .h2 {
-    font-size: 1.5rem;
-    line-height: 2.75rem;
-  }
-}
-
-/* phones with less height: smaller Urdu lines first, then smaller text under the headline */
-@media (max-aspect-ratio: 1/1) and (max-width: 37.4375em) and (max-height: 44em) {
-  html[lang='ur'] .stage {
-    --tb: 18.5rem;
-  }
-  html[lang='ur'] .copy-1 .h1 {
-    font-size: clamp(1.375rem, (100vw - 40px) / 12.5, 1.6875rem);
-    line-height: 2.07;
-  }
-}
-@media (max-aspect-ratio: 1/1) and (max-width: 37.4375em) and (max-height: 37.5em) {
-  html[lang] .stage {
-    --tb: 17rem;
-    --bb: 5.375rem;
-  }
-  .copy-1 .lead,
-  html[lang='ar'] .copy-2 .lead,
-  html[lang='ur'] .copy-2 .lead {
-    font-size: var(--fs-t);
-    line-height: var(--lh-t);
-  }
-  .copy-2 .ar {
-    display: none;
-  }
-  html[lang='ur'] .copy-2 .h2 {
-    font-size: 1.375rem;
-    line-height: 2.5rem;
-  }
-}
-
-/* --- words that need more room than the picture leaves --------------------
-   Very large text, or a very small window (`data-stack`, set in Stage.tsx):
-   the words stand on plain ground and the picture follows. */
-.stage[data-stack] {
-  background: var(--paper);
-  --text: 34em;
-  --tb: 0px;
-  --bb: 5rem;
-}
-.stage[data-stack] .scene {
-  display: flex;
-  flex-direction: column-reverse;
-  min-height: 0;
-}
-.stage[data-stack] .scene > .shot {
+.grow-steps button {
   position: relative;
-  inset: auto;
-  flex: none;
-  height: 76svh;
-}
-.stage[data-stack] .scene > .copy {
+  inline-size: 100%;
   display: grid;
-  gap: 28px;
-  align-self: stretch;
-  width: 100%;
-  margin: 0;
-  padding: 48px var(--m) 40px;
-  background: none;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding-block: 18px;
 }
-.stage[data-stack] .scene-1 > .copy {
-  padding-block-start: calc(var(--head) + 24px);
+.grow-steps .num {
+  color: var(--ink-2);
 }
-.stage[data-stack] .copy-2 .copy-text {
-  max-width: var(--text);
+.grow-v {
+  grid-column: 2;
+  color: var(--ink-2);
+  max-inline-size: 32em;
 }
-.stage[data-stack] .copy-low {
-  margin: 0;
-}
-.stage[data-stack] .stage-note {
-  inset: auto var(--m) 12px auto;
-  translate: none;
-}
-
-/* --- scrolled version ----------------------------------------------------- */
-html[data-motion='full'] .stage {
-  height: 440svh;
-}
-html[data-motion='full'] .stage-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-}
-html[data-motion='full'] .stage-fit {
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-}
-html[data-motion='full'] .stage-gl {
-  display: block;
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 100lvh;
-}
-html[data-motion='full'] .scene {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-html[data-motion='full'] .scene > .shot {
-  position: absolute;
-  inset: 0;
-}
-html[data-motion='full'] .scene-1 > .copy {
-  z-index: 3;
-}
-html[data-motion='full'] .scene-2 > .copy {
-  z-index: 3;
-}
-html[data-motion='full'] .scene-2 > .shot {
-  clip-path: inset(100% 0 0 0);
-  z-index: 1;
-}
-html[data-motion='full'] .scene-3 > .shot {
-  opacity: 0;
-  z-index: 2;
-  background: none;
-}
-html[data-motion='full'] .scene-3 {
-  display: block;
-}
-html[data-motion='full'] .copy-2 {
-  clip-path: inset(100% -100vw 0 -100vw);
-}
-html[data-motion='full'] .shot-alt {
-  display: none;
-}
-html[data-motion='full'] .stage[data-gl] .shot {
-  visibility: hidden;
-}
-html[data-motion='full'] .stage[data-scene='1'] .copy-1,
-html[data-motion='full'] .stage[data-scene='2'] .copy-2,
-html[data-motion='full'] .stage[data-near='1'] .copy-3 {
-  pointer-events: auto;
-}
-html[data-motion='full'] .grip {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  inset: 0 auto auto 0;
-  z-index: 5;
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
-  border-radius: 50%;
-  color: var(--ink);
-  cursor: grab;
-  touch-action: pan-x;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--t-2);
-}
-.grip::before {
+/* the level beside the chosen moment */
+.grow-steps button::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
+  inset-block: 18px;
+  inset-inline-start: calc(var(--m) * -0.5);
+  inline-size: 4px;
+  border-radius: 2px;
   background: var(--act);
-  transition: inset var(--t-2) var(--e-out);
+  scale: 1 0;
+  transform-origin: 0 100%;
+  transition: scale var(--t-3) var(--e-out);
 }
-.grip svg {
-  position: relative;
-  transition: rotate var(--t-3) var(--e-out);
+.grow-steps [aria-pressed='true']::before {
+  scale: 1 1;
 }
-.stage[data-near='1'] .grip,
-html[data-motion='full'] .stage[data-near='1'] .grip {
-  opacity: 1;
-  pointer-events: auto;
+.grow-steps [aria-pressed='true'] :is(.num, .grow-v) {
+  color: inherit;
 }
-.stage[data-lifted='1'] .grip svg {
-  rotate: 180deg;
+.grow-steps button:hover .h3 {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 1.5px;
 }
-.stage[data-drag] .grip {
-  cursor: grabbing;
+.grow-lists {
+  row-gap: 40px;
+  padding-block: 72px calc(var(--section) * 0.8);
 }
-.stage[data-drag] .grip::before {
-  inset: 6px;
+.grow-lists h3 {
+  margin-block-end: 12px;
 }
-html[data-motion='full'] .stage[data-lifted='1'] .stage-note,
-html[data-motion='full'] .stage-note {
-  transition: opacity var(--t-2);
+.grow-lists li {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
 }
-
-@media (min-aspect-ratio: 1/1) {
-  html[data-motion='full'] .copy-1,
-  html[data-motion='full'] .copy-2 {
-    position: absolute;
-    inset: 0;
+.grow-lists ul {
+  border-block-start: 1px solid var(--line);
+}
+@media (min-width: 43.75em) {
+  .grow-lists > div {
+    grid-column: span calc(var(--cols) / 2);
   }
-  html[data-motion='full'] .copy-3 {
-    position: absolute;
-    z-index: 3;
-    inset-block: var(--head) 0;
-    inset-inline-start: 0;
-    align-self: stretch;
-    margin: 0;
-    padding: 0;
-    padding-inline-start: var(--m);
-    width: calc(var(--m) + 4 * var(--c12) + 4 * var(--g));
+}
+@media (min-width: 64em) {
+  .grow {
     display: grid;
-    grid-template-rows: calc(var(--py, 53vh) - var(--head)) 1fr;
-    opacity: 0;
-    transition: opacity var(--t-2);
+    grid-template-columns: 7fr 5fr;
   }
-  html[data-motion='full'] .copy-3 .h2 {
-    /* three lines in the narrowest window too */
-    font-size: min(var(--fs-2), (4 * var(--c12) + 4 * var(--g)) / 7);
-    align-self: end;
-    padding-block-end: 20px;
+  .grow-view {
+    position: sticky;
+    top: 0;
+    block-size: 100svh;
   }
-  html[data-motion='full'] .copy-low {
-    align-content: start;
-    margin: 0;
-    padding-block-start: 24px;
+  .grow-text {
+    align-content: center;
+    padding: calc(var(--head) + 40px) var(--m) 64px 56px;
+    padding-inline: 56px var(--m);
   }
-  /* the water level drawn on, from the text to the window in the pot */
-  html[data-motion='full'] .leader {
-    display: block;
-    position: absolute;
-    z-index: 3;
-    top: var(--py);
-    left: var(--m);
-    right: calc(100% - var(--px));
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: var(--ink);
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-    transition: transform 160ms var(--e-io);
+  .grow-lists {
+    grid-column: 1 / -1;
+    /* passes in front of the scene that stays in place, on ground as wide as the page */
+    position: relative;
+    z-index: 1;
+    background: var(--moss);
+    box-shadow: 0 0 0 100vmax var(--moss);
+    clip-path: inset(0 -100vmax);
+    padding-block-start: var(--section);
   }
-  html[data-motion='full'][dir='rtl'] .leader {
-    left: var(--px);
-    right: var(--m);
-    transform-origin: 0 50%;
+  .grow-lists > :first-child {
+    grid-column: 1 / span 5;
   }
-  html[data-motion='full'] .stage[data-near='1'] .copy-3 {
-    opacity: 1;
-    transition-delay: 180ms;
-  }
-  html[data-motion='full'] .stage[data-near='1']:not([data-lifted='1'], [data-drag]) .leader {
-    transform: none;
-    transition-duration: var(--t-3);
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  html[data-motion='full'] .copy-1,
-  html[data-motion='full'] .copy-2 {
-    position: absolute;
-    inset: 0;
-  }
-  html[data-motion='full'] .copy-3 {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 4;
-    transform: translateY(100%);
-  }
-  html[data-motion='full'] .scene-3 > .shot {
-    height: 100%;
+  .grow-lists > :last-child {
+    grid-column: 7 / span 6;
   }
 }
 
 /* ==========================================================================
-   Care: the soil line of the pot is the ground line of the page
+   Product pictures
    ========================================================================== */
-.care.on-moss {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--paper);
-  padding-block-end: calc(var(--section) * 0.8);
-  --soil: 0.505;
-  --figw: min(100vw - 2 * var(--m), 520px);
+.real {
+  padding-block: var(--section) 0;
 }
-.care-in {
+.real-head {
+  row-gap: 16px;
+  margin-block-end: 40px;
+}
+.real-row {
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  column-gap: var(--g);
+  gap: var(--g);
 }
-.care-in > * {
-  grid-column: 1 / -1;
+.real-row figure {
+  overflow: hidden;
+  margin: 0;
 }
-/* the plant grows out of the top edge of the section */
-.care-fig {
-  position: relative;
-  order: -1;
-  width: var(--figw);
-  justify-self: center;
+.real-row img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
-.care-fig::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--soil) * 100%);
-  left: 50%;
-  width: 100vw;
-  height: 500vh;
-  transform: translateX(-50%);
-  background: var(--moss);
+.real-tall {
+  aspect-ratio: 0.9;
 }
-.care-fig img,
-.care-fig canvas {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1100 / 1250;
+.real-tall img {
+  object-position: 50% 36%;
 }
-.care-fig canvas {
-  position: absolute;
-  inset: 0;
+.real-wide {
+  aspect-ratio: 1.12;
 }
-.care-dot {
-  position: absolute;
-  left: calc(var(--x) * 100%);
-  top: calc(var(--y) * 100%);
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border: 2px solid var(--moss);
-  border-radius: 50%;
-  background: var(--on-moss);
-  transition: background-color var(--t-2), scale var(--t-2);
+.real > .note-r {
+  margin-block-start: 8px;
+  padding-block-end: calc(var(--section) * 0.7);
 }
-.care-dot[data-on='true'] {
-  scale: 1.5;
-  background: var(--act);
+/* shot on white: the white takes on the page's own ground */
+.on-white {
+  display: block;
 }
-.care-head {
-  margin-block: 4px 16px;
-}
-.care-time {
-  display: grid;
-  gap: 12px var(--g);
-}
-.care-body {
-  order: 1;
-  color: var(--on-moss-2);
-  max-width: 34em;
-}
-.care-now {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 16px;
-}
-.care-now b {
-  font-weight: 500;
-}
-.care-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.care-btns .btn {
-  padding-inline: 12px;
-}
-.care-steps {
-  display: grid;
-  margin-block-start: 32px;
-}
-.care-steps li {
-  position: relative;
-  padding-block: 14px;
-  padding-inline-start: 28px;
-  border-block-start: 1px solid var(--moss-line);
-}
-.care-steps li::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-start: 23px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--moss-line);
-  transition: background-color var(--t-2);
-}
-.care-steps li[data-on='true']::before {
-  background: var(--act);
-}
-.care-steps p {
-  color: var(--on-moss-2);
-  max-width: 30em;
-}
-.care-lists {
-  display: grid;
-  gap: 40px var(--g);
-  margin-block-start: 64px;
-}
-.care-lists li {
-  padding-block: 10px;
-  border-block-end: 1px solid var(--moss-line);
-}
-.care-lists h3 {
-  margin-block-end: 8px;
-}
-.care-note {
-  margin-block-start: 32px;
-  max-width: 46em;
-}
-@media (min-width: 43.75em) {
-  .care-lists {
-    grid-template-columns: 1fr 1fr;
-  }
+.on-white img {
+  mix-blend-mode: multiply;
 }
 @media (min-width: 64em) {
-  .care.on-moss:not([data-stack]) {
-    --six: calc(6 * var(--col) + 5 * var(--g));
-    --figw: min(var(--six), 78svh);
-    --line: 0px;
+  .real-head > .h2 {
+    grid-column: 1 / span 6;
   }
-  .care:not([data-stack]) .care-head {
-    --ink-2: oklch(0.415 0.022 148);
-    grid-area: 1 / 1 / 2 / span 4;
-    align-self: start;
-    /* stands on the ground line */
-    display: grid;
-    align-content: end;
-    height: calc(var(--figw) / 0.88 * var(--soil));
-    margin: 0;
-    padding-block-end: 24px;
-    color: var(--ink);
+  .real-head > .lead {
+    grid-column: 8 / span 5;
+    align-self: end;
   }
-  .care:not([data-stack]) .care-fig {
-    grid-area: 1 / 4 / 2 / span 6;
+  .real-row {
+    grid-template-columns: 5fr 7fr;
+    block-size: min(92svh, 62vw);
   }
-  .care:not([data-stack]) .care-dot::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: var(--moss-line);
-    transition: background-color var(--t-2);
+  .real-tall,
+  .real-wide {
+    aspect-ratio: auto;
+    min-block-size: 0;
   }
-  .care:not([data-stack]) .care-dot[data-side='right']::after {
-    left: 100%;
-    width: calc((1 - var(--x)) * var(--figw) + (var(--six) - var(--figw)) / 2 + var(--g) - 6px);
-  }
-  .care:not([data-stack]) .care-dot[data-side='left']::after {
-    right: 100%;
-    width: calc(var(--x) * var(--figw) + (var(--six) - var(--figw)) / 2 + var(--g) - 6px);
-  }
-  .care:not([data-stack]) .care-dot[data-on='true'] {
-    scale: 1;
-  }
-  .care:not([data-stack]) .care-dot[data-on='true']::after {
-    background: var(--act);
-  }
-  .care:not([data-stack]) .care-steps {
-    grid-area: 1 / 1 / 2 / -1;
-    position: relative;
-    display: block;
-    margin: 0;
-    height: calc(var(--figw) / 0.88);
-    pointer-events: none;
-  }
-  .care:not([data-stack]) .care-steps li {
-    position: absolute;
-    width: calc(3 * var(--col) + 2 * var(--g));
-    padding: 14px 0 0;
-    border-block-start: 1.5px solid var(--moss-line);
-    transition: border-color var(--t-2);
-  }
-  .care:not([data-stack]) .care-steps li::before {
-    display: none;
-  }
-  .care:not([data-stack]) .care-steps li[data-on='true'] {
-    border-color: var(--act);
-  }
-  .care:not([data-stack]) .care-steps li[data-n='0'] {
-    right: 0;
-    top: 78.5%;
-  }
-  .care:not([data-stack]) .care-steps li[data-n='1'] {
-    right: 0;
-    top: 60%;
-  }
-  .care:not([data-stack]) .care-steps li[data-n='2'] {
-    left: 0;
-    top: 78.5%;
-  }
-  .care:not([data-stack]) .care-steps li[data-n='3'] {
-    left: 0;
-    top: 60%;
-  }
-  .care:not([data-stack]) .care-time {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
-    margin-block-start: 40px;
-  }
-  .care:not([data-stack]) .care-body {
-    order: 0;
-    grid-column: 1 / span 4;
-  }
-  .care:not([data-stack]) .care-time label {
-    grid-column: 5 / span 4;
-  }
-  .care:not([data-stack]) .care-btns {
-    grid-column: 9 / span 4;
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-  }
-  .care:not([data-stack]) .care-lists {
-    margin-block-start: 96px;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .care:not([data-stack]) .care-lists > :first-child {
-    grid-column: 1 / span 5;
-  }
-  .care:not([data-stack]) .care-lists > :last-child {
-    grid-column: 7 / span 6;
-  }
-}
-@media (min-width: 64em) and (max-width: 79.9375em) {
-  .care:not([data-stack]) .care-time label {
-    grid-column: 6 / span 7;
-  }
-  .care:not([data-stack]) .care-btns {
-    grid-column: 6 / span 7;
-    justify-content: flex-start;
-  }
-  .care:not([data-stack]) .care-body {
-    grid-row: 1 / span 2;
+  .real-wide img {
+    object-position: 50% 62%;
   }
 }
 
@@ -963,10 +254,16 @@ p + .lines {
 }
 .gift-pic {
   margin: 0;
+  overflow: hidden;
   background: var(--paper-3);
 }
 .gift-pic img {
-  width: 100%;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 300px;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  object-position: 56% 50%;
 }
 .gift-text {
   display: grid;
@@ -1005,107 +302,129 @@ p + .lines {
 }
 
 /* ==========================================================================
-   Home gardens: one kitchen, two sizes, same scale
+   The larger one
    ========================================================================== */
 .gard {
-  background: #d6d5d0;
+  background: #eceae8;
 }
-.gard-head {
-  padding-block: calc(var(--section) * 0.7) 32px;
-  row-gap: 16px;
+.gard-in {
+  row-gap: 32px;
+  padding: 0;
+  padding-block-end: calc(var(--section) * 0.7);
 }
 .gard-pic {
   margin: 0;
+  position: relative;
 }
 .gard-pic img {
-  width: 100%;
-  aspect-ratio: 1.2;
-  object-fit: cover;
-  object-position: 55% 50%;
+  inline-size: 100%;
 }
-/* flex, so the second garden drops under the first when large text needs the room */
-.gard-two {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--g);
+.gard-pic figcaption {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 12px;
 }
-.gard-two a {
-  flex: 1 1 9.25rem;
+.gard-text {
   display: grid;
-  gap: 4px 20px;
-  align-items: start;
-  padding-block: 20px;
-  text-decoration: none;
-}
-.gard-two a > span {
-  display: grid;
-  gap: 4px;
+  gap: 20px;
   justify-items: start;
+  align-content: center;
+  padding-inline: var(--m);
 }
-.gard-two .link {
-  background-size: 100% 1px;
+.gard-text .acts {
+  margin-block-start: 8px;
 }
-.gard-two a:hover .link {
-  background-size: 100% 3px;
+/* very large text in a narrow column: break a word rather than the page */
+.gard-text > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 .big {
   font-family: var(--font-kufam), var(--f-display);
   font-weight: 400;
-  font-size: min(5.5rem, 24vw);
+  font-size: min(4.5rem, 20vw);
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.gard-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px 32px;
-  padding-block: 16px 40px;
-  border-block-start: 1px solid #b2b2ab;
+@media (min-width: 64em) {
+  .gard-in {
+    padding-block-end: 0;
+    align-items: stretch;
+  }
+  .gard-pic {
+    grid-column: 1 / span 8;
+  }
+  .gard-pic img {
+    block-size: 100%;
+    min-block-size: min(80svh, 44rem);
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+  .gard-text {
+    grid-column: 9 / -1;
+    padding-block: 64px;
+    padding-inline: 8px var(--m);
+  }
+}
+
+/* three ready-made choices, then the lamp at its heights */
+.gard-mix {
+  padding-block-start: calc(var(--section) * 0.75);
+}
+.gard-mix > .note-r {
+  margin-block-start: 16px;
+}
+.mixes {
+  display: grid;
+  gap: 32px var(--g);
+}
+.mixes a {
+  display: grid;
+  gap: 4px;
+  text-decoration: none;
+}
+.mixes img {
+  inline-size: 100%;
+  margin-block-end: 12px;
+}
+.mixes a:hover .h4 {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1.5px;
+}
+.gard-rise {
+  row-gap: 24px;
+  align-items: center;
+  padding-block: calc(var(--section) * 0.75) var(--section);
+}
+.gard-rise-text {
+  display: grid;
+  gap: 16px;
+}
+.gard-rise figure {
+  display: grid;
+  gap: 8px;
 }
 @media (min-width: 43.75em) {
-  .gard-pic img {
-    aspect-ratio: 2;
-    object-position: 50% 50%;
-  }
-  .gard-two a {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    padding-block: 24px;
+  .mixes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 64em) {
-  .gard-head > .h2 {
-    grid-column: 1 / span 6;
+  .gard-mix .two-head > .h3 {
+    grid-column: 1 / span 7;
   }
-  .gard-head > .lead {
-    grid-column: 8 / span 5;
-    align-self: end;
+  .gard-rise-text {
+    grid-column: 1 / span 4;
   }
-  .gard-pic img {
-    aspect-ratio: 2.1;
-  }
-  /* each number stands under its garden in the picture (the block itself always runs left to right) */
-  .gard-two {
-    column-gap: 0;
-    padding-left: calc(25vw - var(--m));
-  }
-  .gard-two a {
-    flex: 0 0 39.5vw;
-    justify-content: start;
-    padding-right: var(--g);
-  }
-  .gard-two a + a {
-    flex: 1 1 0;
-  }
-  .big {
-    font-size: 8rem;
+  .gard-rise figure {
+    grid-column: 6 / -1;
   }
 }
 
 /* ==========================================================================
-   Starters and supplies
+   Three positions or eight, and supplies
    ========================================================================== */
 .begin {
   background: var(--paper-2);
@@ -1116,62 +435,40 @@ p + .lines {
   justify-items: start;
   align-content: start;
 }
-.stray {
+.begin-two {
   display: grid;
-  gap: 20px;
-  justify-items: start;
+  gap: 40px var(--g);
   margin-block-start: 40px;
 }
-.stray .tray {
-  width: 100%;
-}
-.tray-crops {
+.begin-two a {
   display: grid;
-  gap: 4px;
-  max-width: 34em;
-  margin-block-end: 4px;
+  gap: 20px;
+  text-decoration: none;
 }
-.firsts,
+.begin-two a > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.begin-two a > span:last-child > span {
+  display: grid;
+}
+.begin-two a:hover .h4 {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1.5px;
+}
+.begin-two .plan {
+  align-self: end;
+}
+.begin-two .plan-c03 {
+  inline-size: min(48%, 260px);
+}
 .keep {
   margin-block-start: calc(var(--section) * 0.8);
 }
-/* five pictures in order: a row on wide screens, a strip to slide on narrow ones */
-.firsts-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: min(62vw, 17rem);
-  gap: var(--g);
-  margin-block-start: 24px;
-  margin-inline: calc(-1 * var(--m));
-  padding-inline: var(--m);
-  scroll-padding-inline: var(--m);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.firsts-row::-webkit-scrollbar {
-  display: none;
-}
-.firsts-row li {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  scroll-snap-align: start;
-}
-.firsts-row img {
-  width: 100%;
-}
-.firsts-row .num {
-  display: inline-block;
-  min-width: 1.1em;
-  color: var(--ink-2);
-}
 .keep-head {
   row-gap: 8px;
-}
-.keep-head .next {
-  display: block;
-  margin-block-start: 12px;
 }
 .keep-cats {
   display: grid;
@@ -1183,9 +480,12 @@ p + .lines {
   display: grid;
   text-decoration: none;
 }
+.keep-cats picture {
+  overflow: hidden;
+  margin-block-end: 12px;
+}
 .keep-cats img {
   width: 100%;
-  margin-block: -6% -10%;
   transition: scale var(--t-3) var(--e-out);
 }
 .keep-cats a:hover img {
@@ -1200,16 +500,15 @@ p + .lines {
   .begin-text {
     grid-column: 1 / span 5;
   }
-  .stray {
-    grid-column: 7 / span 6;
-    margin-block-start: 0;
+  .begin-two {
+    grid-column: 1 / -1;
+    /* both to the same scale: 176 and 384 millimetres of view */
+    grid-template-columns: 176fr 384fr;
+    column-gap: calc(var(--col) + 2 * var(--g));
+    max-inline-size: 72rem;
   }
-  .firsts-row {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
+  .begin-two .plan-c03 {
+    inline-size: 100%;
   }
   .keep-head > .h3 {
     grid-column: 1 / span 5;
@@ -1226,10 +525,35 @@ p + .lines {
    Farms
    ========================================================================== */
 .fields {
-  padding-block: var(--section);
+  padding-block-end: var(--section);
 }
 .fields .grid {
   row-gap: 32px;
+}
+/* the machine in the field, across the whole page */
+.fields .fields-view {
+  position: relative;
+  margin-block-end: calc(var(--section) * 0.6);
+}
+.fields .fields-view img {
+  block-size: auto;
+  aspect-ratio: 1.2;
+  object-position: 53% 50%;
+}
+.fields-view figcaption {
+  position: absolute;
+  inset: auto 0 16px;
+}
+.fields-view .note-r {
+  padding: 4px 10px;
+  border-radius: var(--r);
+  background: rgb(18 23 19 / 0.62);
+  color: var(--on-moss);
+}
+@media (min-width: 43.75em) {
+  .fields .fields-view img {
+    aspect-ratio: 2.6;
+  }
 }
 /* three frames from the film, kept near their own size: one large, two under it */
 .fields figure {

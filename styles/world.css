@@ -1,0 +1,506 @@
+/* ==========================================================================
+   The 3D openings. A still picture and the live view share one box (`.w3-pic`):
+   the page is laid out here and the camera simply follows. The picture is larger
+   than its section and shows the product in its middle, so one picture serves
+   both reading directions.
+     --ox, --oy  where the middle of the picture lies, across and down
+     --ph        height of the picture
+   ========================================================================== */
+.w3 {
+  --wall: #cbc5b9;
+  --ox: 70%;
+  --oy: 50%;
+  --ph: max(106%, 54vw);
+  position: relative;
+  overflow: clip;
+  background: var(--wall);
+  color: var(--ink);
+  isolation: isolate;
+}
+.w3,
+.w3-scene {
+  --ink: #0d130e;
+  --ink-2: #0d130e;
+  --focus: #0d130e;
+}
+.w3[data-night],
+.w3-scene[data-dark] {
+  --wall: #22282a;
+  --ink: var(--on-moss);
+  --ink-2: var(--on-moss);
+  --focus: var(--act);
+  color: var(--on-moss);
+}
+html[dir='rtl'] .w3 {
+  --ox: 30%;
+}
+.w3:not(.w3-home) {
+  display: grid;
+  min-height: min(100svh, 64rem);
+}
+.w3.w3-low {
+  min-height: min(80svh, 46rem);
+}
+.w3-pic {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  translate: -50% -50%;
+  block-size: var(--ph);
+  aspect-ratio: 2.6;
+  max-inline-size: none;
+  pointer-events: none;
+}
+.w3-pic picture,
+.w3-pic img {
+  inline-size: 100%;
+  block-size: 100%;
+  max-width: none;
+}
+/* one of two pictures: the beginning where things move, the finished scene where they do not */
+.w3-start,
+html[data-motion='full'] :not([data-plain]) > .w3-pic > .w3-end,
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-end {
+  display: none;
+}
+html[data-motion='full'] :not([data-plain]) > .w3-pic > .w3-start {
+  display: block;
+}
+html[data-motion='full'] .w3-home[data-plain] .w3-start {
+  display: none;
+}
+.w3 canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.w3[data-live] canvas {
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+.w3[data-drag] {
+  user-select: none;
+}
+.w3[data-drag] canvas {
+  cursor: grabbing;
+}
+
+/* --- words --------------------------------------------------------------- */
+.w3-copy {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding-block: calc(var(--head) + clamp(24px, 9svh, 104px)) 96px;
+  pointer-events: none;
+}
+.w3-low .w3-copy {
+  padding-block-start: calc(var(--head) + clamp(24px, 7svh, 72px));
+}
+/* evens out the light behind the words; the wall stays a wall */
+.w3-copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: 0 38%;
+  background: linear-gradient(90deg, rgb(226 220 208 / 0.62) 20%, rgb(226 220 208 / 0.4) 62%, transparent);
+  /* the wall only: wood keeps its depth */
+  -webkit-mask-image: linear-gradient(180deg, #000 56%, transparent 71%);
+  mask-image: linear-gradient(180deg, #000 56%, transparent 71%);
+}
+[data-dark] > .w3-copy::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+[data-night] > .w3-copy::before,
+[data-dark] > .w3-copy::before {
+  background: linear-gradient(90deg, rgb(16 20 19 / 0.68) 20%, rgb(16 20 19 / 0.54) 62%, transparent);
+}
+html[dir='rtl'] .w3-copy::before {
+  background: linear-gradient(270deg, rgb(226 220 208 / 0.62) 20%, rgb(226 220 208 / 0.4) 62%, transparent);
+}
+html[dir='rtl'] [data-night] > .w3-copy::before,
+html[dir='rtl'] [data-dark] > .w3-copy::before {
+  background: linear-gradient(270deg, rgb(16 20 19 / 0.68) 20%, rgb(16 20 19 / 0.54) 62%, transparent);
+}
+.w3-text {
+  max-inline-size: min(46rem, 47vw);
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 100%);
+  justify-items: start;
+  gap: 20px;
+  pointer-events: auto;
+}
+.w3-text .h1 {
+  font-size: clamp(2.25rem, min(4.05vw, 7.4svh), 4.5rem);
+  line-height: 1.06;
+}
+html[lang='ar'] .w3-text .h1 {
+  font-size: clamp(2.125rem, min(3.9vw, 7.2svh), 4.125rem);
+  line-height: 1.32;
+}
+html[lang='ur'] .w3-text .h1 {
+  font-size: clamp(1.875rem, min(3.2vw, 5.8svh), 3.375rem);
+  line-height: 1.95;
+}
+.w3-text :is(.h1, .h2, .lead) {
+  overflow-wrap: anywhere;
+}
+.w3-text .h1 > span:not(.ar) {
+  display: block;
+}
+.w3-text .ar {
+  color: inherit;
+  margin-block-start: 12px;
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+}
+.w3-text > .ar {
+  margin-block-start: -4px;
+}
+.w3-text .lead {
+  max-inline-size: min(27em, 38vw);
+  color: inherit;
+}
+.w3-text .acts {
+  margin-block-start: 8px;
+}
+:is([data-night], [data-dark]) .btn {
+  border-color: transparent;
+  color: oklch(0.235 0.022 152);
+}
+:is([data-night], [data-dark]) .btn-2 {
+  border-color: var(--on-moss);
+  color: var(--on-moss);
+}
+:is([data-night], [data-dark]) .btn-2:hover {
+  color: oklch(0.235 0.022 152);
+}
+.w3-foot {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-block: 0;
+  pointer-events: none;
+}
+/* the note lies on the table or the field, both dark */
+.w3-foot .note-r {
+  padding: 4px 10px;
+  border-radius: var(--r);
+  background: rgb(18 23 19 / 0.62);
+  color: var(--on-moss);
+}
+.w3-pause {
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(18 23 19 / 0.62);
+  color: var(--on-moss);
+  --focus: var(--act);
+  pointer-events: auto;
+}
+
+/* --- where each subject stands ------------------------------------------- */
+.w3:is([data-view='supplies'], [data-view='pods'], [data-view='spares'], [data-view='plant-food'], [data-view='seeds'], [data-view='about']) {
+  --ox: 72%;
+}
+html[dir='rtl'] .w3:is([data-view='supplies'], [data-view='pods'], [data-view='spares'], [data-view='plant-food'], [data-view='seeds'], [data-view='about']) {
+  --ox: 28%;
+}
+.w3[data-view='gifting'],
+.w3[data-view='farms'] {
+  --ox: 68%;
+}
+html[dir='rtl'] .w3[data-view='gifting'],
+html[dir='rtl'] .w3[data-view='farms'] {
+  --ox: 36%;
+}
+
+/* the not-found page lists its links on the wall, so the edge of the table lies lower */
+.w3-full[data-view='desk'] {
+  --oy: 70%;
+  --ph: max(160%, 76vw);
+}
+
+/* --- homepage: one desk, three moments ----------------------------------- */
+.w3-scene {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--wall);
+  color: var(--ink);
+}
+html[data-motion='full'] .w3-home:not([data-plain]) {
+  block-size: 340svh;
+  overflow: visible;
+}
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-pin {
+  position: sticky;
+  top: 0;
+  block-size: 100svh;
+  overflow: clip;
+}
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-scene {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background: none;
+  pointer-events: none;
+}
+/* here the still lies in front of the live view, so it is the still that fades */
+html[data-motion='full'] .w3-home[data-live] canvas {
+  transition: none;
+}
+html[data-motion='full'] .w3-home[data-live] .w3-one .w3-pic picture {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
+}
+html[data-motion='full'] .w3-home:not([data-plain]) :is(.w3-two, .w3-three) .w3-pic {
+  display: none;
+}
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-copy {
+  opacity: 1;
+  transition: opacity 0.45s;
+}
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-text {
+  transition: translate 0.7s var(--e-out);
+}
+html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='2']) .w3-two .w3-copy,
+html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='3']) .w3-three .w3-copy,
+html[data-motion='full'] .w3-home:not([data-plain]):is([data-scene='2'], [data-scene='3']) .w3-one .w3-copy {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s, visibility 0s 0.22s;
+}
+html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='2']):not([data-scene='3']) .w3-two .w3-text,
+html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='3']) .w3-three .w3-text {
+  translate: 0 28px;
+}
+html[data-motion='full'] .w3-home[data-scene='3'] .w3-two .w3-text,
+html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one .w3-text {
+  translate: 0 -28px;
+}
+
+/* --- upright screens: words on the wall, the product below them ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .w3,
+  html[dir='rtl'] .w3,
+  html .w3[data-view][data-view],
+  html[dir='rtl'] .w3[data-view][data-view] {
+    --ox: 50%;
+    --oy: 71%;
+    --ph: max(142%, 210vw);
+  }
+  .w3-pic:not(.w3-mid) {
+    aspect-ratio: 0.5;
+  }
+  .w3:not(.w3-home),
+  .w3.w3-low {
+    min-height: min(100svh, 68rem);
+  }
+  /* Words end where the product begins. The second row is the share of the picture from the top of
+     the product down, read off the stills, so the opening grows before the two can meet. */
+  .w3:not(.w3-home),
+  .w3-scene {
+    grid-template-rows: 1fr var(--below, 1.1fr);
+  }
+  .w3-three {
+    --below: 1.5fr;
+  }
+  .w3[data-view='farms'] {
+    --below: 0.8fr;
+  }
+  .w3[data-view='about'] {
+    --below: 0.88fr;
+  }
+  .w3[data-view='supplies'] {
+    --below: 0.5fr;
+  }
+  .w3[data-view='desk'] {
+    --below: 0.35fr;
+  }
+  .w3-copy,
+  .w3-low .w3-copy {
+    padding-block: calc(var(--head) + clamp(14px, 4svh, 56px)) 12px;
+  }
+  html[data-motion='full'] .w3-home:not([data-plain]) .w3-copy {
+    padding-block-end: 0;
+  }
+  .w3-copy::before,
+  html[dir='rtl'] .w3-copy::before {
+    inset: 0 0 auto;
+    block-size: 130%;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: linear-gradient(180deg, rgb(226 220 208 / 0.6) 55%, transparent);
+  }
+  [data-night] > .w3-copy::before,
+  [data-dark] > .w3-copy::before,
+  html[dir='rtl'] [data-night] > .w3-copy::before,
+  html[dir='rtl'] [data-dark] > .w3-copy::before {
+    background: linear-gradient(180deg, rgb(16 20 19 / 0.6) 55%, transparent);
+  }
+  /* here the words stand on dark wood and a lit wall at once */
+  .w3-three > .w3-copy::before,
+  html[dir='rtl'] .w3-three > .w3-copy::before {
+    block-size: 175%;
+    background: linear-gradient(180deg, rgb(16 20 19 / 0.68) 55%, transparent);
+  }
+  .w3-text,
+  .w3-text .lead {
+    max-inline-size: 36rem;
+  }
+  .w3-text {
+    gap: 14px;
+  }
+  .w3-text .h1 {
+    font-size: clamp(1.875rem, min(8.9vw, 4.6svh), 3rem);
+  }
+  html[lang='ar'] .w3-text .h1 {
+    font-size: clamp(1.75rem, min(8.4vw, 4.3svh), 2.875rem);
+  }
+  html[lang='ur'] .w3-text .h1 {
+    font-size: clamp(1.5rem, min(7.2vw, 3.6svh), 2.5rem);
+  }
+}
+/* short phones, and every phone while the browser shows its bars */
+@media (max-aspect-ratio: 1/1) and (max-height: 52rem) {
+  .w3-copy,
+  .w3-low .w3-copy {
+    padding-block-start: calc(var(--head) + 16px);
+  }
+  .w3-text {
+    gap: 10px;
+  }
+  .w3-text .acts {
+    margin-block-start: 0;
+  }
+  .w3-text .btn {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+  .w3-text .ar {
+    margin-block-start: 4px;
+    font-size: 1.375rem;
+  }
+  html[lang='en'] .w3-text .lead {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .w3-home .acts > .link,
+  .w3-three .ar {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 37rem) {
+  .w3-home .ar {
+    display: none;
+  }
+}
+/* a phone held sideways, or a nearly square screen: the words reach down to the table or the field,
+   so what evens out the light behind them does too */
+@media (min-aspect-ratio: 1001/1000) and (max-height: 32.5em) {
+  .w3-copy::before {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@media (min-aspect-ratio: 1001/1000) and (max-height: 32.5em), (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2) {
+  .w3:not(.w3-home) > .w3-copy::before {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .w3[data-night] > .w3-copy::before {
+    inset-inline: 0 22%;
+    background: linear-gradient(90deg, rgb(16 20 19 / 0.76) 20%, rgb(16 20 19 / 0.64) 62%, transparent);
+  }
+  html[dir='rtl'] .w3[data-night] > .w3-copy::before {
+    background: linear-gradient(270deg, rgb(16 20 19 / 0.76) 20%, rgb(16 20 19 / 0.64) 62%, transparent);
+  }
+}
+/* nearly square, like a tablet lying down: the product needs more of the width, so the words get less */
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2) {
+  .w3.w3-home {
+    --ox: 75%;
+  }
+  html[dir='rtl'] .w3.w3-home {
+    --ox: 29%;
+  }
+  .w3[data-view][data-view='about'] {
+    --ox: 74%;
+  }
+  html[dir='rtl'] .w3[data-view][data-view='about'] {
+    --ox: 26%;
+  }
+  .w3:not(.w3-home) {
+    min-height: min(62.5vw, 64rem);
+  }
+  .w3.w3-low {
+    min-height: min(51vw, 46rem);
+  }
+  .w3.w3-full[data-view='desk'] {
+    min-height: min(100svh, 64rem);
+  }
+  .w3-text {
+    max-inline-size: 40vw;
+  }
+  .w3-text :is(.h1, .h2) {
+    font-size: clamp(2rem, 3.6vw, 4rem);
+    line-height: 1.1;
+  }
+  html[lang='ar'] .w3-text :is(.h1, .h2) {
+    font-size: clamp(1.875rem, 3.4vw, 3.75rem);
+    line-height: 1.32;
+  }
+  html[lang='ur'] .w3-text :is(.h1, .h2) {
+    font-size: clamp(1.625rem, 2.8vw, 3.125rem);
+    line-height: 1.95;
+  }
+}
+
+/* --- controls that only make sense while something moves ------------------ */
+html:not([data-motion='full']) .needs-motion,
+.pick:has(.pick-view[data-plain]) .needs-motion,
+.mach:has(.mach-view[data-plain]) .needs-motion {
+  display: none;
+}
+
+/* --- header over a scene ------------------------------------------------- */
+/* a breath of light, or of dusk, evens out what passes behind the menu */
+.head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -45%;
+  background: linear-gradient(180deg, rgb(228 223 212 / 0.72) 30%, transparent);
+  pointer-events: none;
+  transition: opacity var(--t-2);
+}
+.head.is-night::before {
+  background: linear-gradient(180deg, rgb(14 18 17 / 0.62) 30%, transparent);
+}
+.head.is-solid::before {
+  opacity: 0;
+}
+.head.is-night {
+  color: var(--on-moss);
+  --ink-2: var(--on-moss);
+  --focus: var(--act);
+}
+.head.is-night .mark-water {
+  fill: var(--water-hi);
+}

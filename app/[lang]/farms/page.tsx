@@ -3,6 +3,7 @@ import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
 import { demoVideo } from '@/lib/media';
 import { crumbs, pageMetadata } from '@/lib/seo';
+import World from '@/components/world/World';
 import Ar from '@/components/site/Ar';
 import Json from '@/components/site/Json';
 import FarmForm, { FillLink } from '@/components/farm/FarmForm';
@@ -23,22 +24,14 @@ export default async function Farms({ params }: P) {
   const here = href(lang, 'farms');
   return (
     <div className="farm on-moss" data-rover>
-      <section className="farm-top">
-        <div className="wrap grid">
-          <h1 className="h1">{f.title}<Ar t={f.title} lang={lang} /></h1>
-          <figure className="farm-pic">
-            <img src="/media/stills/platform.jpg" width={1024} height={492} alt={d.film.caption} fetchPriority="high" />
-            <figcaption className="note-r">{d.film.credit}</figcaption>
-          </figure>
-          <div className="farm-lead">
-            <p className="lead">{f.sub}</p>
-            <div className="acts">
-              <FillLink to={`${here}#request`} set={{ ask: 'consultation' }} className="btn">{f.cta}</FillLink>
-              <FillLink to={`${here}#request`} set={{ ask: 'quotation' }}>{f.quote}</FillLink>
-            </div>
-          </div>
+      <World view="farms" alt={d.film.caption} night d={d.ui}>
+        <h1 className="h1">{f.title}<Ar t={f.title} lang={lang} /></h1>
+        <p className="lead">{f.sub}</p>
+        <div className="acts">
+          <FillLink to={`${here}#request`} set={{ ask: 'consultation' }} className="btn">{f.cta}</FillLink>
+          <FillLink to={`${here}#request`} set={{ ask: 'quotation' }}>{f.quote}</FillLink>
         </div>
-      </section>
+      </World>
 
       <section className="section">
         <div className="wrap">
@@ -91,7 +84,7 @@ export default async function Farms({ params }: P) {
             <h2 className="h2">{f.machineTitle}<Ar t={f.machineTitle} lang={lang} /></h2>
             <p className="lead">{f.machineBody}</p>
           </div>
-          <Machine d={f} render={d.ui.render} />
+          <Machine d={f} ui={{ motionStop: d.ui.motionStop, motionGo: d.ui.motionGo, render: d.ui.render }} />
         </div>
       </section>
 

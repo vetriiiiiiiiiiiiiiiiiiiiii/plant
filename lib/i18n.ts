@@ -16,8 +16,8 @@ export function isLocale(v: string | undefined): v is Locale {
 export const POLICIES = ['delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information'] as const;
 export type Policy = (typeof POLICIES)[number];
 export const routes = [
-  '', 'tabletop', 'gifting', 'gardens', 'gardens/12', 'gardens/30', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/cartridges',
-  'farms', 'support', 'support/tabletop', 'support/gardens', 'list', 'about', 'contact', ...POLICIES,
+  '', 'c03', 'c08', 'compare', 'gifting', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/spares',
+  'farms', 'support', 'support/c03', 'support/c08', 'list', 'about', 'contact', ...POLICIES,
 ] as const;
 export type Route = (typeof routes)[number];
 

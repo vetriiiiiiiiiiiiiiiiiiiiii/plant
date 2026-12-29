@@ -1,26 +1,29 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { DEFAULT_CONFIG, countStarters, moveStarters, type Config, type Garden, type ListItem, type StarterReview, type Starters, type System } from './catalogue';
+import { firstPlan, movePlan, planned, type Colour, type ListItem, type MoveReview, type Plan, type System } from './catalogue';
 
 /**
  * Everything a visitor has chosen. It lives on their device, so it survives a
  * language change, a reload and a later visit without an account.
  */
 export type Shop = {
-  config: Config;
-  surface: 'light' | 'dark';
-  garden: Garden;
-  starters: Record<Garden, Starters>;
-  /** Set after a choice was carried over to the other garden, until the visitor has seen it. */
-  moved: { to: Garden; review: StarterReview } | null;
+  /** The product looked at last. */
+  model: System;
+  /** What should grow in each position, for both products. */
+  plans: Record<System, Plan>;
+  /** False until the visitor has changed something: the first plan is only our suggestion. */
+  chosen: Record<System, boolean>;
+  colour: Colour;
+  /** Set after a choice was carried over to the other product, until the visitor has seen it. */
+  moved: { to: System; review: MoveReview } | null;
   systems: System[];
   list: ListItem[];
   last: { ref: string; at: string; items: ListItem[] } | null;
 };
 
-const KEY = 'mt-shop-1';
-const initial: Shop = { config: DEFAULT_CONFIG, surface: 'light', garden: 'g12', starters: { g12: {}, g30: {} }, moved: null, systems: [], list: [], last: null };
+const KEY = 'mt-shop-2';
+const initial: Shop = { model: 'c03', plans: firstPlan, chosen: { c03: false, c08: false }, colour: 'white', moved: null, systems: [], list: [], last: null };
 
 let state: Shop = initial;
 let loaded = false;
@@ -91,12 +94,12 @@ export function addItem(item: NewItem) {
 
 export const removeItem = (id: string) => setShop((s) => ({ list: s.list.filter((x) => x.id !== id) }));
 export const patchItem = (id: string, patch: object) => setShop((s) => ({ list: s.list.map((x) => (x.id === id ? ({ ...x, ...patch } as ListItem) : x)) }));
-/** Take the chosen starters along to the other garden. */
-export function carryStarters(from: Garden, to: Garden) {
+/** Take the chosen plants along to the other product. */
+export function carryPlan(from: System, to: System) {
   setShop((s) => {
-    if (!countStarters(s.starters[from])) return { garden: to };
-    const review = moveStarters(s.starters[from], to);
-    return { garden: to, starters: { ...s.starters, [to]: review.kept }, moved: { to, review } };
+    if (!s.chosen[from] || !planned(s.plans[from])) return { model: to };
+    const review = movePlan(s.plans[from], to);
+    return { model: to, plans: { ...s.plans, [to]: review.kept }, chosen: { ...s.chosen, [to]: true }, moved: { to, review } };
   });
 }
 

@@ -124,7 +124,7 @@ export default function RoverCursor() {
           </defs>
           <path d="M0 22L56 6V54L0 38Z" fill="url(#rv-beam)" />
         </svg>
-        {live && <img src={`${SITE.media}/machine/top.webp`} width={76} height={76} alt="" draggable={false} />}
+        {live && <img src={`${SITE.pics}/rover-top.webp`} width={76} height={76} alt="" draggable={false} />}
       </div>
       <i ref={dot} className="rv-dot" />
     </div>

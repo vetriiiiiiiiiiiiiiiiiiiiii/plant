@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Ways from one place to the next. Only things a graphics chip moves by itself:
+   place, size and cut of finished pictures. Nothing here runs without motion.
+   ========================================================================== */
+
+/* --- from page to page: water rises and brings the new page ---------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* another language opens as a new document: a soft change in place */
+  @view-transition {
+    navigation: auto;
+  }
+}
+html[data-motion='full'] .head {
+  view-transition-name: head;
+}
+::view-transition {
+  background: var(--moss);
+}
+::view-transition-group(head) {
+  z-index: 2;
+}
+html[data-motion='full']:active-view-transition {
+  --depth: 18vh;
+}
+html[data-motion='full']::view-transition-old(root) {
+  animation: sink 0.95s var(--e-io) both;
+  mix-blend-mode: normal;
+}
+/* the picture of the new page, with a body of clear water on top of it */
+html[data-motion='full']::view-transition-new(root) {
+  top: calc(var(--depth, 18vh) * -1);
+  block-size: calc(100% + var(--depth, 18vh));
+  object-fit: none;
+  object-position: 50% 100%;
+  background: linear-gradient(180deg, rgb(244 249 245 / 0.9), rgb(158 194 180 / 0.42) 4px, rgb(92 140 122 / 0.66) var(--depth, 18vh));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C180 4 330 6 520 30S900 58 1080 32 1330 8 1440 22V60H0z'/%3E%3C/svg%3E") 0 0 / 100% 60px no-repeat, linear-gradient(#000 0 0) 0 59px / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C180 4 330 6 520 30S900 58 1080 32 1330 8 1440 22V60H0z'/%3E%3C/svg%3E") 0 0 / 100% 60px no-repeat, linear-gradient(#000 0 0) 0 59px / 100% 100% no-repeat;
+  animation: rise 0.95s var(--e-io) both;
+  mix-blend-mode: normal;
+}
+@keyframes sink {
+  to {
+    transform: translateY(-14%) scale(1.04);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* --- while scrolling: pictures open like windows --------------------------- */
+@supports (animation-timeline: view()) {
+  html[data-motion='full'] :is(.real-row figure, .gift-pic, .gard-pic, .gard-rise picture, .fields-view, .fields figure:not(.fields-view), .mixes picture) {
+    display: block;
+    /* clip, not hidden: a hidden box would count as the thing that scrolls */
+    overflow: clip;
+    min-inline-size: 0;
+    animation: open-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 85%;
+  }
+  html[data-motion='full'] :is(.real-row, .gift-pic, .gard-pic, .gard-rise figure, .fields-view, .mixes) img {
+    animation: come-near linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 62%;
+  }
+  html[data-motion='full'] .mixes li:nth-child(2) picture {
+    animation-range: entry 8% entry 100%;
+  }
+  html[data-motion='full'] .mixes li:nth-child(3) picture {
+    animation-range: entry 16% entry 115%;
+  }
+}
+@keyframes open-up {
+  from {
+    clip-path: inset(22% 9% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes come-near {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: none;
+  }
+}

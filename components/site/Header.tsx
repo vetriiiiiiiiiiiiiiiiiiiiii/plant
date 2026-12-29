@@ -6,13 +6,13 @@ import { usePathname } from 'next/navigation';
 import { href, locales, localeMeta, swapLocale, type Locale } from '@/lib/i18n';
 import { CATEGORIES, SYSTEMS } from '@/lib/catalogue';
 import { whenSizeChanges } from '@/lib/fits';
+import { CAT_PIC } from '@/lib/pics';
 import { listCount, useShop } from '@/lib/shop';
 import type { Dictionary } from '@/dictionaries';
 import Mark from './Mark';
 import Pic from './Pic';
 
 type D = { nav: Dictionary['nav']; ui: Dictionary['ui']; systems: Dictionary['cat']['systems']; categories: Dictionary['cat']['categories']; brand: string };
-const CAT_PIC = { pods: 'supplies/pods', 'plant-food': 'supplies/food', seeds: 'supplies/seeds', cartridges: 'supplies/cartridge' } as const;
 
 /** Remember where the reader is, so the page opens at the same place in the other language. */
 function rememberPlace() {
@@ -84,15 +84,22 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
       el.style.setProperty('--pg', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : '0.4');
       // over the opening picture the bar has no ground of its own, until words start to pass under it
       const bleed = document.querySelector<HTMLElement>('[data-bleed]');
-      const moving = document.documentElement.dataset.motion === 'full';
-      el.classList.toggle('is-solid', !bleed || scrollY > (moving ? Number(bleed.dataset.bleed) * innerHeight : 8));
+      const moving = document.documentElement.dataset.motion === 'full' && bleed?.dataset.plain === undefined;
+      const solid = !bleed || scrollY > (moving ? Number(bleed.dataset.bleed) * innerHeight : 8);
+      el.classList.toggle('is-solid', solid);
+      // light words over an evening
+      el.classList.toggle('is-night', !solid && (bleed!.dataset.night !== undefined || Number(bleed!.dataset.scene ?? 1) > 1));
     };
     const on = () => (raf ||= requestAnimationFrame(run));
     run();
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
+    addEventListener('mt:scene', on);
+    addEventListener('mt:motion', on);
     return () => {
       cancelAnimationFrame(raf);
+      removeEventListener('mt:scene', on);
+      removeEventListener('mt:motion', on);
       removeEventListener('scroll', on);
       removeEventListener('resize', on);
     };
@@ -128,15 +135,15 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
   };
 
   const links = [
-    { k: 'tabletop', t: d.nav.tabletop },
-    { k: 'gardens', t: d.nav.gardens },
+    { k: 'c03', t: d.nav.c03 },
+    { k: 'c08', t: d.nav.c08 },
     { k: 'farms', t: d.nav.farms },
   ];
   const listLabel = `${d.ui.list}, ${d.ui.listCount}: ${count}`;
 
   return (
     <>
-      <header ref={root} className={at ? 'head is-solid' : 'head'}>
+      <header ref={root} className={at === 'farms' ? 'head is-night' : 'head'}>
         <div className="wrap head-in">
           <Link href={href(lang)} className="brand" aria-label={d.brand}>
             <Mark id="mk-h" />
@@ -184,7 +191,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
         </div>
       </header>
 
-      {/* pods, plant food, seeds and cartridges, all at once */}
+      {/* pods, plant food, seeds and spare parts, all at once */}
       <dialog ref={shelf} className="sheet shelf" aria-label={d.nav.supplies} onClose={() => setOpen(null)} onClick={shut}>
         <div className="sheet-in wrap">
           <div className="sheet-top">
@@ -241,6 +248,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
             </ul>
             <ul className="menu-small">
               {[
+                ['compare', d.nav.compare],
                 ['gifting', d.nav.gifting],
                 ['list', d.ui.list],
                 ['about', d.nav.about],

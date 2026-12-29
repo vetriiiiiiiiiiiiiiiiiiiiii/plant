@@ -1,25 +1,25 @@
 # 4. Art direction
 
-See it, rather than read it: run the site and open [`/en/design`](../app/[lang]/design/page.tsx). That page holds the three directions as live screens (desktop and phone, in all three languages), the grid, the type specimen, the measured contrast table, the finish test and the shot list. It is hidden from search and switched off on a normal live site.
+See it, rather than read it: run the site and open [`/en/design`](../app/[lang]/design/page.tsx). That page holds the three directions as live screens (desktop and phone, in all three languages), the grid, the type specimen, the measured contrast table and notes for every kind of picture. It is hidden from search and switched off on a normal live site.
 
 ## 4.1 Three directions, one choice
 
-All three use the same plant, the same words and the same button.
+All three use the same product, the same words and the same button.
 
-| | Executive interior | Studio surface study | A small act of care |
+| | A desk through the day | Close to the lid | Three small steps |
 | --- | --- | --- | --- |
-| Picture | One pot on a stone desk, low sun, bare mountains in a small window, a coffee cup for size | The casing, the seam and the water line, larger than life | Three pictures from one locked camera: lift, fill, return |
-| Composition | Pot at 65% of the width, words on the empty wall | Pot in the middle. The headline sits on the water line, half on each side | Three equal pictures above, words below on plain ground |
-| Says | "This belongs in my office." | "This is carefully made." | "I can look after this." |
-| Weak point | Needs two matching rooms | Does not show where it would live | A gift buyer meets a chore first |
-| Phone | Room rebuilt upright: words on the wall, pot below | Crop tightens to rim and line, words underneath | First step large, the other two side by side |
-| Right to left | Pot moves to 35%, words start at the right. Never mirrored | Halves of the headline change sides | Steps run from the right |
+| Picture | A walnut desk by a window. Seedlings grow up, evening comes, the lamp takes over | The lid, the three baskets and the red mark, larger than life | Three pictures from one locked camera: water, seeds, light |
+| Composition | Words on the empty wall, product on the other side | Product in the middle, one line behind it, half of the headline on each side | Three equal pictures above, words below on plain ground |
+| Says | "This could stand in my office." | "This is well made." | "I can do that." |
+| Weak point | More work than a photograph | Says least about what will grow there | A gift buyer meets a chore first |
+| Phone | The room is framed again, upright: words on the wall, product below | The crop tightens to the lid, words underneath | First step large, the other two side by side |
+| Right to left | The product changes sides, words start at the right. Never mirrored | The halves of the headline change sides | Steps run from the right |
 
-**Recommended and built: the executive interior.** The first question is "would I want this on my desk?", and only this direction answers it. The other two carry on inside it: scrolling moves the camera in to the water line (the surface study), and lifting the cartridge is the act of care.
+**Built: the desk through the day.** The first question is "would I want this on my desk?", and only this direction answers it. The other two carry on inside it: scrolling moves the camera in to the lid and the red mark, and the steps open the guides.
 
 ## 4.2 The idea that ties it together
 
-The slim window below the notch in the rim shows the water. That level line explains the engineering, fills the logo mark as you read, wipes in a new finish in the selector, and underlines the current page in the menu. Nothing else on the site is decorative.
+Water has a level, and you can see it. On both products a red mark rises and sinks in a clear tube. On the site the logo mark fills as you read, a level line underlines the current page in the menu and stands beside the step you are on, and the last scene of the opening lets you pour water in. Nothing else on the site is decorative.
 
 ## 4.3 Tokens
 
@@ -32,53 +32,112 @@ All of them live in [styles/tokens.css](../styles/tokens.css). Change a value th
 | Type | Ratio 1.25 from 16 px. Every line height is a multiple of 4. Kufam for headings, IBM Plex Sans for text, IBM Plex Sans Arabic for Arabic text, Noto Nastaliq Urdu for Urdu, Aref Ruqaa for the Arabic line beside English headings |
 | Arabic | Text 1 px larger, taller lines, no letterspacing |
 | Urdu | Display sizes about a quarter smaller, lines about twice the text size, because Nastaliq hangs from the line |
-| Colour | Even steps in OKLCH. Plaster ground, ink words, moss for soil and farm, water only as a level, lemon only for the main button, clay only for errors |
+| Colour | Even steps in OKLCH. Plaster ground, ink words, moss for the farm and the footer, water only as a level, lemon only for the main button, clay only for errors |
 | Edges | 4 px radius. 1 px hairlines. No shadows on controls |
 | Focus | 3 px ring, 3 px away, water green on light ground and lemon on moss |
-| Motion | 160 ms for presses, 320 ms for panels, 720 ms for a finish rising up the pot. Nothing loops. Nothing moves with reduced motion |
+| Motion | 160 ms for presses, 320 ms for panels, 720 ms for the level beside a chosen step. Every moving scene has a stop button. Nothing moves with reduced motion |
 
 The lemon comes from the lettering picture you sent. The neutrals lean slightly green so the leaves stay the greenest thing on the screen.
 
-## 4.4 Shot list
+## 4.4 Pictures
 
-Every product picture today is a 3D render. A photographer can replace each one without a layout change by keeping the lens, height and empty space below. "Copy side" is where words must stay readable.
+There are three kinds, and the site always says which one you are looking at.
 
-| Picture | Files | Lens and light | Frame | Copy side | Variants |
-| --- | --- | --- | --- | --- | --- |
-| Desk, office | `hero/office`, `office-port` | 54 mm, f/2.7, camera 2.8 m away and 43 cm above the desk. Low sun from behind on the left | 12:5 and upright 13:18 | Wall, left and right. Upright: wall above the plant, and desk below the pot for the button | Wide, upright |
-| Desk, home | `hero/home`, `home-port` | Same camera, same pot, same place. Soft light through a curtain, a second soft light on the wall away from it | 12:5 and upright 13:18 | Curtain and sofa, both sides. Keep both pale: Arabic and Urdu words stand on the right | Wide, upright |
-| Water line | `hero/close`, `take/*` | Moves from the room to about 60 cm, f/2.7 to f/6.3 | 12:5 and upright | Side opposite the pot | 72 frames each way |
-| Cartridge out | `hero/lifted` | The same shot, camera raised a little | 12:5 and upright | Same | Part of the 72 frames |
-| Cut-open pot | `section/*` | 118 mm, sharp throughout, no background | 0.88 | None, it hangs from the section edge | 52 frames |
-| Every pot | `selector/*` | 80 mm, sharp throughout. One softbox, two dark cards for the copper | 4:5, cut out | None | 21 pots, light and dark ground |
-| Lift, fill, return | `care/1` to `3` | 62 mm, f/3.4, locked | 4:5 | None | 3 |
-| Box opened | `guide/tabletop-1` | 50 mm, f/2.6 | 4:5 | None | 1 |
-| One for each desk | `gift/row` | 46 mm, f/2.4, pots running out of focus | 1.9:1 | None | 1 |
-| Both gardens | `gardens/pair` | 50 mm, f/9, straight on, 4.9 m away | 2:1 | None, both at one scale | 1 |
-| Garden details | `gardens/12`, `gardens/30` | 52 to 60 mm, f/4 to f/5.6 | 8:5 and 4:5 | None | 2 |
-| Supplies | `supplies/*` | 92 mm, f/16, one light from the left | Square, cut out | None | 5 |
-| Guides | `guide/*` | 47 to 66 mm, from where your own eyes would be | 4:5 | None | 7 |
-| Farm machine | `machine/*` | 66 mm, sharp throughout, dark ground | 1200 × 760 | None | 4 tools × 40 angles |
-| Surface study | `surface/*` | 62 mm, f/4, light raking across the casing | 12:5 and upright | Both sides of the pot | Wide, upright |
+| Kind | Label | Where |
+| --- | --- | --- |
+| Product pictures from the owner | "Product picture" | Homepage, product pages, comparison |
+| Our 3D models of C03, C08 and the field machine, live or as stills | "3D view" | Openings, choosers, guides, supplies, gifts |
+| Field film and frames from it | "Footage: XMachines" | Homepage and farm page |
 
-Farm film and stills are real footage, credited on the page.
+**Product pictures in use:** C03-1, 2, 4 and 7, C08-2, 4, 6, 7 and 8. They are never mirrored and never cut through the lamp. Pictures on white are laid on the ground of the page.
 
-**Still missing: a hand.** The brief asks to show a hand removing or filling the cartridge as designed. In the renders the cartridge lifts by itself, because a made-up hand would look false and nobody has confirmed the grip yet. Photograph it with the finished sample: two fingers on the cap, sleeve rolled up, same lens and light as "Lift, fill, return". It replaces `care/1` and `care/2` without a layout change.
+**Not in use, and why**
 
-## 4.5 Making pictures again
+| Picture | Reason |
+| --- | --- |
+| C03-5, C08-5 | People, and badges such as "Fresh" and "No pollution". It is not known who may use the photographs, and the claims have no proof |
+| C03-8 | Lamp and base look slightly different from the other C03 pictures |
+| C08-9 | Shows other models as well |
+| C03-3, C03-6, C08-1, C08-3 | Drawing with measurements (used as data, drawn again for the page) and pictures that repeat others |
 
-The scenes are code, in [studio/](../studio), so a change to the pot updates every picture. It needs Blender's Python module (`bpy`), which the website itself does not use.
+**Still needed**
 
-```bash
-python studio/render.py <folder> <job>      # hero, care, selector, section …
-python studio/guides.py <folder>            # the step-by-step pictures
-python studio/machine.py <folder> turn      # the farm machine turntable
-node studio/export.mjs <folder> <filter>    # compress into public/media/v1
-```
+| Picture | How |
+| --- | --- |
+| A hand pouring water into the C03 | 50 cm away, looking down at the lid, sleeve rolled up, the red mark visible |
+| The C08 in a home in Oman | Kitchen counter, morning light from the side, height of a seated eye |
+| The opened box, everything laid out | From above, once the contents are final |
+| The real bottle of plant food, seed packets, a pack of sponges | Square, on oak, light from the left. Today plain stand-ins without a name take their place |
 
-Two things the export does on purpose, both in [studio/export.mjs](../studio/export.mjs):
+A photograph can replace any still without a layout change: put it in [studio/photos.mjs](../studio/photos.mjs) and use its name in the page.
 
-- It ignores the colour profile inside the renders. Read with it, 16-bit pictures come out in the wrong colour space: copper turns tan and leaves turn grey.
-- It lifts two shadows that fall behind words (the end of the office chair, the corner of the sofa) until the words reach 4.5:1. The rest of the picture is untouched.
+## 4.5 Making pictures and models again
 
-After replacing a picture that is already live, change the `v1` folder name in [lib/site.ts](../lib/site.ts), so browsers fetch the new one.
+The scenes are code, in [studio/](../studio), so a change to a product updates every picture. Only the steps marked *Blender* need Blender's Python module (`bpy`). The website itself uses none of this.
+
+| Step | Command | What it makes |
+| --- | --- | --- |
+| 1. Leaves | `python studio/leaves.py <photos> <masters>` | Leaves cut out of the owner's product pictures, with a relief |
+| 2. Rooms, *Blender* | `python studio/room.py <masters> light` (then `tops`, `plaster`, `leafy`) | Daylight, table tops, plaster wall, the shadow of the tree outside |
+| 3. Products and plants, *Blender* | `python studio/pack.py <masters> c03` (then `c08`, `parts`, `chili`, `basil` …) | Models from [devices.py](../studio/devices.py) and [plants.py](../studio/plants.py) with the light on every corner |
+| 4. Field, *Blender* | `npm run machine`, then `python studio/field.py <masters> soil` (then `sky`, `rover`, `ground`) | Soil, evening sky, machine, rows of lettuce, weeds |
+| 5. Copy to the site | `python studio/ship.py <masters> public/media/v3/world` | Two sizes of every surface, one for small devices |
+| 6. Stills | `node studio/posters.mjs [name …]` | Every still, close-up, guide and share picture, taken by the site's own engine |
+| 7. Choosers, *Blender* | `python studio/plans.py <masters> <folder>` | Products and plants from above, on clear ground |
+| 8. Product pictures | `node studio/photos.mjs <photos>` | The owner's pictures in the sizes the site needs |
+
+`<masters>` is any folder outside the project, `<photos>` the folder with the unpacked pictures (`c03/`, `c08/`). Do not run more than two Blender steps at once: they share the memory of the graphics chip.
+
+Browsers keep these files for a year. After replacing files that are already live, rename the folder `v3` and change it in [lib/site.ts](../lib/site.ts).
+
+## 4.6 The 3D scenes
+
+Every page opens in a real place, not in an abstract one: a desk, a kitchen counter, a field at the end of the day.
+
+| Page | Place | What happens |
+| --- | --- | --- |
+| Home | C03 on a walnut desk | Three seedlings grow into pepper plants and the lamp moves up ahead of them. Scrolling brings the evening, then a close look at the lid, where a button pours water in |
+| Home, further down | The same desk | From seed to harvest in four steps: sow, take root, grow tall, harvest |
+| C03, C08 and the chooser | The product alone | Turn it by hand, choose a plant for every position, change the colour (C08), switch the lamp on, lift a basket out and see the roots |
+| Pods, plant food, seeds, spares | A table with everything on it | Each thing is set down in turn. A category page moves in on its own |
+| Gifts | A box on the desk | It lifts off the C03 and lies down beside it, and the basil goes on growing |
+| Support | C03, close | A whole round: the dome comes off, the plants grow, the red mark sinks, water goes in |
+| About, comparison | Both products on one table | Both grow at the same time, at the same scale |
+| Farms | Lettuce rows before the mountains, evening | The camera drives beside the machine, and the weeds behind it are cut |
+| Farms, further down | The machine between the rows | Turn it and change the tool at its back |
+| Home, stills | C08 with three ready-made choices, the machine in the field | Pictures from the same models |
+| List, contact, policies, not found | The desk without a product | Light moves over the wall |
+
+**What makes it look real**
+
+- **Sizes and shapes come from the owner's pictures.** The C03 follows the drawing. The C08 has no drawing yet, so its proportions were worked out from two pictures. They are used for the model only and never published as measurements.
+- **The leaves are real leaves**, cut out of the product pictures, straightened and bent again in 3D. Each kind of plant keeps its own way of growing.
+- **One sun.** It comes through a window on the left, past a tree, and moves with the time of day. Everything casts its shadow in it, also on the plants.
+- **Soft light is worked out, not guessed.** Blender follows the light around the room and stores the result in every corner of a model, once for daylight and once for the product's own lamp.
+- **A camera, not a cartoon.** Bright parts roll off as on film, white plastic is lit as a photographer would light it, and nothing glows that does not glow in life.
+
+**Rules.** The visitor can always turn the view a little. Moving scenes have a stop button. Nothing important is said by movement alone. No product, plant or sentence is ever mirrored.
+
+**Why it runs on weak devices**
+
+- Light that does not change is worked out once in Blender and stored in the model, so the device only has to draw.
+- A room has 19,000 to 170,000 triangles, shadows included, and weighs 390 to 740 KB. Small phones get 200 to 360 KB. The field is the largest scene: about 520,000 triangles and 950 KB, on small phones 380,000 and 650 KB.
+- In the field, only what the camera or the sun can see is sent to the graphics chip.
+- The site watches its own speed and lowers sharpness before movement stutters. It draws nothing while a scene is out of sight.
+- Small devices get smaller surfaces and a simpler shadow.
+- With reduced motion, data saver, a slow line or no graphics chip, a still picture of the same scene takes over. Both come from the same engine, so the still turns into the live view without a jump.
+
+## 4.7 Ways from one place to the next
+
+| Where | What happens |
+| --- | --- |
+| From page to page | The camera moves in on the product for a quarter of a second. Then clear water rises and brings the new page with it, in just under a second. The menu stays in place |
+| Leaving an opening by scrolling | The camera moves closer and higher |
+| Pictures on the homepage | They open like windows and settle while they scroll into view |
+| Another language | A soft change in place, where the browser can do it |
+
+Only finished pictures are moved, which the graphics chip does by itself, and the next 3D scene waits until the water has passed. Links stay ordinary links. With reduced motion or data saver, in browsers without view transitions, and when the next page has not arrived within a second, it simply opens. Colours, times and the shape of the wave are in [transit.css](../styles/transit.css), the order of events in [Transit.tsx](../components/site/Transit.tsx).
+
+## 4.8 Changing a scene
+
+Cameras, light and movements are in [views.ts](../components/world/views.ts), one entry per page. How products open, lift and grow is in [machine.ts](../components/world/machine.ts). Where the subject stands on the page is in [world.css](../styles/world.css). After a change, take the stills again (step 6), or the page will jump when the live view takes over.

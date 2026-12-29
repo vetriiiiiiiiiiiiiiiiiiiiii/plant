@@ -2,7 +2,7 @@
  * Layout and accessibility check for every page.
  *
  *   npm run test:layout -- [languages] [widths] [address filter]
- *   npm run test:layout -- en,ar 360,1440 gardens      (or home)
+ *   npm run test:layout -- en,ar 360,1440 supplies     (or home)
  *
  *   TEXT=2   doubles every piece of text on the page, like text-only zoom or a phone's text size setting
  *   FONT=32  sets the browser's own text size (16 is normal), as readers do in its settings
@@ -19,19 +19,20 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const TEXT = Number(process.env.TEXT) || 1;
 const FONT = Number(process.env.FONT) || 16;
 const [langs = 'en,ar,ur', widths = '360,390,768,1024,1440', only = ''] = process.argv.slice(2);
-const ROUTES = ['', 'tabletop', 'gifting', 'gardens', 'gardens/12', 'gardens/30', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/cartridges', 'farms', 'support', 'support/tabletop', 'support/gardens', 'list', 'list#full', 'about', 'contact', 'delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information', 'no-such-page'];
+const ROUTES = ['', 'c03', 'c08', 'compare', 'gifting', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/spares', 'farms', 'support', 'support/c03', 'support/c08', 'list', 'list#full', 'about', 'contact', 'delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information', 'no-such-page'];
 const HEIGHT = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900 };
 
 /** A list with one of everything, a gift note, and one item that needs attention. */
 const FULL = {
-  config: { plant: 'rubber', casing: 'square', finish: 'clay' }, surface: 'light', garden: 'g30', starters: { g12: { basil: 3, mint: 2 }, g30: { basil: 4, chard: 2 } }, moved: null, systems: ['tabletop', 'g30'],
+  model: 'c08', plans: { c03: ['basil', null, 'mint'], c08: ['lettuce', 'red', 'basil', 'lettuce', 'tomato', 'chili', 'basil', 'tomato'] }, chosen: { c03: true, c08: true }, colour: 'black', systems: ['c03', 'c08'],
+  moved: { to: 'c03', review: { kept: ['basil', null, null], removed: [{ crop: 'lettuce', n: 2, why: 'unknown' }, { crop: 'tomato', n: 1, why: 'count' }] } },
   list: [
-    { id: 'a', kind: 'tabletop', config: { plant: 'rubber', casing: 'square', finish: 'clay' }, gift: true, note: 'Good luck in the new office', qty: 1 },
-    { id: 'b', kind: 'tabletop', config: { plant: 'zz', casing: 'square', finish: 'copper' }, gift: false, note: '', qty: 2 },
-    { id: 'c', kind: 'garden', garden: 'g30', starters: { basil: 4, chard: 2, mint: 3 }, qty: 1 },
-    { id: 'd', kind: 'supply', sku: 'POD-HERB', system: 'g30', qty: 12 },
+    { id: 'a', kind: 'device', model: 'c03', colour: 'white', plan: ['basil', 'mint', 'chili'], gift: true, note: 'Good luck in the new office', qty: 1 },
+    { id: 'b', kind: 'device', model: 'c03', colour: 'white', plan: ['lettuce', null, null], gift: false, note: '', qty: 2 },
+    { id: 'c', kind: 'device', model: 'c08', colour: 'black', plan: ['lettuce', 'red', 'basil', 'lettuce', 'tomato', 'chili', 'basil', 'tomato'], gift: false, note: '', qty: 1 },
+    { id: 'd', kind: 'supply', sku: 'POD-BASIL', system: 'c08', qty: 12 },
   ],
-  last: { ref: 'MT-7K2QXP', at: '2026-12-01T08:00:00.000Z', items: [{ id: 'd', kind: 'supply', sku: 'POD-HERB', system: 'g30', qty: 1 }] },
+  last: { ref: 'MT-7K2QXP', at: '2026-12-01T08:00:00.000Z', items: [{ id: 'd', kind: 'supply', sku: 'POD-BASIL', system: 'c08', qty: 1 }] },
 };
 
 /** Runs in the page. Returns a list of problems. */
@@ -84,7 +85,7 @@ function inspect({ lang, route, zoom }) {
     const r = e.getBoundingClientRect();
     if (s.right <= s.left || s.bottom <= s.top) return;
     // while the opening is one moving scene, parts of it wait outside the frame on purpose
-    if (document.documentElement.dataset.motion === 'full' && e.closest('.stage')) return;
+    if (document.documentElement.dataset.motion === 'full' && e.closest('.w3-home')) return;
     // a strip that can be slid with a finger or the arrow keys may continue past the edge
     const strip = e.closest('[tabindex="0"]');
     if ((r.left < -1 || r.right > W + 1) && !(strip && getComputedStyle(strip).overflowX === 'auto')) out.push(`runs off the screen: ${say(e)}`);
@@ -99,7 +100,7 @@ function inspect({ lang, route, zoom }) {
   });
 
   // words on top of other words
-  const boxes = texts.filter((e) => !['fixed', 'sticky'].includes(getComputedStyle(e).position) && !e.closest('.head, .stage, dialog, video, .film-bar, .rev, canvas')).flatMap((e) => {
+  const boxes = texts.filter((e) => !['fixed', 'sticky'].includes(getComputedStyle(e).position) && !e.closest('.head, .w3-home, dialog, video, .film-bar, .rev, canvas')).flatMap((e) => {
     const g = document.createRange();
     return [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => (g.selectNodeContents(n), [...g.getClientRects()].filter((r) => r.width > 2 && r.height > 6).map((r) => ({ e, r }))));
   });
@@ -136,14 +137,11 @@ function inspect({ lang, route, zoom }) {
     const memo = new Map();
     const col = (c) => memo.get(c) ?? (memo.set(c, rgba(c)), memo.get(c));
     const L = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    const OVER = '.stage, .film, .mach-view, .care-fig, .pick-view, .fields-pic, .fin, .rev';
+    const OVER = '.w3, .head:not(.is-solid), .film, .mach-view, .grow-view, .pick-view, .plan, .rev';
     texts.filter((e) => !e.closest(OVER) && !e.closest('[aria-disabled=true], :disabled')).forEach((e) => {
       const s = getComputedStyle(e);
-      // the care section paints its ground with a full-width layer behind the drawing
-      const fig = e.closest('.care')?.querySelector('.care-fig')?.getBoundingClientRect();
-      const under = fig && e.getBoundingClientRect().top > fig.top + fig.height * 0.505;
-      let bg = under ? col(getComputedStyle(document.documentElement).getPropertyValue('--moss').trim()) : null;
-      for (let p = e; p && !(bg && p.matches('.care')); p = p.parentElement) {
+      let bg = null;
+      for (let p = e; p; p = p.parentElement) {
         const c = col(getComputedStyle(p).backgroundColor);
         if (c[3] > 250) { bg = c; break; }
       }
@@ -182,12 +180,13 @@ async function worker() {
       const logs = [];
       p.on('pageerror', (e) => logs.push(`script error: ${String(e).slice(0, 140)}`));
       p.on('response', (r) => r.status() >= 400 && !(j.route === 'no-such-page' && r.url().includes('no-such-page')) && logs.push(`${r.status()} ${r.url().replace(BASE, '')}`));
-      await p.setViewport({ width: w, height: HEIGHT[w] ?? 900, hasTouch: w < 900, isMobile: w < 900 });
+      // phones have sharp screens and ask for the larger pictures
+      await p.setViewport({ width: w, height: HEIGHT[w] ?? 900, hasTouch: w < 900, isMobile: w < 900, deviceScaleFactor: w < 900 ? 3 : 1 });
       if (FONT !== 16) await (await p.createCDPSession()).send('Page.setFontSizes', { fontSizes: { standard: FONT, fixed: FONT * 0.8125 } });
       if (process.env.CALM) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       // the browser's guess about the network depends on how busy this computer is
       await p.evaluateOnNewDocument(() => Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ effectiveType: '4g', saveData: false }), configurable: true }));
-      if (j.route === 'list#full') await p.evaluateOnNewDocument((s) => localStorage.setItem('mt-shop-1', JSON.stringify(s)), FULL);
+      if (j.route === 'list#full' || j.route === 'c03') await p.evaluateOnNewDocument((s) => localStorage.setItem('mt-shop-2', JSON.stringify(s)), FULL);
       const url = `${BASE}/${j.lang}${j.route ? `/${j.route.split('#')[0]}` : ''}`;
       try {
         const r = await p.goto(url, { waitUntil: 'load', timeout: 45000 });

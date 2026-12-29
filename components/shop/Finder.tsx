@@ -10,7 +10,7 @@ import { setShop } from '@/lib/shop';
 import { track } from '@/lib/track';
 
 /** Two questions, one reasoned answer. "Neither" is a real answer. */
-export default function Finder({ lang, d, systems }: { lang: Locale; d: Dictionary['gardens']; systems: Dictionary['cat']['systems'] }) {
+export default function Finder({ lang, d, systems }: { lang: Locale; d: Dictionary['compare']; systems: Dictionary['cat']['systems'] }) {
   const id = useId();
   const [where, setWhere] = useState<Where>();
   const [what, setWhat] = useState<What>();
@@ -19,7 +19,7 @@ export default function Finder({ lang, d, systems }: { lang: Locale; d: Dictiona
     if (!w || !t) return;
     const r = advise(w, t);
     track('model_compare', { reason: r.reason });
-    if (r.pick) setShop({ garden: r.pick });
+    if (r.pick) setShop({ model: r.pick });
   };
   const root = useRef<HTMLDivElement>(null);
   // answers given before the page was ready still count
@@ -58,11 +58,12 @@ export default function Finder({ lang, d, systems }: { lang: Locale; d: Dictiona
         {a && (
           <div className="acts">
             {a.pick ? (
-              <Link className="btn" href={href(lang, `gardens/${a.pick.slice(1)}`)}>{systems[a.pick]}</Link>
+              <Link className="btn" href={href(lang, a.pick)}>{systems[a.pick]}</Link>
             ) : (
-              <Link className="btn" href={href(lang, 'contact?about=garden')}>{d.talk}</Link>
+              <Link className="btn" href={href(lang, 'contact?about=c08')}>{d.talk}</Link>
             )}
-            {a.reason === 'counterSalad' && <Link className="link" href={href(lang, 'gardens/30')}>{systems.g30}</Link>}
+            {(a.reason === 'deskSalad' || a.reason === 'smallSalad') && <Link className="link" href={href(lang, 'c03')}>{systems.c03}</Link>}
+            {a.reason === 'homeHerbs' && <Link className="link" href={href(lang, 'c08')}>{systems.c08}</Link>}
           </div>
         )}
       </div>

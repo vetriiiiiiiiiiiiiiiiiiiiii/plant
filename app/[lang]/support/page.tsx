@@ -21,9 +21,9 @@ export default async function Support({ params }: P) {
   const s = d.support;
   return (
     <>
-      <Head lang={lang} title={s.title} sub={s.sub} />
+      <Head lang={lang} title={s.title} sub={s.sub} view="support" />
       <section className="wrap grid guides" aria-label={s.guidesTitle}>
-        {([['tabletop', 'care/2', s.tabletopTitle, s.tabletopSub], ['gardens', 'guide/gardens-3', s.gardensTitle, s.gardensSub]] as const).map(([k, pic, t, b]) => (
+        {([['c03', 'guide/c03-3', s.c03Title, s.c03Sub], ['c08', 'guide/c08-3', s.c08Title, s.c08Sub]] as const).map(([k, pic, t, b]) => (
           <Link key={k} href={href(lang, `support/${k}`)}>
             <Pic name={pic} alt="" sizes="(min-width: 700px) 46vw, 100vw" priority />
             <span className="h3">{t}</span>

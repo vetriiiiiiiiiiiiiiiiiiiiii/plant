@@ -17,7 +17,7 @@ export default async function List({ params }: P) {
     <section className="list-page">
       <Head lang={lang} title={d.list.title} />
       <div className="wrap">
-        <ListView lang={lang} d={{ list: d.list, ui: d.ui, cat: d.cat, form: d.form, selector: d.selector, nav: d.nav }} />
+        <ListView lang={lang} d={{ list: d.list, ui: d.ui, cat: d.cat, form: d.form, chooser: d.chooser, nav: d.nav }} />
       </div>
     </section>
   );

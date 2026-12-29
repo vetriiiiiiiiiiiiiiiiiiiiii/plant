@@ -1,54 +1,224 @@
 {
- "care/1": {"w":1200,"h":1500,"widths":[600,1200]},
- "care/2": {"w":1200,"h":1500,"widths":[600,1200]},
- "care/3": {"w":1200,"h":1500,"widths":[600,1200]},
- "gardens/12": {"w":2160,"h":1350,"widths":[900,1440,2160]},
- "gardens/30": {"w":1440,"h":1800,"widths":[720,1440]},
- "gardens/pair": {"w":2880,"h":1440,"widths":[1200,1920,2880]},
- "gift/row": {"w":2400,"h":1260,"widths":[1000,1600,2400]},
- "guide/gardens-1": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/gardens-2": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/gardens-3": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/gardens-4": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/gardens-5": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/tabletop-1": {"w":1200,"h":1500,"widths":[600,1200]},
- "guide/tabletop-2": {"w":1200,"h":1500,"widths":[600,1200]},
- "hero/close": {"w":2880,"h":1200,"widths":[1280,1920,2880]},
- "hero/close-port": {"w":1170,"h":2012,"widths":[780,1170]},
- "hero/home": {"w":2880,"h":1200,"widths":[1280,1920,2880]},
- "hero/home-port": {"w":2080,"h":2880,"widths":[780,1040,1560,2080]},
- "hero/lifted": {"w":2160,"h":900,"widths":[1280,2160]},
- "hero/lifted-port": {"w":756,"h":1300,"widths":[756]},
- "hero/office": {"w":2880,"h":1200,"widths":[1280,1920,2880]},
- "hero/office-port": {"w":2080,"h":2880,"widths":[780,1040,1560,2080]},
- "selector/plate-dark": {"w":2250,"h":1500,"widths":[1200,2250]},
- "selector/plate-light": {"w":2250,"h":1500,"widths":[1200,2250]},
- "selector/rubber-round-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-round-copper": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-round-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-round-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-square-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-square-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/rubber-square-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-round-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-round-copper": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-round-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-round-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-square-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-square-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/snake-square-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-round-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-round-copper": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-round-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-round-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-square-clay": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-square-lime": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "selector/zz-square-stone": {"w":1200,"h":1500,"widths":[600,1200],"alpha":true},
- "supplies/cartridge": {"w":1000,"h":1000,"widths":[480,960],"alpha":true},
- "supplies/food": {"w":1000,"h":1000,"widths":[480,960],"alpha":true},
- "supplies/inserts": {"w":1000,"h":1000,"widths":[480,960],"alpha":true},
- "supplies/pods": {"w":1000,"h":1000,"widths":[480,960],"alpha":true},
- "supplies/seeds": {"w":1000,"h":1000,"widths":[480,960],"alpha":true},
- "surface/tall": {"w":1170,"h":2012,"widths":[780,1170]},
- "surface/wide": {"w":2880,"h":1200,"widths":[1280,1920,2880]}
+ "guide/c03-1": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c03-2": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c03-3": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c03-4": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c03-5": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c08-1": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c08-2": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c08-3": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c08-4": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "guide/c08-5": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "item/baskets": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "item/domes": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "item/food": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "item/pods": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "item/seeds": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "item/sponges": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "mix/fruits": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "mix/mixed": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "mix/salad": {
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "photo/c03-empty": {
+  "w": 532,
+  "h": 1399,
+  "widths": [
+   532
+  ]
+ },
+ "photo/c03-peppers": {
+  "w": 1200,
+  "h": 1305,
+  "widths": [
+   600,
+   1200
+  ]
+ },
+ "photo/c03-stone": {
+  "w": 1240,
+  "h": 2040,
+  "widths": [
+   620,
+   1240
+  ]
+ },
+ "photo/c03-three": {
+  "w": 1215,
+  "h": 1375,
+  "widths": [
+   600,
+   1215
+  ]
+ },
+ "photo/c08-black": {
+  "w": 2100,
+  "h": 1400,
+  "widths": [
+   1050,
+   2100
+  ]
+ },
+ "photo/c08-empty": {
+  "w": 1066,
+  "h": 1305,
+  "widths": [
+   533,
+   1066
+  ]
+ },
+ "photo/c08-heights": {
+  "w": 1600,
+  "h": 1235,
+  "widths": [
+   800,
+   1600
+  ]
+ },
+ "photo/c08-peppers": {
+  "w": 896,
+  "h": 1400,
+  "widths": [
+   896
+  ]
+ },
+ "photo/c08-trio": {
+  "w": 1730,
+  "h": 1353,
+  "widths": [
+   860,
+   1730
+  ]
+ }
 }

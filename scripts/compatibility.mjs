@@ -3,60 +3,68 @@ import fs from 'node:fs';
 import * as c from '../lib/catalogue.ts';
 import en from '../dictionaries/en.ts';
 
-const show = (f, unit = '') => (f.status === 'missing' ? '**missing**' : `${Array.isArray(f.value) ? f.value.join(', ') : f.value}${unit} (${f.status})`);
+const PLACE = { desk: 'office and small homes', home: 'home' };
+const word = (v) => (PLACE[v] ?? (v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k} ${x}`).join(', ') : v));
+const show = (f, unit = '') => (f.status === 'missing' ? '**missing**' : `${word(f.value)}${unit} (${f.status})`);
 const fit = { yes: 'fits', no: 'does not fit', unknown: '**not confirmed**' };
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const sys = c.SYSTEMS;
-const codes = c.PLANTS.flatMap((plant) => c.CASINGS.flatMap((casing) => c.FINISHES.map((finish) => ({ plant, casing, finish }))));
-const ok = codes.filter(c.comboOk);
 
+const FACTS = {
+  positions: ['Positions'], place: ['Made for'], colours: ['Colours'], lamp: ['Lamp'], slides: ['Lamp slides on its pole'], mark: ['Red mark for the water'],
+  base: ['Base', ' mm'], rise: ['Base to lamp, pulled out', ' mm'], lampWide: ['Lamp, width', ' mm'],
+  tank: ['Water it holds'], power: ['Power'], weight: ['Weight'], contents: ['In the box'], extras: ['Offered beside it'], warranty: ['Warranty'], stock: ['Stock'],
+};
 const all = [
-  ...Object.entries(c.finishesFor).map(([k, f]) => [`finishes, ${k} casing`, f]),
-  ...Object.entries(c.tabletop).map(([k, f]) => [`tabletop, ${k}`, f]),
-  ...c.GARDENS.flatMap((g) => Object.entries(c.gardens[g]).filter(([, f]) => f?.status).map(([k, f]) => [`${g}, ${k}`, f])),
-  ...c.supplies.flatMap((s) => [['pack', s.pack], ['contains plant food', s.hasFood], ['stock', s.stock]].map(([k, f]) => [`${s.sku}, ${k}`, f])),
+  ...sys.flatMap((m) => Object.keys(FACTS).map((k) => c.models[m][k])),
+  ...c.supplies.flatMap((s) => [s.pack, s.hasFood, s.stock]),
 ];
-const n = (st) => all.filter(([, f]) => f.status === st).length;
+const n = (st) => all.filter((f) => f.status === st).length;
+const open = [...c.CROPS.flatMap((k) => sys.filter((m) => c.cropFit[k][m] === 'unknown').map((m) => `${en.cat.crops[k]} in the ${m.toUpperCase()}`)),
+  ...c.supplies.filter((s) => !s.crop).flatMap((s) => sys.filter((m) => s.fits[m] === 'unknown').map((m) => `${en.cat.supplies[s.sku].toLowerCase()} for the ${m.toUpperCase()}`))];
+const plan = (p) => c.countCrops(p).map(([k, x]) => `${x} × ${en.cat.crops[k].toLowerCase()}`).join(', ');
 
 const md = `# 3. Compatibility and data table
 
 Generated from [lib/catalogue.ts](../lib/catalogue.ts) by \`npm run compat\`. Change the catalogue, never this file. The product pages, the comparison, the supplies shelf, the list, the reorder check and the server all read the same source.
 
-**Status words.** *confirmed*: stated in the brief. *provisional*: our working assumption, visible only while \`NEXT_PUBLIC_CATALOGUE=preview\`. *missing*: nobody has supplied it, and the site says "Not confirmed yet".
+**Status words.** *confirmed*: stated by the client, or readable on the client's own pictures and drawing. *provisional*: our working assumption, visible only while \`NEXT_PUBLIC_CATALOGUE=preview\`. *missing*: nobody has supplied it, and the site says "Not confirmed yet".
 
-Today: ${n('confirmed')} confirmed, ${n('provisional')} provisional, ${n('missing')} missing facts below. Prices and delivery areas are missing for every item.
+Today: ${n('confirmed')} confirmed, ${n('provisional')} provisional and ${n('missing')} missing facts below. Prices and delivery areas are missing for every item.
 
-## Tabletop plants
+## The two products
 
-${table(['Casing', 'Finishes'], c.CASINGS.map((k) => [en.cat.casings[k], show({ ...c.finishesFor[k], value: c.finishesFor[k].value.map((f) => en.cat.finishes[f].name) })]))}
+${table(['Fact', ...sys.map((m) => en.cat.systems[m])], Object.entries(FACTS).map(([k, [name, unit]]) => [name, ...sys.map((m) => show(c.models[m][k], unit))]))}
 
-${ok.length} of ${codes.length} combinations can be chosen. The others show a message and keep the valid part of the choice.
+Order codes: ${sys.flatMap((m) => c.coloursOf(m).map((x) => `\`${c.deviceCode(m, x)}\``)).join(', ')}.
 
-${table(['Code', 'Plant', 'Casing', 'Finish', 'Picture'], ok.map((x) => [`\`${c.configCode(x)}\``, `${en.cat.plants[x.plant].name} (*${c.LATIN[x.plant]}*)`, en.cat.casings[x.casing], en.cat.finishes[x.finish].name, `\`selector/${c.configImage(x)}\``]))}
+## What grows in them
 
-${table(['Fact', 'Value'], Object.entries(c.tabletop).map(([k, f]) => [k, show(f)]))}
+"Fits" means one thing only: the client's pictures show this plant growing in this product.
 
-## Home gardens
+${table(['Plant', ...sys.map((m) => en.cat.systems[m]), 'Sold as'], c.CROPS.map((k) => [en.cat.crops[k], ...sys.map((m) => fit[c.cropFit[k][m]]), c.packsFor(k).map((s) => `\`${s.sku}\``).join(', ') || '–']))}
 
-${table(['Fact', ...c.GARDENS.map((g) => en.cat.systems[g])], ['positions', 'allowance', 'place', 'footprint', 'height', 'water', 'tank', 'light', 'power', 'contents', 'extras', 'warranty'].map((k) => [k === 'allowance' ? 'included starters (allowance)' : k, ...c.GARDENS.map((g) => show(c.gardens[g][k]))]))}
+**Ready-made choices**
 
-Growing positions and included starters are two separate numbers. The site never derives one from the other.
-
-### Crops
-
-${table(['Crop', ...c.GARDENS.map((g) => en.cat.systems[g]), 'Sold in'], c.CROPS.map((k) => [en.cat.crops[k], ...c.GARDENS.map((g) => fit[c.cropFit[k][g]]), c.packsFor(k).map((s) => `\`${s.sku}\``).join(', ')]))}
+${table(['Product', 'Name', 'Plants'], sys.flatMap((m) => Object.entries(c.presets[m]).map(([k, p]) => [en.cat.systems[m], k, plan(p)])))}
 
 ## Supplies
 
 ${table(['Code', 'Item', 'Format', 'Pack', 'Seeds inside', 'Plant food inside', ...sys.map((s) => en.cat.systems[s]), 'Needs', 'Regions', 'Stock'], c.supplies.map((s) => [`\`${s.sku}\``, en.cat.supplies[s.sku], en.cat.formats[s.image], show(s.pack), s.hasSeeds ? 'yes' : 'no', show(s.hasFood), ...sys.map((x) => fit[s.fits[x]]), s.needs ? `\`${s.needs}\`` : '–', show(c.regionsOf(s.sku)), show(s.stock)]))}
 
+## Waiting for an answer
+
+${open.map((x) => `- ${x[0].toUpperCase()}${x.slice(1)}`).join('\n')}
+
+Until somebody has tried it, the site shows these as "not confirmed" and does not let anybody order them together.
+
 ## What the rules do
 
-1. \`fits: 'unknown'\` never counts as a yes. The item shows "Not confirmed for this system", and it cannot be added for that system.
-2. Moving from one garden to the other keeps every valid starter and lists the rest with a reason (\`moveStarters\`).
+1. \`unknown\` never counts as a yes. The item stays visible, says so, and cannot be added for that product.
+2. Changing from one product to the other keeps every plant that also grows in the new one and names the rest with a reason (\`movePlan\`).
 3. An order that is repeated later is checked again against this table (\`check\`). Items that no longer fit are left out and named.
 4. The server repeats the same check before it accepts a request (\`cleanItems\`).
 5. With \`NEXT_PUBLIC_CATALOGUE=live\`, anything that is not *confirmed* disappears from the shop.
 `;
 fs.writeFileSync(new URL('../docs/03-compatibility.md', import.meta.url), md);
-console.log(`docs/03-compatibility.md: ${ok.length} combinations, ${c.supplies.length} supplies, ${n('confirmed')}/${n('provisional')}/${n('missing')} confirmed/provisional/missing`);
+console.log(`docs/03-compatibility.md: ${sys.length} products, ${c.CROPS.length} plants, ${c.supplies.length} supplies, ${n('confirmed')}/${n('provisional')}/${n('missing')} confirmed/provisional/missing`);

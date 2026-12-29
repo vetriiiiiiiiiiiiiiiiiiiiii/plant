@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Selector: the camera stays, the choice changes
+   Chooser: the product on one side, what grows in it on the other
    ========================================================================== */
 .pick {
   display: grid;
@@ -9,227 +9,212 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  height: 50svh;
-  min-height: 300px;
+  height: 46svh;
+  min-height: 280px;
   overflow: clip;
-  background: #cfcfcb;
-  --table: #c9c9c5;
-  --focus: var(--ink);
+  container-type: size;
+  background: #cbc5b9;
 }
-.pick[data-surface='dark'] .pick-view {
-  --table: #3a4340;
-  --focus: var(--act);
-}
-.pick-plate {
-  position: absolute;
-  inset-block: 0;
+/* the header lies over the top of the picture, so the middle moves down by half of it */
+.w3-pic.w3-mid {
   left: 50%;
-  width: auto;
-  height: 100%;
-  max-width: none;
-  transform: translateX(-50%);
+  top: calc(50% + var(--head) / 2);
+  aspect-ratio: 1.25;
+  block-size: max(100% + var(--head), 62vw);
+  block-size: max(100cqh + var(--head), 80cqw);
 }
-.pick-dark {
-  opacity: 0;
-  transition: opacity 500ms;
-}
-.pick[data-surface='dark'] .pick-dark {
-  opacity: 1;
-}
-/* Every pot stands at 89.93% of its picture and the tallest leaf ends at 8.53%. The pictures
-   grow and shrink around the point where the pot stands, so that leaf keeps 20px below the header. */
-.pick-stack {
-  --size: min(100%, (89.93% - var(--head) - 20px) / 0.814);
-  position: absolute;
-  bottom: calc((100% - var(--size)) * 0.1007);
-  left: 50%;
-  height: var(--size);
-  aspect-ratio: 0.8;
-  transform: translateX(-50%);
-}
-.pick-shot {
+:is(.pick-view, .grow-view, .mach-view) canvas {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-/* the new choice rises like water, from the base to the top of the leaves */
-.pick-shot.is-new {
-  clip-path: inset(100% 0 0 0);
-}
-.pick-stack[data-go='true'] .is-new {
-  clip-path: inset(0);
-  transition: clip-path 900ms var(--e-io);
-}
-.pick-stack[data-go='true'] .is-old:not(:only-of-type) {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 900ms var(--e-io);
-}
-.pick-level {
-  position: absolute;
-  inset-inline: 4%;
-  height: 1.5px;
-  background: var(--ink);
-  top: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   opacity: 0;
+  touch-action: pan-y;
+  cursor: grab;
 }
-.pick[data-surface='dark'] .pick-level {
-  background: var(--on-moss);
+:is(.pick-view, .grow-view, .mach-view)[data-live] canvas {
+  opacity: 1;
+  transition: opacity 0.4s;
 }
-.pick-stack[data-go='true'] .pick-level {
-  animation: level 900ms var(--e-io) both;
-}
-@keyframes level {
-  0% {
-    top: 100%;
-    opacity: 0;
-  }
-  8%,
-  88% {
-    opacity: 0.8;
-  }
-  100% {
-    top: 0;
-    opacity: 0;
-  }
-}
-.pick-surface {
-  position: absolute;
-  inset-block-end: 12px;
-  inset-inline-end: var(--m);
-  display: flex;
-  gap: 8px;
-}
-.pick-surface label {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-}
-.pick-surface label > span {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid var(--paper);
-  outline: 1.5px solid var(--edge);
-  background: #d9d9d4;
-}
-.pick-surface label:last-child > span {
-  background: #3c4540;
-}
-.pick-surface :checked + span {
-  outline: 3px solid var(--ink);
-}
-.pick[data-surface='dark'] .pick-surface :checked + span {
-  outline-color: var(--act);
-}
-/* the ring stands outside the mark of the chosen one, with a gap in the colour of the table */
-.pick-surface :focus-visible + span {
-  box-shadow: 0 0 0 6px var(--table), 0 0 0 9px var(--focus);
-}
-.pick-note {
-  position: absolute;
-  inset-block-end: 14px;
-  inset-inline-start: var(--m);
-  color: var(--ink);
-}
-.pick[data-surface='dark'] .pick-note {
-  color: var(--on-moss);
+:is(.pick-view, .grow-view, .mach-view)[data-drag] canvas {
+  cursor: grabbing;
 }
 .pick-panel {
   display: grid;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
   padding: 32px var(--m) calc(var(--section) * 0.7);
   align-content: start;
 }
-.pick-panel header p {
-  margin-block-start: 12px;
+.pick-panel header {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
 }
-.opt legend {
-  margin-block-end: 12px;
+.pick-panel header .seg {
+  margin-block-end: 14px;
+}
+.pick-where {
+  display: grid;
+  gap: 6px;
+}
+.pick-where .plan {
+  margin-block-start: 14px;
+}
+.pick-where .plan-c03 {
+  max-inline-size: 280px;
+}
+.pick-what legend {
+  margin-block-end: 10px;
   font-weight: 500;
 }
-.opt > div {
+.pick-crops {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.25rem), 1fr));
   gap: 8px;
 }
-.opt label {
-  position: relative;
+.pick-crops label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
-  gap: 6px;
-  padding: 8px 6px 10px;
+  gap: 4px;
+  padding: 8px 6px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r);
   text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   cursor: pointer;
   transition: border-color var(--t-1);
 }
-.opt label:hover {
+.pick-crops label:hover {
   border-color: var(--ink);
 }
-.opt label:has(:checked) {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink), inset 0 -5px 0 var(--act), inset 0 -6px 0 var(--ink);
-}
-.opt label:has(:focus-visible) {
+.pick-crops label:has(:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.opt-plant label,
-.opt-finish label {
-  /* a long name set in large text breaks inside its own box */
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-  hyphens: auto;
+.pick-crops label:has(:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink), inset 0 -5px 0 var(--act), inset 0 -6px 0 var(--ink);
 }
-.opt-plant img {
-  height: 84px;
-  width: auto;
-}
-.opt-casing > div {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-}
-.opt-casing label {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  justify-items: start;
-  gap: 12px;
-  padding: 10px 16px;
-}
-.opt-finish > div {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
-  margin-block-end: 12px;
-}
-.opt-finish img {
-  width: 100%;
-  height: 52px;
-  object-fit: cover;
-  border-radius: 2px;
-}
-.opt-finish label {
-  padding: 6px 6px 10px;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
-}
-.opt-finish [data-no] {
+.pick-crops [data-no],
+.pick-crops [data-no]:hover {
   cursor: not-allowed;
   border-style: dashed;
   border-color: var(--edge);
 }
-.opt-finish [data-no] img {
-  opacity: 0.45;
+.pick-crops [data-no] img {
+  opacity: 0.4;
 }
-.opt-finish small {
+.pick-crops small {
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--ink-2);
 }
-html[lang='ur'] .opt-finish small {
+html[lang='ur'] .pick-crops small {
   line-height: 1.5rem;
+}
+.pick-also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.opt-colour {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opt-colour legend {
+  margin-block-end: 10px;
+}
+.opt-colour .chip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-colour i {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: #f7f7f5;
+}
+.opt-colour i[data-k='black'] {
+  background: #1c1d1e;
+}
+.opt-colour :checked + span i {
+  border-color: currentColor;
+}
+
+/* --- a product from above ------------------------------------------------ */
+.plan {
+  position: relative;
+  inline-size: 100%;
+}
+.plan > img {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.plan-at {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+/* plants spread wider than their basket; the clickable circle stays small enough to tell them apart */
+.plan-in {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: calc(100% * var(--wide, 1) * 1.02);
+  block-size: auto;
+  max-inline-size: none;
+  translate: -50% -50%;
+  rotate: var(--turn);
+  pointer-events: none;
+  animation: grow 420ms var(--e-out) both;
+}
+@keyframes grow {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+label.plan-at {
+  z-index: 1;
+  cursor: pointer;
+}
+.plan-at > i {
+  position: absolute;
+  z-index: 2;
+  inset: 24%;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: border-color var(--t-1), box-shadow var(--t-1);
+}
+label.plan-at:hover > i {
+  border-color: var(--on-moss);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.plan-at > :checked + i {
+  border-color: var(--act);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+/* light and dark, twice: something in it stands out against leaf, lid and page alike */
+.plan-at > :focus-visible + i {
+  border-color: var(--paper);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--paper), 0 0 0 9px var(--ink);
+}
+/* no neighbour's leaves in front of the ring */
+label.plan-at:has(:checked) {
+  z-index: 2;
+}
+label.plan-at:has(:focus-visible) {
+  z-index: 3;
 }
 .sum dl,
 .facts {
@@ -289,12 +274,8 @@ html[lang='ur'] .opt-finish small {
     height: 100svh;
   }
   .pick-panel {
-    padding: calc(var(--head) + 32px) var(--m) 64px 40px;
-    padding-inline: 40px var(--m);
-    gap: 28px;
-  }
-  .opt-plant img {
-    height: 96px;
+    padding: calc(var(--head) + 40px) var(--m) 72px 48px;
+    padding-inline: 48px var(--m);
   }
 }
 @media (max-height: 32.5em) and (max-width: 63.9375em) {
@@ -302,79 +283,21 @@ html[lang='ur'] .opt-finish small {
     position: relative;
   }
 }
-
-/* ==========================================================================
-   Trays
-   ========================================================================== */
-.tray {
-  --tray: oklch(0.945 0.006 112);
-  --tray-in: oklch(0.72 0.012 130);
-  --tray-edge: oklch(0.73 0.014 118);
-  --tray-hole: oklch(0.60 0.014 135);
-  --tray-ring: oklch(0.80 0.012 120);
-  display: grid;
-  gap: 12px;
-}
-.tray svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.tray-g30 {
-  grid-template-columns: 1fr;
-  max-width: 460px;
-}
-.pos[data-on='true'] {
-  cursor: pointer;
-}
-.pos-in {
-  transform-origin: 50px 50px;
-  transform-box: view-box;
-  animation: grow 420ms var(--e-out) both;
-}
-@keyframes grow {
-  from {
-    transform: translate(50px, 50px) scale(0.3) translate(-50px, -50px);
-    opacity: 0;
+/* a phone held sideways: side by side, or the product would be cut off */
+@media (max-height: 32.5em) and (min-width: 40em) and (max-width: 63.9375em) {
+  .pick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pick-view {
+    position: sticky;
+    height: 100svh;
+  }
+  .pick-panel {
+    padding: calc(var(--head) + 20px) var(--m) 48px;
+    padding-inline: 24px var(--m);
   }
 }
-.tray-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-}
-.tray-key b {
-  font-weight: 500;
-  color: var(--ink);
-}
 
-/* ==========================================================================
-   Starters
-   ========================================================================== */
-.start {
-  background: var(--paper-2);
-}
-.start .grid {
-  row-gap: 40px;
-}
-.start-head {
-  display: grid;
-  gap: 12px;
-}
-.tray-stick {
-  display: grid;
-  gap: 16px;
-}
-.start-tray {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.start-side {
-  display: grid;
-  gap: 20px;
-  align-content: start;
-}
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -387,54 +310,12 @@ html[lang='ur'] .opt-finish small {
 .presets > .link {
   margin-inline-start: 8px;
 }
-.crops li {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 14px;
-  align-items: center;
-  min-height: 64px;
-  border-block-end: 1px solid var(--line);
-}
-.crops li:first-child {
-  border-block-start: 1px solid var(--line);
-}
-.crops small {
-  display: block;
-  font-size: var(--fs-s);
-  line-height: var(--lh-s);
-  color: var(--ink-2);
-}
-.crops [data-off] svg {
-  opacity: 0.4;
-}
-.crops .stepper {
-  background: var(--paper);
-}
-.gauge {
-  height: 10px;
-  border: 1px solid var(--edge);
-  border-radius: 5px;
-  overflow: hidden;
-}
-.gauge i {
-  display: block;
-  height: 100%;
-  background: var(--water);
-  transition: width var(--t-3) var(--e-out);
-}
-.start-count {
-  display: grid;
-  gap: 4px;
-}
-.start-count b {
-  font-weight: 500;
-}
 .moved {
   display: grid;
   gap: 12px;
   justify-items: start;
   padding: 20px;
-  background: var(--paper);
+  background: var(--paper-2);
   border-radius: var(--r);
 }
 .moved dl {
@@ -444,30 +325,6 @@ html[lang='ur'] .opt-finish small {
 .moved dt {
   font-weight: 500;
 }
-@media (min-width: 64em) {
-  .start-head {
-    grid-column: 1 / span 8;
-  }
-  .start-tray {
-    grid-column: 1 / span 7;
-  }
-  .start-side {
-    grid-column: 9 / span 4;
-  }
-}
-
-/* the tray and its legend stay in view as one block while the crops are chosen */
-@media (min-width: 64em) and (min-height: 34em) {
-  .tray-stick {
-    position: sticky;
-    top: calc(var(--head) + 32px);
-  }
-  .tray-stick .tray-g30 {
-    /* three levels and the legend always fit the height of the window */
-    max-width: min(460px, (100svh - var(--head) - 152px) * 0.713);
-  }
-}
-
 /* ==========================================================================
    Finder and crop guide
    ========================================================================== */
@@ -528,6 +385,12 @@ html[lang='ur'] .opt-finish small {
   border-radius: var(--r);
   text-align: center;
 }
+.cropg-all button > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .cropg-all button:hover {
   background: var(--paper-2);
 }
@@ -537,6 +400,9 @@ html[lang='ur'] .opt-finish small {
 }
 .cropg-one {
   align-self: start;
+}
+.cropg-pic {
+  margin-block-end: 12px;
 }
 .cropg-one .facts {
   margin-block-start: 20px;
@@ -633,6 +499,7 @@ html[lang='ur'] .opt-finish small {
   background: var(--paper-2);
   border-radius: var(--r);
   align-self: start;
+  overflow: hidden;
 }
 .item-what > * + * {
   margin-block-start: 4px;
@@ -670,12 +537,18 @@ html[lang='ur'] .opt-finish small {
 .item-buy b {
   font-weight: 500;
 }
-/* when the two gardens stand under each other, both fill the row */
+/* when the two products stand under each other, both fill the row */
 .item-buy .seg > * {
   flex: 1 1 auto;
 }
 .none {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
   padding-block: 48px;
+}
+.box-open {
+  margin-block-start: 20px;
 }
 .again {
   display: grid;
@@ -734,7 +607,7 @@ html[lang='ur'] .opt-finish small {
 }
 .five img {
   width: 100%;
-  margin-block: -8% -6%;
+  margin-block-end: 12px;
 }
 .five p {
   margin-block: 4px 8px;
@@ -764,11 +637,17 @@ html[lang='ur'] .opt-finish small {
 .list-items .item-pic {
   aspect-ratio: 1;
   overflow: hidden;
+  display: grid;
+  place-items: center;
 }
-.list-items .item-pic img {
+.list-items .item-pic > picture img {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+}
+.list-items .plan-c03 {
+  inline-size: 74%;
+}
+.list-items .plan-c08 {
+  inline-size: 92%;
 }
 .list-what > * + * {
   margin-block-start: 4px;

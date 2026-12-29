@@ -4,7 +4,7 @@ import { SITE } from '@/lib/site';
 type Entry = { w: number; h: number; widths: number[]; alpha?: boolean };
 const all = pictures as Record<string, Entry>;
 
-export const picSrc = (name: string, width: number, ext: 'webp' | 'avif' = 'webp') => `${SITE.media}/${name}-${width}.${ext}`;
+export const picSrc = (name: string, width: number, ext: 'webp' | 'avif' = 'webp') => `${SITE.pics}/${name}-${width}.${ext}`;
 const set = (name: string, ext: 'webp' | 'avif') => (all[name]?.widths ?? []).map((w) => `${picSrc(name, w, ext)} ${w}w`).join(', ');
 
 type Props = {

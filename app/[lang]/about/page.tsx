@@ -5,7 +5,7 @@ import { href, type Locale } from '@/lib/i18n';
 import { crumbs, pageMetadata } from '@/lib/seo';
 import Ar from '@/components/site/Ar';
 import Json from '@/components/site/Json';
-import Pic from '@/components/site/Pic';
+import World from '@/components/world/World';
 
 type P = { params: Promise<{ lang: Locale }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -18,16 +18,11 @@ export default async function About({ params }: P) {
   const a = d.about;
   return (
     <>
-      <section className="abt">
-        <figure className="abt-pic"><Pic name="hero/close" tall="hero/close-port" alt="" sizes="(min-width: 1024px) 110vw, 180vw" tallSizes="100vw" priority /></figure>
-        <div className="wrap grid">
-          <div className="abt-text">
-            <h1 className="h1">{a.title}<Ar t={a.title} lang={lang} /></h1>
-            <p className="lead">{a.lead}</p>
-            <p className="lead">{a.body}</p>
-          </div>
-        </div>
-      </section>
+      <World view="about" alt={`${d.cat.systems.c03}, ${d.cat.systems.c08}`} d={d.ui}>
+        <h1 className="h1">{a.title}<Ar t={a.title} lang={lang} /></h1>
+        <p className="lead">{a.lead}</p>
+        <p className="lead">{a.body}</p>
+      </World>
       <section className="section">
         <div className="wrap">
           <h2 className="h2 abt-h">{a.stateTitle}<Ar t={a.stateTitle} lang={lang} /></h2>

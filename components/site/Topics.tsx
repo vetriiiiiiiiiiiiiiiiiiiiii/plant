@@ -11,7 +11,7 @@ import EnquiryForm from '../forms/EnquiryForm';
 type D = { contact: Dictionary['contact']; form: Dictionary['form']; words: { optional: string; regions: Dictionary['cat']['regions']; systems: Dictionary['cat']['systems'] } };
 type Topic = (typeof TOPICS)[number];
 /** Topics with a better page of their own. The rest are answered right here. */
-const PAGE: Partial<Record<Topic, string>> = { plant: 'tabletop', company: 'gifting#company', farm: 'farms#request', support: 'support#ask' };
+const PAGE: Partial<Record<Topic, string>> = { c03: 'c03', company: 'gifting#company', farm: 'farms#request', support: 'support#ask' };
 
 export default function Topics({ lang, d }: { lang: Locale; d: D }) {
   const [t, setT] = useState<Topic>('other');

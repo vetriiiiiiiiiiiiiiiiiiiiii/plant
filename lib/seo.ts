@@ -5,7 +5,7 @@ import { SITE } from './site';
 
 export type MetaKey = Exclude<keyof Dictionary['meta'], 'siteName'>;
 
-const picture = (route: string) => (route.startsWith('garden') ? 'gardens' : route.startsWith('farm') ? 'farms' : route.startsWith('gifting') ? 'gifting' : 'home');
+const picture = (route: string) => (route.startsWith('c08') || route === 'support/c08' ? 'c08' : route.startsWith('compare') ? 'both' : route.startsWith('farm') ? 'farms' : route.startsWith('gifting') ? 'gifting' : 'c03');
 
 export function pageMetadata(lang: Locale, key: MetaKey, route = '', index = true): Metadata {
   const d = getDictionary(lang);
@@ -15,7 +15,7 @@ export function pageMetadata(lang: Locale, key: MetaKey, route = '', index = tru
   const languages: Record<string, string> = {};
   locales.forEach((l) => (languages[localeMeta[l].htmlLang] = `${siteUrl}/${l}${path}`));
   languages['x-default'] = `${siteUrl}/en${path}`;
-  const image = { url: `${siteUrl}${SITE.media}/og/${picture(route)}.jpg`, width: 1200, height: 630, alt: d.meta.siteName };
+  const image = { url: `${siteUrl}${SITE.pics}/og/${picture(route)}.jpg`, width: 1200, height: 630, alt: d.meta.siteName };
   return {
     title: m.title,
     description: m.description,

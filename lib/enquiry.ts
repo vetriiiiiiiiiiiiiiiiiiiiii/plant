@@ -11,7 +11,8 @@ export const FARM_ASKS = ['consultation', 'quotation'] as const;
 export const AREA_UNITS = ['feddan', 'hectare', 'sqm'] as const;
 export const OPERATIONS = ['weeding', 'spraying', 'cutting', 'other'] as const;
 export const TIMELINES = ['now', 'season', 'exploring'] as const;
-export const TOPICS = ['plant', 'company', 'garden', 'farm', 'support', 'other'] as const;
+export const TOPICS = ['c03', 'company', 'c08', 'farm', 'support', 'other'] as const;
+export const GIFT_MODELS = ['c03', 'c08', 'both'] as const;
 
 export type Code = 'required' | 'email' | 'phone' | 'tooLong' | 'number' | 'date' | 'consent' | 'choose';
 export type Values = Record<string, string>;
@@ -46,6 +47,7 @@ export const FORMS: Record<Kind, Spec[]> = {
   ],
   corporate: [
     ...person,
+    { name: 'model', type: 'radio', required: true, options: GIFT_MODELS },
     { name: 'quantity', type: 'number', required: true, max: 100000, half: true },
     { name: 'city', type: 'text', required: true, max: 120, half: true },
     { name: 'date', type: 'date', required: true, half: true },
@@ -120,7 +122,7 @@ export function validate(kind: Kind, v: Values, consent: boolean, today = new Da
 export function cleanItems(raw: unknown): ListItem[] | null {
   if (!Array.isArray(raw) || !raw.length || raw.length > 40) return null;
   for (const it of raw as ListItem[]) {
-    if (!it || typeof it !== 'object' || !['tabletop', 'garden', 'supply'].includes(it.kind)) return null;
+    if (!it || typeof it !== 'object' || !['device', 'supply'].includes(it.kind)) return null;
     if (!Number.isInteger(it.qty) || it.qty < 1 || it.qty > 99) return null;
     try {
       if (check(it)) return null;

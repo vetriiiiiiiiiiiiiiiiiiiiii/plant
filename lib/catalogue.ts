@@ -1,9 +1,9 @@
 /**
- * The catalogue. One file feeds the selector, product pages, comparison, supply
+ * The catalogue. One file feeds the choosers, product pages, comparison, supply
  * finder, list, enquiry e-mails and docs/03-compatibility.md.
  *
  * Every fact carries a status:
- *   confirmed    stated by the client, safe to publish
+ *   confirmed    stated or shown by the client, safe to publish
  *   provisional  our working assumption, shown only while NEXT_PUBLIC_CATALOGUE=preview
  *   missing      nobody has told us yet; pages say so in plain words
  *
@@ -22,188 +22,167 @@ export const MODE: 'preview' | 'live' = process.env.NEXT_PUBLIC_CATALOGUE === 'l
 /** May this fact be shown to visitors right now? */
 export const visible = (f: Fact<unknown>) => f.status === 'confirmed' || (MODE === 'preview' && f.status === 'provisional');
 
-// ---------------------------------------------------------------- systems
-export const SYSTEMS = ['tabletop', 'g12', 'g30'] as const;
+// ---------------------------------------------------------------- the two products
+export const SYSTEMS = ['c03', 'c08'] as const;
 export type System = (typeof SYSTEMS)[number];
 export const isSystem = (v: unknown): v is System => SYSTEMS.includes(v as System);
 
-// ---------------------------------------------------------------- tabletop
-export const PLANTS = ['zz', 'snake', 'rubber'] as const;
-export const CASINGS = ['round', 'square'] as const;
-export const FINISHES = ['lime', 'stone', 'copper', 'clay'] as const;
-export type Plant = (typeof PLANTS)[number];
-export type Casing = (typeof CASINGS)[number];
-export type Finish = (typeof FINISHES)[number];
-export type Config = { plant: Plant; casing: Casing; finish: Finish };
+export const COLOURS = ['white', 'black'] as const;
+export type Colour = (typeof COLOURS)[number];
 
-export const LATIN: Record<Plant, string> = { zz: 'Zamioculcas zamiifolia', snake: 'Dracaena trifasciata', rubber: 'Ficus elastica' };
-
-/** Which finishes each casing is made in. */
-export const finishesFor: Record<Casing, Fact<readonly Finish[]>> = {
-  round: provisional(['lime', 'stone', 'copper', 'clay']),
-  square: provisional(['lime', 'stone', 'clay']),
-};
-
-export const comboOk = (c: Pick<Config, 'casing' | 'finish'>) => (finishesFor[c.casing].value ?? []).includes(c.finish);
-export const DEFAULT_CONFIG: Config = { plant: 'zz', casing: 'round', finish: 'lime' };
-
-const F_CODE: Record<Finish, string> = { lime: 'LI', stone: 'ST', copper: 'CO', clay: 'CL' };
-const P_CODE: Record<Plant, string> = { zz: 'ZZ', snake: 'SN', rubber: 'RU' };
-export const configCode = (c: Config) => `T1-${P_CODE[c.plant]}-${c.casing === 'round' ? 'R' : 'S'}-${F_CODE[c.finish]}`;
-export const configImage = (c: Config) => `${c.plant}-${c.casing}-${c.finish}`;
-
-/** What arrives with a tabletop plant. Keys are looked up in the dictionaries. */
-export const tabletop = {
-  contents: provisional(['plant', 'pot', 'cartridge', 'card'] as const),
-  dimensions: missing<string>(),
-  weight: missing<string>(),
-  power: missing<string>(),
-  capacity: missing<string>(),
-  refillable: provisional(true),
-  warranty: missing<string>(),
-  stock: missing<number>(),
-};
-
-// ---------------------------------------------------------------- crops and gardens
-export const CROPS = ['basil', 'mint', 'parsley', 'chives', 'rocket', 'lettuce', 'redLettuce', 'chard', 'viola'] as const;
-export type Crop = (typeof CROPS)[number];
-export type CropGroup = 'herbs' | 'salad' | 'flowers';
-export const cropGroup: Record<Crop, CropGroup> = {
-  basil: 'herbs', mint: 'herbs', parsley: 'herbs', chives: 'herbs', rocket: 'salad', lettuce: 'salad', redLettuce: 'salad', chard: 'salad', viola: 'flowers',
-};
-
-export type Fit = 'yes' | 'no' | 'unknown';
-export type Garden = 'g12' | 'g30';
-export const GARDENS: Garden[] = ['g12', 'g30'];
-
-/** Which crops each garden is planned for. */
-export const cropFit: Record<Crop, Record<Garden, Fit>> = {
-  basil: { g12: 'yes', g30: 'yes' },
-  mint: { g12: 'yes', g30: 'yes' },
-  parsley: { g12: 'yes', g30: 'yes' },
-  chives: { g12: 'yes', g30: 'yes' },
-  rocket: { g12: 'yes', g30: 'yes' },
-  lettuce: { g12: 'yes', g30: 'yes' },
-  redLettuce: { g12: 'yes', g30: 'yes' },
-  chard: { g12: 'no', g30: 'yes' },
-  viola: { g12: 'unknown', g30: 'unknown' },
-};
-
-export type GardenFacts = {
+export type ModelFacts = {
   code: string;
+  /** Places for a plant. */
   positions: Fact<number>;
-  /** Starter pods included in the price. Never assume this equals the positions. */
-  allowance: Fact<number>;
-  place: Fact<'counter' | 'floor'>;
-  footprint: Fact<string>;
-  height: Fact<string>;
-  water: Fact<'top'>;
+  /** Where the owner says it belongs. */
+  place: Fact<'desk' | 'home'>;
+  colours: Fact<readonly Colour[]>;
+  lamp: Fact<'round' | 'ring'>;
+  /** The lamp slides up and down its pole. */
+  slides: Fact<true>;
+  /** A red mark in a clear tube shows the water level. */
+  mark: Fact<true>;
+  /** In millimetres. */
+  base: Fact<{ wide: number; high: number }>;
+  rise: Fact<number>;
+  lampWide: Fact<number>;
   tank: Fact<string>;
-  light: Fact<string>;
   power: Fact<string>;
+  weight: Fact<string>;
+  /** Keys are looked up in the dictionaries. `parts` says how many of each. */
   contents: Fact<readonly string[]>;
+  parts: number;
   extras: Fact<readonly string[]>;
   warranty: Fact<string>;
+  stock: Fact<number>;
 };
 
-export const gardens: Record<Garden, GardenFacts> = {
-  g12: {
-    code: 'G12',
-    positions: confirmed(12),
-    allowance: provisional(6),
-    place: provisional('counter'),
-    footprint: missing(),
-    height: missing(),
-    water: provisional('top'),
+/** Everything marked `confirmed` can be read off the client's own pictures and drawing, or was stated by the client. */
+export const models: Record<System, ModelFacts> = {
+  c03: {
+    code: 'C03',
+    positions: confirmed(3),
+    place: confirmed('desk'),
+    colours: confirmed(['white'] as const),
+    lamp: confirmed('round'),
+    slides: confirmed(true),
+    mark: confirmed(true),
+    base: confirmed({ wide: 120, high: 106 }),
+    rise: confirmed(319.3),
+    lampWide: confirmed(120),
     tank: missing(),
-    light: missing(),
     power: missing(),
-    contents: provisional(['garden', 'starters', 'food', 'guide'] as const),
-    extras: provisional(['pods', 'food'] as const),
+    weight: missing(),
+    contents: provisional(['device', 'baskets', 'domes', 'sponges', 'guide'] as const),
+    parts: 3,
+    extras: provisional(['sponges', 'food', 'seeds'] as const),
     warranty: missing(),
+    stock: missing(),
   },
-  g30: {
-    code: 'G30',
-    positions: confirmed(30),
-    allowance: provisional(12),
-    place: provisional('floor'),
-    footprint: missing(),
-    height: missing(),
-    water: provisional('top'),
+  c08: {
+    code: 'C08',
+    positions: confirmed(8),
+    place: confirmed('home'),
+    colours: confirmed(['white', 'black'] as const),
+    lamp: confirmed('ring'),
+    slides: confirmed(true),
+    mark: confirmed(true),
+    base: missing(),
+    rise: missing(),
+    lampWide: missing(),
     tank: missing(),
-    light: missing(),
     power: missing(),
-    contents: provisional(['garden', 'frame', 'starters', 'food', 'guide'] as const),
-    extras: provisional(['pods', 'food'] as const),
+    weight: missing(),
+    contents: provisional(['device', 'baskets', 'domes', 'sponges', 'guide'] as const),
+    parts: 8,
+    extras: provisional(['sponges', 'food', 'seeds'] as const),
     warranty: missing(),
+    stock: missing(),
   },
 };
+export const coloursOf = (m: System) => models[m].colours.value ?? (['white'] as const);
 
-export type Starters = Partial<Record<Crop, number>>;
-export const countStarters = (s: Starters) => Object.values(s).reduce((a, b) => a + (b ?? 0), 0);
+// ---------------------------------------------------------------- what grows in them
+export const CROPS = ['basil', 'mint', 'chili', 'tomato', 'lettuce', 'red'] as const;
+export type Crop = (typeof CROPS)[number];
+export type CropGroup = 'herbs' | 'fruit' | 'salad';
+export const cropGroup: Record<Crop, CropGroup> = { basil: 'herbs', mint: 'herbs', chili: 'fruit', tomato: 'fruit', lettuce: 'salad', red: 'salad' };
 
-export type PresetKey = 'kitchen' | 'salad' | 'mixed';
-export const presets: Record<Garden, Record<PresetKey, Starters>> = {
-  g12: {
-    kitchen: { basil: 2, mint: 1, parsley: 2, chives: 1 },
-    salad: { lettuce: 2, redLettuce: 2, rocket: 2 },
-    mixed: { basil: 1, mint: 1, parsley: 1, lettuce: 1, redLettuce: 1, rocket: 1 },
-  },
-  g30: {
-    kitchen: { basil: 4, mint: 2, parsley: 3, chives: 3 },
-    salad: { lettuce: 4, redLettuce: 3, rocket: 3, chard: 2 },
-    mixed: { basil: 2, mint: 1, parsley: 2, chives: 1, lettuce: 2, redLettuce: 2, rocket: 1, chard: 1 },
-  },
+export type Fit = 'yes' | 'no' | 'unknown';
+/** `yes`: the client's pictures show this plant growing in this product. Nothing else is promised. */
+export const cropFit: Record<Crop, Record<System, Fit>> = {
+  basil: { c03: 'yes', c08: 'yes' },
+  mint: { c03: 'yes', c08: 'unknown' },
+  chili: { c03: 'yes', c08: 'yes' },
+  tomato: { c03: 'yes', c08: 'yes' },
+  lettuce: { c03: 'unknown', c08: 'yes' },
+  red: { c03: 'unknown', c08: 'yes' },
 };
 
-export type StarterReview = { kept: Starters; removed: { crop: Crop; n: number; why: 'crop' | 'unknown' | 'count' }[] };
+/** One entry for every position; null is left open. */
+export type Plan = (Crop | null)[];
+export const emptyPlan = (m: System): Plan => Array(models[m].positions.value ?? 0).fill(null);
+export const planned = (p: Plan) => p.filter(Boolean).length;
+export const countCrops = (p: Plan) => CROPS.map((c) => [c, p.filter((x) => x === c).length] as const).filter(([, n]) => n);
 
-/** Move a starter choice to another garden: keep what is valid, say what is not. */
-export function moveStarters(s: Starters, to: Garden): StarterReview {
-  const kept: Starters = {};
-  const removed: StarterReview['removed'] = [];
-  let left = gardens[to].allowance.value ?? 0;
-  for (const crop of CROPS) {
-    const n = s[crop] ?? 0;
-    if (!n) continue;
+export type PresetKey = 'herbs' | 'fruit' | 'fruits' | 'salad' | 'mixed';
+export const presets: Record<System, Partial<Record<PresetKey, Plan>>> = {
+  c03: { fruit: ['chili', 'chili', 'chili'], herbs: ['basil', 'mint', 'basil'], mixed: ['tomato', 'basil', 'chili'] },
+  c08: {
+    mixed: ['lettuce', 'red', 'basil', 'lettuce', 'tomato', 'chili', 'basil', 'tomato'],
+    salad: ['lettuce', 'red', 'lettuce', 'red', 'red', 'lettuce', 'red', 'lettuce'],
+    fruits: ['chili', 'tomato', 'chili', 'tomato', 'tomato', 'chili', 'tomato', 'chili'],
+  },
+};
+/** What the pictures show before anybody has chosen. */
+export const firstPlan: Record<System, Plan> = { c03: presets.c03.fruit!, c08: presets.c08.mixed! };
+
+export type MoveReview = { kept: Plan; removed: { crop: Crop; n: number; why: 'crop' | 'unknown' | 'count' }[] };
+
+/** Take a choice along to the other product: keep what is valid, say what is not. */
+export function movePlan(from: Plan, to: System): MoveReview {
+  const kept = emptyPlan(to);
+  const removed: MoveReview['removed'] = [];
+  const drop = (crop: Crop, why: 'crop' | 'unknown' | 'count') => {
+    const r = removed.find((x) => x.crop === crop && x.why === why);
+    if (r) r.n++;
+    else removed.push({ crop, n: 1, why });
+  };
+  let i = 0;
+  for (const crop of from) {
+    if (!crop) continue;
     const fit = cropFit[crop][to];
-    if (fit !== 'yes') {
-      removed.push({ crop, n, why: fit === 'no' ? 'crop' : 'unknown' });
-      continue;
-    }
-    const k = Math.min(n, left);
-    if (k) kept[crop] = k;
-    if (k < n) removed.push({ crop, n: n - k, why: 'count' });
-    left -= k;
+    if (fit !== 'yes') drop(crop, fit === 'no' ? 'crop' : 'unknown');
+    else if (i >= kept.length) drop(crop, 'count');
+    else kept[i++] = crop;
   }
   return { kept, removed };
 }
 
-// ---------------------------------------------------------------- choosing a garden
-export type Where = 'counter' | 'floor' | 'outside';
-export type What = 'herbs' | 'salad' | 'both' | 'fruit';
-export type Advice = { pick: Garden | null; reason: 'outside' | 'fruit' | 'counterHerbs' | 'counterSalad' | 'counterBoth' | 'floorHerbs' | 'floorSalad' | 'floorBoth' };
+// ---------------------------------------------------------------- C03 or C08?
+export type Where = 'desk' | 'small' | 'home' | 'outside';
+export type What = 'herbs' | 'fruit' | 'salad' | 'both';
+export type Advice = { pick: System | null; reason: 'outside' | 'desk' | 'deskSalad' | 'small' | 'smallSalad' | 'home' | 'homeHerbs' };
 
 export function advise(where: Where, what: What): Advice {
   if (where === 'outside') return { pick: null, reason: 'outside' };
-  if (what === 'fruit') return { pick: null, reason: 'fruit' };
-  if (where === 'counter') return { pick: 'g12', reason: what === 'herbs' ? 'counterHerbs' : what === 'salad' ? 'counterSalad' : 'counterBoth' };
-  return what === 'herbs' ? { pick: 'g12', reason: 'floorHerbs' } : { pick: 'g30', reason: what === 'salad' ? 'floorSalad' : 'floorBoth' };
+  if (where === 'desk') return what === 'salad' ? { pick: 'c08', reason: 'deskSalad' } : { pick: 'c03', reason: 'desk' };
+  if (where === 'small') return what === 'salad' ? { pick: 'c08', reason: 'smallSalad' } : { pick: 'c03', reason: 'small' };
+  return what === 'herbs' ? { pick: 'c03', reason: 'homeHerbs' } : { pick: 'c08', reason: 'home' };
 }
 
 // ---------------------------------------------------------------- supplies
-export const CATEGORIES = ['pods', 'plant-food', 'seeds', 'cartridges'] as const;
+export const CATEGORIES = ['pods', 'plant-food', 'seeds', 'spares'] as const;
 export type Category = (typeof CATEGORIES)[number];
 export type Supply = {
   sku: string;
   category: Category;
-  /** Picture in /media/v1/supplies */
-  image: 'pods' | 'inserts' | 'seeds' | 'food' | 'cartridge';
+  /** Picture in the `item` folder, and the word for its format. */
+  image: 'pods' | 'sponges' | 'seeds' | 'food' | 'baskets' | 'domes';
   /** Does the item itself contain seeds or plant food? Shown on every card. */
   hasSeeds: boolean;
   hasFood: Fact<boolean>;
   pack: Fact<number>;
-  mix?: Starters;
   crop?: Crop;
   fits: Record<System, Fit>;
   /** Other item needed to use this one. */
@@ -211,40 +190,50 @@ export type Supply = {
   stock: Fact<number>;
 };
 
+const pod = (sku: string, crop: Crop): Supply => ({ sku, category: 'pods', image: 'pods', hasSeeds: true, hasFood: missing(), pack: provisional(3), crop, fits: cropFit[crop], stock: missing() });
+const seed = (sku: string, crop: Crop): Supply => ({ sku, category: 'seeds', image: 'seeds', hasSeeds: true, hasFood: provisional(false), pack: provisional(1), crop, fits: cropFit[crop], needs: 'SPONGE-10', stock: missing() });
+
 export const supplies: Supply[] = [
-  { sku: 'POD-HERB', category: 'pods', image: 'pods', hasSeeds: true, hasFood: missing(), pack: provisional(6), mix: { basil: 2, mint: 1, parsley: 2, chives: 1 }, fits: { tabletop: 'no', g12: 'yes', g30: 'yes' }, stock: missing() },
-  { sku: 'POD-LEAF', category: 'pods', image: 'pods', hasSeeds: true, hasFood: missing(), pack: provisional(6), mix: { lettuce: 2, redLettuce: 2, rocket: 2 }, fits: { tabletop: 'no', g12: 'yes', g30: 'yes' }, stock: missing() },
-  { sku: 'POD-CHRD', category: 'pods', image: 'pods', hasSeeds: true, hasFood: missing(), pack: provisional(6), mix: { chard: 6 }, fits: { tabletop: 'no', g12: 'no', g30: 'yes' }, stock: missing() },
-  { sku: 'POD-FLWR', category: 'pods', image: 'pods', hasSeeds: true, hasFood: missing(), pack: provisional(6), mix: { viola: 6 }, fits: { tabletop: 'no', g12: 'unknown', g30: 'unknown' }, stock: missing() },
-  { sku: 'INS-OPEN', category: 'pods', image: 'inserts', hasSeeds: false, hasFood: provisional(false), pack: provisional(6), fits: { tabletop: 'no', g12: 'yes', g30: 'unknown' }, stock: missing() },
-  { sku: 'FOOD-01', category: 'plant-food', image: 'food', hasSeeds: false, hasFood: confirmed(true), pack: provisional(1), fits: { tabletop: 'unknown', g12: 'yes', g30: 'yes' }, stock: missing() },
-  { sku: 'SEED-BAS', category: 'seeds', image: 'seeds', hasSeeds: true, hasFood: provisional(false), pack: provisional(1), crop: 'basil', fits: { tabletop: 'no', g12: 'yes', g30: 'unknown' }, needs: 'INS-OPEN', stock: missing() },
-  { sku: 'SEED-LET', category: 'seeds', image: 'seeds', hasSeeds: true, hasFood: provisional(false), pack: provisional(1), crop: 'lettuce', fits: { tabletop: 'no', g12: 'yes', g30: 'unknown' }, needs: 'INS-OPEN', stock: missing() },
-  { sku: 'SEED-ROC', category: 'seeds', image: 'seeds', hasSeeds: true, hasFood: provisional(false), pack: provisional(1), crop: 'rocket', fits: { tabletop: 'no', g12: 'yes', g30: 'unknown' }, needs: 'INS-OPEN', stock: missing() },
-  { sku: 'CART-T1', category: 'cartridges', image: 'cartridge', hasSeeds: false, hasFood: provisional(false), pack: provisional(1), fits: { tabletop: 'yes', g12: 'no', g30: 'no' }, stock: missing() },
+  pod('POD-BASIL', 'basil'),
+  pod('POD-CHILI', 'chili'),
+  pod('POD-LETTUCE', 'lettuce'),
+  { sku: 'SPONGE-10', category: 'pods', image: 'sponges', hasSeeds: false, hasFood: provisional(false), pack: provisional(10), fits: { c03: 'yes', c08: 'yes' }, stock: missing() },
+  { sku: 'FOOD-01', category: 'plant-food', image: 'food', hasSeeds: false, hasFood: confirmed(true), pack: provisional(1), fits: { c03: 'yes', c08: 'yes' }, stock: missing() },
+  seed('SEED-BASIL', 'basil'),
+  seed('SEED-MINT', 'mint'),
+  seed('SEED-CHILI', 'chili'),
+  seed('SEED-TOMATO', 'tomato'),
+  seed('SEED-LETTUCE', 'lettuce'),
+  seed('SEED-RED', 'red'),
+  { sku: 'BASKET-3', category: 'spares', image: 'baskets', hasSeeds: false, hasFood: provisional(false), pack: provisional(3), fits: { c03: 'yes', c08: 'unknown' }, stock: missing() },
+  { sku: 'DOME-3', category: 'spares', image: 'domes', hasSeeds: false, hasFood: provisional(false), pack: provisional(3), fits: { c03: 'yes', c08: 'unknown' }, stock: missing() },
 ];
 
 export const supply = (sku: string) => supplies.find((s) => s.sku === sku);
 /** Items whose pack we are allowed to show in the current mode. */
 export const shopItems = () => supplies.filter((s) => visible(s.pack));
-export const packsFor = (crop: Crop) => supplies.filter((s) => s.mix?.[crop] || s.crop === crop);
+export const packsFor = (crop: Crop) => supplies.filter((s) => s.crop === crop);
 
 // ---------------------------------------------------------------- the list
 export type ListItem =
-  | { id: string; kind: 'tabletop'; config: Config; qty: number; gift: boolean; note: string }
-  | { id: string; kind: 'garden'; garden: Garden; starters: Starters; qty: number }
+  | { id: string; kind: 'device'; model: System; colour: Colour; plan: Plan; qty: number; gift: boolean; note: string }
   | { id: string; kind: 'supply'; sku: string; system: System; qty: number };
 
-export type Problem = 'combo' | 'gone' | 'fitNo' | 'fitUnknown' | 'starters';
+export type Problem = 'colour' | 'gone' | 'fitNo' | 'fitUnknown' | 'plan';
 
 /** Re-check an item against today's catalogue. Used on the list and on reorder. */
 export function check(item: ListItem): Problem | null {
-  if (item.kind === 'tabletop') return comboOk(item.config) ? null : 'combo';
-  if (item.kind === 'garden') return moveStarters(item.starters, item.garden).removed.length ? 'starters' : null;
+  if (item.kind === 'device') {
+    const m = models[item.model];
+    if (!m) return 'gone';
+    if (!coloursOf(item.model).includes(item.colour as never)) return 'colour';
+    return item.plan.length !== m.positions.value || item.plan.some((c) => c && cropFit[c]?.[item.model] !== 'yes') ? 'plan' : null;
+  }
   const s = supply(item.sku);
   if (!s || !visible(s.pack)) return 'gone';
   return s.fits[item.system] === 'yes' ? null : s.fits[item.system] === 'no' ? 'fitNo' : 'fitUnknown';
 }
+export const deviceCode = (m: System, c: Colour) => `${models[m].code}-${c === 'black' ? 'BK' : 'WH'}`;
 
 // ---------------------------------------------------------------- prices
 /** Prices are in baisa (1 rial = 1000 baisa) and include 5% VAT. None are confirmed. */
@@ -256,15 +245,11 @@ export const price = (key: string): Fact<number> => prices[key] ?? missing<numbe
  * mode (?review=1) and are never shown to visitors or stored with a request.
  */
 export const SAMPLE_PRICES: Record<string, number> = {
-  tabletop: 24500, copper: 6000, square: 1500, g12: 89000, g30: 214500,
-  'POD-HERB': 4200, 'POD-LEAF': 4200, 'POD-CHRD': 4200, 'POD-FLWR': 4800, 'INS-OPEN': 2400, 'FOOD-01': 3600, 'SEED-BAS': 0.9e3, 'SEED-LET': 0.9e3, 'SEED-ROC': 0.9e3, 'CART-T1': 5500,
+  c03: 24500, c08: 49000,
+  'POD-BASIL': 2400, 'POD-CHILI': 2400, 'POD-LETTUCE': 2400, 'SPONGE-10': 1900, 'FOOD-01': 3600, 'SEED-BASIL': 900, 'SEED-MINT': 900, 'SEED-CHILI': 900, 'SEED-TOMATO': 900, 'SEED-LETTUCE': 900, 'SEED-RED': 900, 'BASKET-3': 1500, 'DOME-3': 1200,
 };
 
-export function samplePrice(item: ListItem): number {
-  if (item.kind === 'tabletop') return (SAMPLE_PRICES.tabletop + (item.config.finish === 'copper' ? SAMPLE_PRICES.copper : 0) + (item.config.casing === 'square' ? SAMPLE_PRICES.square : 0)) * item.qty;
-  if (item.kind === 'garden') return SAMPLE_PRICES[item.garden] * item.qty;
-  return (SAMPLE_PRICES[item.sku] ?? 0) * item.qty;
-}
+export const samplePrice = (item: ListItem) => (SAMPLE_PRICES[item.kind === 'device' ? item.model : item.sku] ?? 0) * item.qty;
 
 // ---------------------------------------------------------------- Oman
 export const GOVERNORATES = ['muscat', 'dhofar', 'musandam', 'buraimi', 'dakhiliyah', 'batinahNorth', 'batinahSouth', 'sharqiyahNorth', 'sharqiyahSouth', 'dhahirah', 'wusta'] as const;

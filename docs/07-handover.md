@@ -9,14 +9,14 @@ Any host that runs Next.js works. The steps below are for Vercel, because it nee
 3. Deploy, then send one request from every form and check that it reaches the right team.
 4. For a preview the team can review, set `NEXT_PUBLIC_REVIEW_TOOLS=1` on that preview only. It opens `/en/design` and the review bar (`?review=1`).
 
-The pictures are served with a one-year cache. If you replace one, change the folder name in [lib/site.ts](../lib/site.ts) (`/media/v1` to `/media/v2`) and rename the folder. The same goes for the fonts, see [7.7](#77-fonts).
+Models and pictures are served with a one-year cache. If you replace one that is already live, rename the folder (`/media/v3` to `/media/v4`) and change it in [lib/site.ts](../lib/site.ts). The same goes for the fonts, see [7.7](#77-fonts).
 
 ## 7.2 Settings
 
 | Setting | What it does | If empty |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Address used in search results, language links and the sitemap | `http://localhost:3100` |
-| `NEXT_PUBLIC_CATALOGUE` | `preview` shows the planned range, marked as planned. `live` hides everything not confirmed | `preview` |
+| `NEXT_PUBLIC_CATALOGUE` | `preview` also shows what is planned, and says so. `live` hides everything not confirmed: today that leaves the two products and hides the supplies | `preview` |
 | `NEXT_PUBLIC_REVIEW_TOOLS` | `1` opens the design page and review bar | Off on a live site |
 | `ENQUIRY_WEBHOOK_URL` | Where requests are sent | Visitors are told plainly that nothing was sent |
 | `ENQUIRY_WEBHOOK_URL_ORDER`, `_CORPORATE`, `_FARM`, `_SUPPORT`, `_GENERAL` | A separate address for each team | The general address is used |
@@ -35,12 +35,14 @@ All text is in [dictionaries/](../dictionaries). `en.ts` sets the shape. If a li
 Everything is in [lib/catalogue.ts](../lib/catalogue.ts). Each fact is marked one of three ways:
 
 ```ts
-positions: confirmed(12),        // safe to publish
-allowance: provisional(6),       // our assumption, shown only in preview
-footprint: missing(),            // the site says "Not confirmed yet"
+positions: confirmed(3),                  // safe to publish
+contents: provisional(['device', …]),     // our assumption, shown only in preview
+tank: missing(),                          // the site says "Not confirmed yet"
 ```
 
-- **A new finish:** add it to `FINISHES`, `F_CODE` and `finishesFor`, add its words to the three dictionaries, and add its pictures.
+- **The two products:** `models` holds every fact about the C03 and the C08. The sizes of the C08 are missing: once somebody has measured it, fill in `base`, `rise` and `lampWide`, and the comparison and the product page show them.
+- **A new plant:** add it to `CROPS`, `cropGroup` and `cropFit`, and its name to the three dictionaries. It also needs a model and pictures, see [4.5](04-art-direction.md#45-making-pictures-and-models-again).
+- **A new colour:** add it to `colours` of that product and its name to the dictionaries. The C08 already changes between white and black in the live view. The shades are in `dark` in [machine.ts](../components/world/machine.ts).
 - **A new supply:** add one line to `supplies` with what it contains and what it fits, and its name in the three dictionaries. It appears on the shelf, in search and in the order check.
 - **What fits what:** `fits` for supplies, `cropFit` for crops. Use `unknown` until someone has tested it. Unknown never counts as a yes.
 - Then run `npm run compat` to refresh [03-compatibility.md](03-compatibility.md).
@@ -68,7 +70,8 @@ The flood limit counts per server. If you run several servers, put a shared limi
 In [lib/site.ts](../lib/site.ts):
 
 - `roverCursor`: `'farm'` shows the rover cursor on the farm section and page only, `'all'` everywhere, `'off'` never.
-- `media`: the picture folder.
+- `world`: the folder of the 3D scenes. How to change them is in [04-art-direction.md](04-art-direction.md#48-changing-a-scene).
+- `pics`: the folder of all other pictures.
 
 ## 7.7 Fonts
 
@@ -87,9 +90,11 @@ To change any of this, edit [studio/fonts.py](../studio/fonts.py), run it, and p
 | What | Who |
 | --- | --- |
 | Final brand name and logo in three languages | Client |
-| Finished samples: sizes, weights, power, light, cartridge capacity, what the sensor reads | Client |
+| Answers about the products: measurements of the C08, water volume, power, weight, box contents, spare parts, and what the small cup on the C08 is for | Client |
+| Lettuce in the C03, mint in the C08: try it or ask the maker. The site calls both "not confirmed" | Client |
+| Rights to the product pictures: may they be used in public, and in Oman? | Client |
 | Prices with VAT, stock, delivery areas, warranty and return terms | Client |
-| Photographs to replace the renders. The shot list is in [04-art-direction.md](04-art-direction.md) | Photographer |
+| Pictures that are still missing: a hand pouring water, the C08 in an Omani home, the opened box, the real bottle and seed packet. Notes are in [4.4](04-art-direction.md#44-pictures) | Photographer |
 | Native review of Arabic and Urdu | Reviewers |
 | Legal review of the six policy pages and the consent wording | Lawyer in Oman |
 | Online selling licence, and the details on "Shop information" | Client |
@@ -101,7 +106,8 @@ To change any of this, edit [studio/fonts.py](../studio/fonts.py), run it, and p
 
 ## 7.9 Known limits
 
-- Every product picture is a 3D render of a planned product, labelled "Concept render". The farm film and stills are real.
+- The live views are our own models, built from the product pictures. The C03 follows its drawing. The C08 is an estimate until it is measured.
+- Bottle, seed packet and gift box are plain stand-ins without a name, because the real ones have not been shown yet.
 - The list and the last order are kept in the visitor's own browser. They do not follow someone to another device.
 - Subscriptions, accounts, stock counts and online payment are not built. They depend on answers the client has not given yet.
 - Search data for products (price and stock in search results) is left out until prices are real.

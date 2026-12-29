@@ -3,17 +3,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Dictionary } from '@/dictionaries';
-import { CATEGORIES, CROPS, SAMPLE_PRICES, SYSTEMS, check, isSystem, shopItems, supply, visible, type Category, type Supply, type System } from '@/lib/catalogue';
+import { CATEGORIES, SAMPLE_PRICES, SYSTEMS, check, isSystem, shopItems, visible, type Category, type Supply, type System } from '@/lib/catalogue';
 import { earlyAnswers } from '@/lib/early';
 import { comma, listed, money } from '@/lib/format';
 import { href, type Locale } from '@/lib/i18n';
 import { useReview } from '@/lib/review';
 import { addItem, setShop, useShop } from '@/lib/shop';
-import { SITE } from '@/lib/site';
 import { track } from '@/lib/track';
+import Pic from '../site/Pic';
 import AddSupply from './AddButton';
 
-type D = { shop: Dictionary['shop']; ui: Dictionary['ui']; cat: Pick<Dictionary['cat'], 'systems' | 'categories' | 'formats' | 'supplies' | 'units' | 'crops'>; nav: Pick<Dictionary['nav'], 'chooseSystem' | 'browseAll'> };
+type D = { shop: Dictionary['shop']; ui: Dictionary['ui']; cat: Pick<Dictionary['cat'], 'systems' | 'categories' | 'formats' | 'supplies' | 'units' | 'crops'>; nav: Pick<Dictionary['nav'], 'chooseSystem' | 'browseAll' | 'contact'> };
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u064b-\u065f\u0300-\u036f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ی/g, 'ي').replace(/ک/g, 'ك').trim();
 
@@ -29,11 +29,10 @@ function Row({ s, lang, d, mine }: { s: Supply; lang: Locale; d: D; mine: System
   const asks = maybe.filter((x) => !mine.length || mine.includes(x));
   return (
     <li id={s.sku} className="item">
-      <div className="item-pic"><img src={`${SITE.media}/supplies/${s.image}-480.webp`} width={480} height={480} alt="" loading="lazy" /></div>
+      <div className="item-pic"><Pic name={`item/${s.image}`} alt="" sizes="(min-width: 700px) 200px, 112px" /></div>
       <div className="item-what">
         <h2 className="h4">{name}</h2>
         <p className="muted">{d.cat.formats[s.image]}{comma(lang)}<span className="num">{s.pack.value}</span> {d.cat.units[s.image]}</p>
-        {s.mix && <p className="small">{listed(CROPS.filter((c) => s.mix![c]).map((c) => `${d.cat.crops[c]}\u00a0${s.mix![c]}`), lang)}</p>}
         {s.needs && <p className="small">{d.shop.needs}: <a className="link" href={`${href(lang, 'supplies/pods')}#${s.needs}`}>{d.cat.supplies[s.needs]}</a></p>}
         <p className="small muted code">{s.sku}</p>
       </div>
@@ -52,7 +51,7 @@ function Row({ s, lang, d, mine }: { s: Supply; lang: Locale; d: D; mine: System
         {sys && <AddSupply lang={lang} sku={s.sku} system={sys} t={{ add: d.ui.add, added: d.ui.added, view: d.ui.viewList, name: `${name}, ${d.cat.systems[sys]}` }} />}
         {asks.length > 0 && (mine.length > 0 || !sys) && (
           <p className="small flag">
-            {listed(asks.map((x) => d.cat.systems[x]), lang)}: {d.shop.unknownFit} <Link className="link" href={href(lang, 'contact?about=garden')}>{d.shop.askFit}</Link>
+            {listed(asks.map((x) => d.cat.systems[x]), lang)}: {d.shop.unknownFit} <Link className="link" href={href(lang, `contact?about=${asks[0]}`)}>{d.shop.askFit}</Link>
           </p>
         )}
       </div>
@@ -88,7 +87,7 @@ export default function Shelf({ lang, d, category }: { lang: Locale; d: D; categ
     return shopItems().filter((s) => {
       if (category && s.category !== category) return false;
       if (mine.length && mine.every((m) => s.fits[m] === 'no')) return false;
-      const text = norm([s.sku, d.cat.supplies[s.sku], d.cat.formats[s.image], d.cat.categories[s.category].name, ...CROPS.filter((c) => s.mix?.[c] || s.crop === c).map((c) => d.cat.crops[c])].join(' '));
+      const text = norm([s.sku, d.cat.supplies[s.sku], d.cat.formats[s.image], d.cat.categories[s.category].name, s.crop ? d.cat.crops[s.crop] : ''].join(' '));
       return words.every((w) => text.includes(w));
     });
   }, [q, category, mine, d]);
@@ -97,7 +96,7 @@ export default function Shelf({ lang, d, category }: { lang: Locale; d: D; categ
   const again = () => {
     const left: string[] = [];
     shop.last!.items.forEach((it) => {
-      if (check(it)) left.push(it.kind === 'supply' ? (d.cat.supplies[it.sku] ?? it.sku) : d.cat.systems[it.kind === 'garden' ? it.garden : 'tabletop']);
+      if (check(it)) left.push(it.kind === 'supply' ? (d.cat.supplies[it.sku] ?? it.sku) : d.cat.systems[it.model]);
       else addItem({ ...it, id: undefined } as never);
     });
     track('repeat_order', { items: shop.last!.items.length });
@@ -143,7 +142,7 @@ export default function Shelf({ lang, d, category }: { lang: Locale; d: D; categ
       </nav>
       <p className="sr" role="status">{d.shop.results}: {items.length}</p>
       <ul className="items">{items.map((s) => <Row key={s.sku} s={s} lang={lang} d={d} mine={mine} />)}</ul>
-      {!items.length && <p className="lead none">{q ? d.shop.none : d.shop.noneFor}</p>}
+      {!items.length && <div className="none"><p className="lead">{q ? d.shop.none : d.shop.noneFor}</p>{!q && <Link className="link" href={href(lang, 'contact')}>{d.nav.contact}</Link>}</div>}
     </div>
   );
 }

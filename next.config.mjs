@@ -17,10 +17,16 @@ const nextConfig = {
       },
     ];
   },
-  /** Addresses from the first version of the site. */
+  /** Addresses from earlier versions of the site. */
   async redirects() {
     return [
-      { source: '/:lang(en|ar|ur)/growing', destination: '/:lang/gardens', permanent: true },
+      { source: '/:lang(en|ar|ur)/tabletop', destination: '/:lang/c03', permanent: true },
+      { source: '/:lang(en|ar|ur)/gardens', destination: '/:lang/compare', permanent: true },
+      { source: '/:lang(en|ar|ur)/gardens/:size', destination: '/:lang/c08', permanent: true },
+      { source: '/:lang(en|ar|ur)/supplies/cartridges', destination: '/:lang/supplies/spares', permanent: true },
+      { source: '/:lang(en|ar|ur)/support/tabletop', destination: '/:lang/support/c03', permanent: true },
+      { source: '/:lang(en|ar|ur)/support/gardens', destination: '/:lang/support/c08', permanent: true },
+      { source: '/:lang(en|ar|ur)/growing', destination: '/:lang/c08', permanent: true },
       { source: '/:lang(en|ar|ur)/robotics', destination: '/:lang/farms', permanent: true },
       { source: '/:lang(en|ar|ur)/applications', destination: '/:lang/farms', permanent: true },
     ];

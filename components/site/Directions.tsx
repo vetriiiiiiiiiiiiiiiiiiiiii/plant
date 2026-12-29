@@ -94,7 +94,7 @@ export default function Directions({ copy, pics, list }: { copy: Record<Locale, 
         </article>
       ))}
       <section className="dir-thumbs" aria-label="Thumbnail test">
-        <p>Reduced to a thumbnail and drained of colour, you should still see one plant, one pot and one action.</p>
+        <p>Reduced to a thumbnail and drained of colour, you should still see one product, what grows in it, and one action.</p>
         <ul>
           {list.map((x) => (
             <li key={x.key}><div role="img" aria-label={`${x.name}, thumbnail`}><Frame k={x.key} {...f} grid={false} /></div></li>

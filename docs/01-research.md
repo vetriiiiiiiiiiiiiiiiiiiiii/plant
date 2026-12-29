@@ -2,12 +2,13 @@
 
 Market: **Sultanate of Oman** (the brief was written for Saudi Arabia; the owner narrowed it to Oman on 28 December 2026).
 Reviewed 28 December 2026. "Seen" means observed on the page. "Decision" is our recommendation.
+On 29 December the owner sent pictures of the two real products, C03 and C08. They replace the desk pot and the gardens for 12 and 30 plants that earlier versions of these documents described.
 
 ## The business in three sentences
 
-One brand sells three things in this order: a living desk plant in a sensor-equipped pot that waters itself from a cartridge, a home garden with 12 or 30 growing positions, and farm automation by enquiry.
-Repeat purchases (pods, plant food, seeds, cartridges) are part of owning a product, so they are one tap away on every page.
-The first screen has one job: a visitor in Oman should be able to picture the plant on their own desk, or on a client's.
+One brand sells three things in this order: the C03, a small garden with its own lamp for three plants, made for the office and small homes; the C08 for eight plants, made for the home; and farm automation by enquiry.
+Repeat purchases (pods, plant food, seeds, spare parts) are part of owning a product, so they are one tap away on every page.
+The first screen has one job: a visitor in Oman should be able to picture the C03 on their own desk, or on a client's.
 
 ## 1.1 The six required pages
 
@@ -17,7 +18,7 @@ The first screen has one job: a visitor in Oman should be able to picture the pl
 | 2 | [Véritable Botaneo Eylo](https://www.veritable-potager.fr/gb/indoor-gardens/322-botaneo-3760262512952.html) | Two refills of the buyer's choice are included and are picked after adding to basket; the page says the choice can be changed as often as needed. Setup is four steps. A water gauge is a selling point. Products with a price and products marked "Quote only" sit in one catalogue. A holiday notice covered the page on arrival, on desktop and mobile. | The basket step itself, checkout | Choose included starters on the product page, before adding, with a running count. A product can be "add" or "request" in the same catalogue. No pop-ups. |
 | 3 | [Click & Grow gift bundle](https://www.clickandgrow.com/products/best-gift-under-100) | Box contents split into "starter kit includes" and "extra packs in this bundle". A "go bigger instead?" comparison sits lower down. A cookie dialog covered the page. | Cart, gift message, corporate orders | The gift page has two short lists: what the recipient gets, and what you can add. One sentence says what they do on the day it arrives. |
 | 4 | [Gardyn Home](https://mygardyn.com/products/gardyn-home-kit) | The main button is "Next, Select Plants", so the device comes first and the plants second. A Day 1 to Day 90+ timeline explains ownership. "Grows 30 plants" and "free starter set" are separate statements. | The plant selection step, checkout | Show positions and included starters as two different numbers. Use the ownership timeline without day counts until the client's own crop data is verified. |
-| 5 | [Gardyn home page](https://mygardyn.com/) | Two models side by side, each with home type, household size and number of plants. | Quiz or comparison tools, if any | Two equal cards, 12 and 30. Replace household-size claims with two questions: where it will stand, and what you want to grow. |
+| 5 | [Gardyn home page](https://mygardyn.com/) | Two models side by side, each with home type, household size and number of plants. | Quiz or comparison tools, if any | Both products side by side, C03 and C08. Replace household-size claims with two questions: where it will stand, and what you want to grow. |
 | 6 | [Plantaform](https://plantaform.com/) | Six short films (how it works, unboxing, lifestyle, setup, harvesting, fog). Packs are grouped by use (herb, salad, edible flower, cocktail). On mobile the product is kept whole between headline and button. | Whether films have captions, checkout | Guides are illustrated steps that work without video. Every pack lists its exact mix and the models it fits. On mobile the plant is never cropped by the headline. |
 
 ## 1.2 Independent references
@@ -55,20 +56,20 @@ Read this as working notes for a lawyer, not as legal advice.
 
 ## 1.4 A local idea, used carefully
 
-Oman's [aflaj](https://whc.unesco.org/en/list/1207/) carry water by gravity alone and share it out by turn; around 3,000 are still in use. We take one design lesson from them: **a single level line of water that you can follow with your eye.** It becomes the sight window on the pot and the thin line that ties the page together. The site never claims the product descends from the aflaj, and it uses no palms, camels, domes or lattice patterns.
+Oman's [aflaj](https://whc.unesco.org/en/list/1207/) carry water by gravity alone and share it out by turn; around 3,000 are still in use. We take one design lesson from them: **a single level line of water that you can follow with your eye.** Both products already have such a level: a red mark in a clear tube that rises and sinks with the water. The site makes it the detail people remember, and the logo mark fills with water as you read. It never claims the product descends from the aflaj, and it uses no palms, camels, domes or lattice patterns.
 
 ## 1.5 Facts, recommendations, assumptions
 
 - **Facts:** everything in the tables above marked "seen" or linked.
 - **Recommendations:** every "Decision" and "What the site does" entry.
-- **Assumptions:** "omen" in the owner's message means Oman; Arabic is the likely default for part of the audience, but English stays the default until the client decides; the product is still in development, so its exact shape is provisional.
+- **Assumptions:** "omen" in the owner's message means Oman; Arabic is the likely default for part of the audience, but English stays the default until the client decides; C03 and C08 are the whole range. What the pictures do not show is marked as missing, see [03-compatibility.md](03-compatibility.md).
 
 ## 1.6 Five questions for the client
 
-1. What is the official brand name in English, Arabic and Urdu, and which language should open first in Oman?
-2. Which plants, casings and finishes can really be combined? What do the sensors measure, and is the cartridge refilled, replaced, or both?
-3. For the 12 and the 30: what is installed on arrival, what is in the box, and what must the owner do besides adding water?
-4. Are pods sold with seeds, empty, or both? Is plant food in the pod, separate, or both? Which items fit which model?
+1. What is the official brand name in English, Arabic and Urdu, and which language should open first in Oman? Do the products keep the names C03 and C08?
+2. For both products: what is in the box, how much water do they hold, how much power do they use, and what is the small cup on the C08 for? For the C08 also the measurements.
+3. Does lettuce grow in the C03, and mint in the C08? Do the baskets and domes of one fit the other?
+4. Are pods sold with seeds, empty, or both? Is plant food in the pod, separate, or both?
 5. What can be sold online on day one, and is corporate gifting available?
 
-The follow-up list (dimensions, power, prices, stock, warranty, delivery areas, licence and tax numbers, farm machines, budget, launch date) is in `02-blueprint.md`.
+The follow-up list (prices, stock, warranty, delivery areas, licence and tax numbers, farm machines, budget, launch date) is in `02-blueprint.md`.

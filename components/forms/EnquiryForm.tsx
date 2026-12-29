@@ -27,7 +27,7 @@ type State = 'idle' | 'sending' | 'sent' | 'error';
 
 /** Label and choices for a field. Everything visible comes from the dictionaries. */
 function words(kind: Kind, f: Spec, d: F, w: Props['words'], method: string) {
-  const choices: Record<string, Record<string, string>> = { method: d.methods, region: w.regions, ask: d.asks, farmSize: d.farmSizes, operation: d.operations, unit: d.units, timeline: d.timelines, system: w.systems };
+  const choices: Record<string, Record<string, string>> = { method: d.methods, region: w.regions, ask: d.asks, farmSize: d.farmSizes, operation: d.operations, unit: d.units, timeline: d.timelines, system: w.systems, model: d.models };
   const label = f.name === 'contact' ? d.contact[(method as keyof F['contact']) || 'whatsapp'] : f.name === 'city' && kind === 'corporate' ? d.cityDelivery : (d as unknown as Record<string, string>)[f.name];
   return { label, choices: choices[f.name] ?? {} };
 }
