@@ -530,30 +530,8 @@ p + .lines {
 .fields .grid {
   row-gap: 32px;
 }
-/* the machine in the field, across the whole page */
-.fields .fields-view {
-  position: relative;
-  margin-block-end: calc(var(--section) * 0.6);
-}
-.fields .fields-view img {
-  block-size: auto;
-  aspect-ratio: 1.2;
-  object-position: 53% 50%;
-}
-.fields-view figcaption {
-  position: absolute;
-  inset: auto 0 16px;
-}
-.fields-view .note-r {
-  padding: 4px 10px;
-  border-radius: var(--r);
-  background: rgb(18 23 19 / 0.62);
-  color: var(--on-moss);
-}
-@media (min-width: 43.75em) {
-  .fields .fields-view img {
-    aspect-ratio: 2.6;
-  }
+.fields > .w3-ride {
+  margin-block-end: calc(var(--section) * 0.8);
 }
 /* three frames from the film, kept near their own size: one large, two under it */
 .fields figure {
@@ -612,15 +590,12 @@ p + .lines {
   }
 }
 @media (min-width: 64em) {
-  .fields .h2 {
-    grid-column: 1 / span 9;
-  }
   .fields-text {
-    grid-area: 2 / 9 / auto / span 4;
+    grid-area: 1 / 9 / auto / span 4;
     padding-block-end: 32px;
   }
   .fields-text + figure {
-    grid-area: 2 / 1 / auto / span 8;
+    grid-area: 1 / 1 / auto / span 8;
   }
   .fields-paths {
     grid-template-columns: repeat(3, 1fr);

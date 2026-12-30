@@ -85,10 +85,10 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
       // over the opening picture the bar has no ground of its own, until words start to pass under it
       const bleed = document.querySelector<HTMLElement>('[data-bleed]');
       const moving = document.documentElement.dataset.motion === 'full' && bleed?.dataset.plain === undefined;
-      const solid = !bleed || scrollY > (moving ? Number(bleed.dataset.bleed) * innerHeight : 8);
+      const solid = !bleed || (moving && bleed.dataset.tone === 'solid') || scrollY > (moving ? Number(bleed.dataset.bleed) * innerHeight : 8);
       el.classList.toggle('is-solid', solid);
       // light words over an evening
-      el.classList.toggle('is-night', !solid && (bleed!.dataset.night !== undefined || Number(bleed!.dataset.scene ?? 1) > 1));
+      el.classList.toggle('is-night', !solid && (bleed!.dataset.night !== undefined || (moving && bleed!.dataset.tone === 'night')));
     };
     const on = () => (raf ||= requestAnimationFrame(run));
     run();

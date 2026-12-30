@@ -344,15 +344,48 @@ test('Moving scenes: they follow the choice, tell the growing story, and can be 
   await h.until(() => window.__cover?.done, 'the change to the live view was not seen');
   const cover = await p.evaluate(() => window.__cover.low);
   ok(cover > 0.97, `the opening blinks when the live view takes over (${Math.round(cover * 100)}% covered)`);
-  for (const [at, scene] of [[0.45, '2'], [1, '3']]) {
+  for (const [at, scene] of [[0.2, '2'], [0.38, '3'], [0.56, '4'], [0.74, '5'], [1, '6']]) {
     await p.evaluate((at) => { const e = document.querySelector('.w3-home'); scrollTo({ top: (e.offsetHeight - innerHeight) * at, behavior: 'instant' }); }, at);
     await h.until((s) => document.querySelector('.w3-home').dataset.scene === s, `scene ${scene} did not come`, scene);
   }
+  await h.until(() => document.querySelector('.w3-home').__world.e.heads.c08, 'the C08 was not fetched on the way');
+  await wait(500);
+  same(await p.evaluate(() => [...document.querySelectorAll('.w3-home h2')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length), 1, 'headlines shown at the end of the ride');
+  // from the parts in the air straight to the end: everything has to be back in its place
+  for (const at of [0.2, 0.44, 0.74]) { await p.evaluate((at) => { const e = document.querySelector('.w3-home'); scrollTo({ top: (e.offsetHeight - innerHeight) * at, behavior: 'instant' }); }, at); await wait(350); }
+  await wait(1200);
+  const high = await p.evaluate(() => { const e = document.querySelector('.w3-home').__world.e; return Math.max(...e.parts.filter((x) => x.mesh === e.meshes['parts/basket']).map((x) => x.at[1])); });
+  ok(high < 0.11, `a basket hangs in the air (${high.toFixed(3)} m)`);
+  ok(await p.evaluate(() => document.querySelector('.w3-ride').__world === undefined), 'the field is fetched long before anybody comes near it');
+  await p.$eval('.w3-ride', (e) => e.scrollIntoView({ behavior: 'instant' }));
+  await h.until(() => document.querySelector('.w3-ride')?.dataset.live !== undefined, 'the flight over the field did not start');
   await p.$eval('#grow', (e) => e.scrollIntoView({ behavior: 'instant' }));
   await h.until(() => document.querySelector('.grow-view')?.dataset.live !== undefined, 'the growing story did not start');
   await h.press('.grow-steps li:nth-child(2) button');
   await h.until(() => document.querySelector('.grow-view').__world.e.parts.some((x) => x.open > 0.8 && x.show), 'the basket was not lifted');
   ok((await p.$eval('.grow-view', (e) => e.getAttribute('aria-label'))).startsWith('Take root'), 'the scene is not described');
+});
+
+test('Memory: far scenes are given back, and return as they were left', async (p, h) => {
+  await h.go('/en');
+  if (process.env.CALM) return;
+  const to = (s) => p.$eval(s, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const lives = () => p.evaluate(() => document.querySelectorAll('[data-live]').length);
+  await to('.pick-view');
+  await h.until(() => document.querySelector('.pick-view').dataset.live !== undefined, 'the chooser did not start');
+  for (const i of [1, 2, 3]) await h.plant(i, 'mint');
+  await h.press('.pick-view .w3-pause');
+  await to('footer');
+  await h.until(() => document.querySelector('.pick-view').dataset.live === undefined, 'the chooser still holds its memory');
+  same(await p.$eval('.pick-view canvas', (e) => e.width), 1, 'the drawing surface that is left');
+  ok((await lives()) <= 1, `${await lives()} scenes are alive at the end of the page`);
+  await to('.pick-view');
+  await h.until(() => document.querySelector('.pick-view').dataset.live !== undefined, 'the chooser did not come back');
+  await h.until(() => { const e = document.querySelector('.pick-view').__world.e; return e.parts.filter((x) => x.show && x.mesh === e.meshes['mint/mint']).length === 3; }, 'the chosen plants did not come back');
+  ok(/Go|Start|Continue|Play/i.test(await p.$eval('.pick-view .w3-pause', (e) => e.getAttribute('aria-label'))), 'the pause was forgotten');
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await h.until(() => document.querySelector('.w3-home').dataset.live !== undefined, 'the opening did not come back');
+  same(await p.evaluate(() => document.querySelector('.w3-home').dataset.plain), undefined, 'fallback to still pictures');
 });
 
 for (const [label, w] of [['desktop', 1440], ['phone', 390]])

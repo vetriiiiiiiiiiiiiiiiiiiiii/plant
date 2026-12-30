@@ -37,7 +37,8 @@ export function loadPack(url: string) {
       return { head: JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, len))) as Head, body: new Uint8Array(raw, 4 + len) };
     })();
     kept.set(url, p);
-    p.catch(() => kept.delete(url));
+    // long enough for scenes that open together; after that the browser's own cache is the better place
+    p.finally(() => setTimeout(() => kept.delete(url), 8000)).catch(() => kept.delete(url));
   }
   return p;
 }

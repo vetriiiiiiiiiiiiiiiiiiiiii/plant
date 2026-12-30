@@ -14,7 +14,7 @@ const FULL: Pose = { up: 1, level: 0.62, dome: 0, grow: 1, ripe: 1 };
 export class Machine {
   readonly root = new Part(null);
   readonly baskets: Part[] = []; readonly domes: Part[] = []; readonly plants: Part[] = []; readonly sprouts: Part[] = []; readonly sponges: Part[] = []; readonly roots: Part[] = [];
-  private tubes: Part[] = []; private head: Part; private float: Part; private joints: Part[] = [];
+  private tubes: Part[] = []; private head: Part; private float: Part; private gauge: Part; private joints: Part[] = [];
   pose: Pose = { ...FULL };
   readonly top: number;
 
@@ -34,7 +34,8 @@ export class Machine {
     this.tubes = [2, 3, 4].map((i) => add(`${kind}/tube${i}`));
     this.head = add(`${kind}/head`);
     this.float = add(`${kind}/float`);
-    add(`${kind}/gauge`, 'glass').open = 1;
+    this.gauge = add(`${kind}/gauge`, 'glass');
+    this.gauge.open = 1;
     if (kind === 'c08') this.joints = [1, 2, 3].map((i) => { const p = add(`c08/joint${i}`); p.show = false; return p; });
     h.spots!.forEach(([sx, sy, sz, tab, out], i) => {
       const b = add('parts/basket');
@@ -62,6 +63,8 @@ export class Machine {
     this.joints.forEach((j) => (j.show = v));
   }
   set(to: Partial<Pose>) {
+    this.gauge.show = this.float.show = true;
+    this.tubes.forEach((t) => { t.show = true; });
     const p = Object.assign(this.pose, to), r = this.e.heads[this.kind].reach!;
     const slide = (i: number) => (r[i] - r[0]) * (p.up - 1) + 0.004 * i * (1 - p.up);
     this.tubes.forEach((t, i) => (t.at = [0, slide(i + 1), 0]));
@@ -84,6 +87,25 @@ export class Machine {
     this.domes.forEach((d) => { d.fade = clamp(p.dome * 2.2); d.at = [0, (1 - ease(p.dome)) * 0.05, 0]; d.dew = ease(p.dome); d.show = p.dome > 0.02; });
     this.e.full = clamp(sum / this.plants.length * 1.1);
     return this;
+  }
+  /** Everything it is made of, floating apart by `k` (0 to 1). Call after `set`. */
+  apart(k: number, t = 0, deep = 0) {
+    const a = ease(k), sway = (i: number) => Math.sin(t * 0.7 + i * 1.7) * 0.0035 * a;
+    this.tubes.forEach((p, i) => { p.at = [0, p.at[1] + a * (0.028 + 0.034 * i) + sway(i) + deep * 0.5, 0]; p.show = deep < 0.9; });
+    // under water only the roots matter
+    this.gauge.show = this.float.show = deep < 0.35;
+    this.head.at = [0, this.head.at[1] + a * 0.135 + sway(4), 0];
+    this.gauge.at = [0, a * 0.055 + sway(5), 0];
+    this.float.at = [0, this.float.at[1] + a * 0.085 + sway(6), 0];
+    this.e.heads[this.kind].spots!.forEach(([x, y, z, tab], i) => {
+      const l = Math.hypot(x, z) || 1, b = this.baskets[i], q = 0.052 * a;
+      b.at = [x + (x / l) * q, y + a * 0.155 + sway(7 + i), z + (z / l) * q];
+      b.open = this.sponges[i].open = this.roots[i].open = a;
+      this.roots[i].show = k > 0.01;
+      // the domes drift outside the ring, seen from above in the basket's own directions
+      const d = this.domes[i];
+      if (k > 0.01 && this.pose.dome < 0.02) { const X = (x / l) * 0.075, Z = (z / l) * 0.075, c = Math.cos(tab), s = Math.sin(tab); d.show = deep < 0.95; d.dew = 0; d.fade = a * (1 - deep); d.at = [(X * c - Z * s) * a, -0.075 * a + sway(11 + i), (X * s + Z * c) * a]; }
+    });
   }
   /** Takes a basket out by `k` (0 to 1): up first, then towards the viewer. */
   lift(i: number, k: number) {

@@ -20,9 +20,12 @@ const both = ['wide', 'tall'], mid = ['mid'];
 const LIST = {
   'home-start': s('home', both, { intro: 0, warm: false }),
   'home-end': s('home', both),
-  'home-evening': s('home', both, { hold: 0.38 }),
-  'home-low': s('home', both, { hold: 1 }),
-  'home-full': s('home', both, { hold: 1, ask: { full: true } }),
+  'home-parts': s('home', both, { hold: 0.20 }),
+  'home-roots': s('home', both, { hold: 0.38 }),
+  'home-low': s('home', both, { hold: 0.56 }),
+  'home-full': s('home', both, { hold: 0.56, ask: { full: true } }),
+  'home-evening': s('home', both, { hold: 0.74 }),
+  'home-next': s('home', both, { hold: 1, extra: ['c08', 'lettuce', 'red', 'basil', 'tomato'] }),
   'c03-start': s('c03', mid, { intro: 0, warm: false }),
   ...Object.fromEntries(['chili', 'basil', 'mint', 'tomato', 'lettuce', 'red'].map((c) => [`c03-${c}`, s('c03', mid, { ask: { crops: [c, c, c] }, extra: [c] })])),
   'c08-start': s('c08', mid, { intro: 0, warm: false }),
@@ -36,6 +39,8 @@ const LIST = {
   'about-start': s('about', both, { intro: 0, warm: false }),
   'about-end': s('about', both),
   'farms-end': s('farms', both, { warm: false }),
+  'flight-start': s('flight', both, { warm: false }),
+  'flight-end': s('flight', both, { warm: false, hold: 0.62 }),
   ...Object.fromEntries(['bare', 'boom', 'blade', 'mill'].map((tool) => [`machine-${tool}`, s('machine', mid, { ask: { tool }, warm: false })])),
 };
 

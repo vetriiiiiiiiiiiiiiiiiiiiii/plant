@@ -118,14 +118,14 @@ html[data-motion='full'] .w3-home[data-plain] .w3-start {
   -webkit-mask-image: none;
   mask-image: none;
 }
-[data-night] > .w3-copy::before,
+[data-night] .w3-copy::before,
 [data-dark] > .w3-copy::before {
   background: linear-gradient(90deg, rgb(16 20 19 / 0.68) 20%, rgb(16 20 19 / 0.54) 62%, transparent);
 }
 html[dir='rtl'] .w3-copy::before {
   background: linear-gradient(270deg, rgb(226 220 208 / 0.62) 20%, rgb(226 220 208 / 0.4) 62%, transparent);
 }
-html[dir='rtl'] [data-night] > .w3-copy::before,
+html[dir='rtl'] [data-night] .w3-copy::before,
 html[dir='rtl'] [data-dark] > .w3-copy::before {
   background: linear-gradient(270deg, rgb(16 20 19 / 0.68) 20%, rgb(16 20 19 / 0.54) 62%, transparent);
 }
@@ -220,10 +220,12 @@ html[dir='rtl'] .w3:is([data-view='supplies'], [data-view='pods'], [data-view='s
   --ox: 28%;
 }
 .w3[data-view='gifting'],
+.w3[data-view='flight'],
 .w3[data-view='farms'] {
   --ox: 68%;
 }
 html[dir='rtl'] .w3[data-view='gifting'],
+html[dir='rtl'] .w3[data-view='flight'],
 html[dir='rtl'] .w3[data-view='farms'] {
   --ox: 36%;
 }
@@ -244,7 +246,7 @@ html[dir='rtl'] .w3[data-view='farms'] {
   color: var(--ink);
 }
 html[data-motion='full'] .w3-home:not([data-plain]) {
-  block-size: 340svh;
+  block-size: 780svh;
   overflow: visible;
 }
 html[data-motion='full'] .w3-home:not([data-plain]) .w3-pin {
@@ -269,7 +271,8 @@ html[data-motion='full'] .w3-home[data-live] .w3-one .w3-pic picture {
   visibility: hidden;
   transition: opacity 0.4s, visibility 0s 0.4s;
 }
-html[data-motion='full'] .w3-home:not([data-plain]) :is(.w3-two, .w3-three) .w3-pic {
+html[data-motion='full'] .w3-home:not([data-plain]) 
+  .w3-scene:not(.w3-one) .w3-pic {
   display: none;
 }
 html[data-motion='full'] .w3-home:not([data-plain]) .w3-copy {
@@ -279,20 +282,66 @@ html[data-motion='full'] .w3-home:not([data-plain]) .w3-copy {
 html[data-motion='full'] .w3-home:not([data-plain]) .w3-text {
   transition: translate 0.7s var(--e-out);
 }
-html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='2']) .w3-two .w3-copy,
-html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='3']) .w3-three .w3-copy,
-html[data-motion='full'] .w3-home:not([data-plain]):is([data-scene='2'], [data-scene='3']) .w3-one .w3-copy {
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-scene:not([data-on]) .w3-copy {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.22s, visibility 0s 0.22s;
 }
-html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='2']):not([data-scene='3']) .w3-two .w3-text,
-html[data-motion='full'] .w3-home:not([data-plain]):not([data-scene='3']) .w3-three .w3-text {
+/* words still to come wait below, words that have been said leave upwards */
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-scene[data-on] ~ .w3-scene .w3-text {
   translate: 0 28px;
 }
-html[data-motion='full'] .w3-home[data-scene='3'] .w3-two .w3-text,
-html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one .w3-text {
+html[data-motion='full'] .w3-home:not([data-plain]) .w3-scene:not([data-on]):has(~ [data-on]) .w3-text {
   translate: 0 -28px;
+}
+/* the flight over the field: the picture holds still while the reader scrolls through it */
+.w3-ride .w3-pin {
+  display: grid;
+  min-height: 100svh;
+}
+.w3-ride.w3-ride {
+  min-height: 100svh;
+}
+html[data-motion='full'] .w3-ride:not([data-plain]) {
+  display: block;
+  block-size: 260svh;
+  overflow: visible;
+}
+html[data-motion='full'] .w3-ride:not([data-plain]) .w3-pin {
+  position: sticky;
+  top: 0;
+  overflow: clip;
+}
+/* the water gauge of the product, as the way through the ride */
+.w3-rail {
+  display: none;
+}
+html[data-motion='full'] .w3-home[data-live] .w3-rail {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: calc(var(--m) * 0.4);
+  inset-block-start: 50%;
+  display: block;
+  inline-size: 10px;
+  block-size: min(34svh, 240px);
+  translate: 0 -50%;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  border-radius: 5px;
+  background: rgb(18 23 19 / 0.28);
+  pointer-events: none;
+}
+.w3-rail > i {
+  position: absolute;
+  inset: 3px 2px;
+}
+.w3-rail > i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #d7321f;
+  transform: scaleY(calc(0.06 + 0.94 * var(--at, 0)));
+  transform-origin: 50% 100%;
 }
 
 /* --- upright screens: words on the wall, the product below them ---------- */
@@ -314,14 +363,16 @@ html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one
   }
   /* Words end where the product begins. The second row is the share of the picture from the top of
      the product down, read off the stills, so the opening grows before the two can meet. */
-  .w3:not(.w3-home),
+  .w3:not(.w3-home, .w3-ride),
+  .w3-ride .w3-pin,
   .w3-scene {
     grid-template-rows: 1fr var(--below, 1.1fr);
   }
-  .w3-three {
+  .w3-mark {
     --below: 1.5fr;
   }
-  .w3[data-view='farms'] {
+  .w3[data-view='farms'],
+  .w3[data-view='flight'] {
     --below: 0.8fr;
   }
   .w3[data-view='about'] {
@@ -348,15 +399,15 @@ html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one
     mask-image: none;
     background: linear-gradient(180deg, rgb(226 220 208 / 0.6) 55%, transparent);
   }
-  [data-night] > .w3-copy::before,
+  [data-night] .w3-copy::before,
   [data-dark] > .w3-copy::before,
-  html[dir='rtl'] [data-night] > .w3-copy::before,
+  html[dir='rtl'] [data-night] .w3-copy::before,
   html[dir='rtl'] [data-dark] > .w3-copy::before {
     background: linear-gradient(180deg, rgb(16 20 19 / 0.6) 55%, transparent);
   }
   /* here the words stand on dark wood and a lit wall at once */
-  .w3-three > .w3-copy::before,
-  html[dir='rtl'] .w3-three > .w3-copy::before {
+  .w3-mark > .w3-copy::before,
+  html[dir='rtl'] .w3-mark > .w3-copy::before {
     block-size: 175%;
     background: linear-gradient(180deg, rgb(16 20 19 / 0.68) 55%, transparent);
   }
@@ -375,6 +426,12 @@ html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one
   }
   html[lang='ur'] .w3-text .h1 {
     font-size: clamp(1.5rem, min(7.2vw, 3.6svh), 2.5rem);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  html[data-motion='full'] .w3-home[data-live] .w3-rail {
+    inset-block-start: 68%;
+    block-size: 24svh;
   }
 }
 /* short phones, and every phone while the browser shows its bars */
@@ -402,7 +459,7 @@ html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one
     line-height: 1.5;
   }
   .w3-home .acts > .link,
-  .w3-three .ar {
+  .w3-mark .ar {
     display: none;
   }
 }
@@ -424,11 +481,11 @@ html[data-motion='full'] .w3-home:is([data-scene='2'], [data-scene='3']) .w3-one
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .w3[data-night] > .w3-copy::before {
+  .w3[data-night] .w3-copy::before {
     inset-inline: 0 22%;
     background: linear-gradient(90deg, rgb(16 20 19 / 0.76) 20%, rgb(16 20 19 / 0.64) 62%, transparent);
   }
-  html[dir='rtl'] .w3[data-night] > .w3-copy::before {
+  html[dir='rtl'] .w3[data-night] .w3-copy::before {
     background: linear-gradient(270deg, rgb(16 20 19 / 0.76) 20%, rgb(16 20 19 / 0.64) 62%, transparent);
   }
 }

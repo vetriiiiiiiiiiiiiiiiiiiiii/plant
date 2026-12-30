@@ -51,7 +51,7 @@ html[data-motion='full']::view-transition-new(root) {
 
 /* --- while scrolling: pictures open like windows --------------------------- */
 @supports (animation-timeline: view()) {
-  html[data-motion='full'] :is(.real-row figure, .gift-pic, .gard-pic, .gard-rise picture, .fields-view, .fields figure:not(.fields-view), .mixes picture) {
+  html[data-motion='full'] :is(.real-row figure, .gift-pic, .gard-pic, .gard-rise picture, .fields figure, .mixes picture) {
     display: block;
     /* clip, not hidden: a hidden box would count as the thing that scrolls */
     overflow: clip;
@@ -60,7 +60,7 @@ html[data-motion='full']::view-transition-new(root) {
     animation-timeline: view();
     animation-range: entry 0% entry 85%;
   }
-  html[data-motion='full'] :is(.real-row, .gift-pic, .gard-pic, .gard-rise figure, .fields-view, .mixes) img {
+  html[data-motion='full'] :is(.real-row, .gift-pic, .gard-pic, .gard-rise figure, .mixes) img {
     animation: come-near linear both;
     animation-timeline: view();
     animation-range: cover 0% cover 62%;

@@ -125,6 +125,9 @@ const en = {
   home: {
     hero: { l1: 'Peppers, basil, mint,', l2: 'grown on your desk.', sub: 'The C03 holds three plants. Their roots stand in water, and a lamp above them slides up as they grow.', cta: 'Look at the C03', second: 'See how it grows' },
     evening: { title: 'When the day ends, its own light takes over.', body: 'The lamp sits close above seedlings and slides up its pole for taller plants. A touch on the arm switches it on.' },
+    made: { title: 'What it is made of', body: 'A base for the water, a pole that slides out and a round lamp. Three baskets hold the sponges, and clear domes shelter the seedlings.' },
+    roots: { title: 'Below the lid, the roots drink.', body: 'There is no soil. The roots grow out of the sponge and down into the water.' },
+    next: { title: 'At home there is room for eight.', body: 'The C08 holds eight plants under a ring of light.' },
     water: { title: 'The red mark shows how much water is left.', body: 'When it sinks, pour water in through the opening in the lid.', fill: 'Add water', empty: 'Let it run low' },
     grow: {
       title: 'From a seed to the first harvest',

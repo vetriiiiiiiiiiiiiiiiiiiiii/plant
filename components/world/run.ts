@@ -15,7 +15,7 @@ type Hooks = { ready: () => void; fail: () => void };
  * Runs one scene on the page: loads it, lays it over its still picture, listens to
  * scrolling and the pointer, and keeps the movement smooth. Draws nothing while out of sight.
  */
-export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: Ask = {}): World {
+export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: Ask = {}, back: { paused: boolean } | null = null): World {
   const canvas = root.querySelector('canvas')!;
   const frame = root.querySelector<HTMLElement>('[data-frame]')!;
   const view: View = VIEWS[name];
@@ -23,8 +23,9 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
   const lowMem = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
   const weak = lowMem || (devicePixelRatio || 1) * innerWidth < 900;
   const tallQ = matchMedia('(max-aspect-ratio: 1/1)');
+  const rail = root.querySelector<HTMLElement>('.w3-rail');
   const e = Engine.make(canvas);
-  let dead = false, live = false, seen = false, paused = false, raf = 0, last = 0, count = 0;
+  let dead = false, live = false, seen = false, paused = back?.paused ?? false, raf = 0, last = 0, count = 0;
   let W = 1, H = 1, top = 0, room = 0;
   let sharp = SHARP.findIndex((s) => s <= Math.min(devicePixelRatio || 1, lowMem ? 1 : 2));
   if (sharp < 0) sharp = SHARP.length - 1;
@@ -111,8 +112,9 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
     n.hold += (s - n.hold) * (1 - Math.exp(-dt * 9));
     if (view.scenes && room > 40) {
       const at = String(1 + view.scenes.filter((x) => s >= x).length);
-      if (root.dataset.scene !== at) { root.dataset.scene = at; dispatchEvent(new Event('mt:scene')); }
+      if (root.dataset.scene !== at) { root.dataset.scene = at; root.dataset.tone = view.tones?.[+at - 1] ?? ''; root.querySelectorAll('.w3-scene').forEach((x, i) => x.toggleAttribute('data-on', i + 1 === +at)); dispatchEvent(new Event('mt:scene')); }
     }
+    if (rail) rail.style.setProperty('--at', n.hold.toFixed(4));
     n.away = clamp((scrollY - top - Math.max(0, room)) / (H * 0.95));
     // the hand turns the product, or swings the camera a little; both roll out softly
     if (view.spin) {
@@ -184,7 +186,9 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
       await e!.load(SITE.world, view.packs, view.maps, view.top, weak);
       if (dead || e!.lost) return;
       // the still picture shows the finished scene unless there is one of the beginning
-      if (!view.start) n.intro = 1;
+      const r = root.getBoundingClientRect();
+      // nor does it grow a second time for somebody who has been here before
+      if (!view.start || (back && (r.bottom < 0 || r.top > innerHeight))) n.intro = 1;
       scene = begin(e!, view, tallQ.matches && !view.mid, n);
       live = true;
       measure();

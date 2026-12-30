@@ -14,6 +14,7 @@ import Pic from '@/components/site/Pic';
 import { CAT_PIC } from '@/lib/pics';
 import Opening from '@/components/home/Opening';
 import Grow from '@/components/home/Grow';
+import Flight from '@/components/farm/Flight';
 import Mixes from '@/components/home/Mixes';
 import Chooser from '@/components/shop/Chooser';
 import Plan from '@/components/shop/Plan';
@@ -39,6 +40,8 @@ export default async function Home({ params }: P) {
         d={{
           l1: h.hero.l1, l2: h.hero.l2, sub: h.hero.sub, cta: h.hero.cta, ctaHref: href(lang, 'c03'), second: h.hero.second, alt: d.photos['c03-peppers'],
           ar: lang === 'en' ? `${arabicFor(h.hero.l1)} ${arabicFor(h.hero.l2)}` : undefined,
+          madeTitle: h.made.title, madeBody: h.made.body, madeAr: ar(h.made.title), rootsTitle: h.roots.title, rootsBody: h.roots.body, rootsAr: ar(h.roots.title),
+          nextTitle: h.next.title, nextBody: h.next.body, nextAr: ar(h.next.title), nextCta: h.c08.cta, nextHref: href(lang, 'c08'),
           eveTitle: h.evening.title, eveBody: h.evening.body, eveAr: ar(h.evening.title),
           waterTitle: h.water.title, waterBody: h.water.body, waterAr: ar(h.water.title), fill: h.water.fill, empty: h.water.empty,
           render: d.ui.render, motionStop: d.ui.motionStop, motionGo: d.ui.motionGo,
@@ -165,18 +168,12 @@ export default async function Home({ params }: P) {
       </section>
 
       <section className="fields on-moss" id="farms" data-rover>
-        <figure className="fields-view">
-          <picture>
-            <source media="(max-width: 43.7499em)" type="image/avif" srcSet={`${SITE.world}/farms-end-wide-1300.avif`} />
-            <source type="image/avif" srcSet={`${SITE.world}/farms-end-wide-1300.avif 1300w, ${SITE.world}/farms-end-wide-2600.avif 2600w`} sizes="100vw" />
-            <img src={`${SITE.world}/farms-end-wide-1300.webp`} srcSet={`${SITE.world}/farms-end-wide-1300.webp 1300w, ${SITE.world}/farms-end-wide-2600.webp 2600w`} sizes="100vw" width={2600} height={1000} alt={d.farms.viewAlt} loading="lazy" />
-          </picture>
-          <figcaption className="wrap"><span className="note-r">{d.ui.render}</span></figcaption>
-        </figure>
-        <div className="wrap grid">
+        <Flight alt={d.farms.viewAlt} d={{ render: d.ui.render, motionStop: d.ui.motionStop, motionGo: d.ui.motionGo }}>
           <h2 className="h2">{h.farms.title}<Ar t={h.farms.title} lang={lang} /></h2>
+          <p className="lead">{h.farms.body}</p>
+        </Flight>
+        <div className="wrap grid">
           <div className="fields-text">
-            <p className="lead">{h.farms.body}</p>
             <div className="acts">
               <Link className="btn" href={`${href(lang, 'farms')}#request`}>{h.farms.cta}</Link>
               <Link className="link" href={`${href(lang, 'farms')}#film`}>{d.farms.filmTitle}</Link>

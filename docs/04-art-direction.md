@@ -96,7 +96,8 @@ Every page opens in a real place, not in an abstract one: a desk, a kitchen coun
 
 | Page | Place | What happens |
 | --- | --- | --- |
-| Home | C03 on a walnut desk | Three seedlings grow into pepper plants and the lamp moves up ahead of them. Scrolling brings the evening, then a close look at the lid, where a button pours water in |
+| Home | One table by a window | A ride in six chapters, steered by scrolling. Three seedlings grow up. The C03 comes apart in the air. Water fills the room and the camera dives to the roots. The water runs off and leaves the red mark, where a button pours water in. Evening comes and the lamp takes over. Then the camera travels along the table to the C08. The gauge at the edge shows how far the ride has come |
+| Home, farm part | Lettuce rows, evening | Scrolling lifts the camera from between the plants to high above the rows |
 | Home, further down | The same desk | From seed to harvest in four steps: sow, take root, grow tall, harvest |
 | C03, C08 and the chooser | The product alone | Turn it by hand, choose a plant for every position, change the colour (C08), switch the lamp on, lift a basket out and see the roots |
 | Pods, plant food, seeds, spares | A table with everything on it | Each thing is set down in turn. A category page moves in on its own |
@@ -125,6 +126,7 @@ Every page opens in a real place, not in an abstract one: a desk, a kitchen coun
 - In the field, only what the camera or the sun can see is sent to the graphics chip.
 - The site watches its own speed and lowers sharpness before movement stutters. It draws nothing while a scene is out of sight.
 - Small devices get smaller surfaces and a simpler shadow.
+- A scene starts about one screen before the reader reaches it and gives its memory back two screens after. On the way back it starts again as it was left. On a phone the homepage needs at most about 140 MB of graphics memory, instead of 290.
 - With reduced motion, data saver, a slow line or no graphics chip, a still picture of the same scene takes over. Both come from the same engine, so the still turns into the live view without a jump.
 
 ## 4.7 Ways from one place to the next
@@ -139,5 +141,7 @@ Every page opens in a real place, not in an abstract one: a desk, a kitchen coun
 Only finished pictures are moved, which the graphics chip does by itself, and the next 3D scene waits until the water has passed. Links stay ordinary links. With reduced motion or data saver, in browsers without view transitions, and when the next page has not arrived within a second, it simply opens. Colours, times and the shape of the wave are in [transit.css](../styles/transit.css), the order of events in [Transit.tsx](../components/site/Transit.tsx).
 
 ## 4.8 Changing a scene
+
+The homepage ride is timed in `RIDE`, `RIDES` and `scenes` of the entry `home`; the water is `WET` and `POOL_F` in [shaders.ts](../components/world/shaders.ts). The rooms under water and the parts in the air are an image, not a promise: the text beside them says only what is known about the product.
 
 Cameras, light and movements are in [views.ts](../components/world/views.ts), one entry per page. How products open, lift and grow is in [machine.ts](../components/world/machine.ts). Where the subject stands on the page is in [world.css](../styles/world.css). After a change, take the stills again (step 6), or the page will jump when the live view takes over.

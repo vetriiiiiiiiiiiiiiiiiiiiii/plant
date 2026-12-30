@@ -1,5 +1,5 @@
 import { loadPack, unpack, type Head, type NodeInfo } from './pack';
-import { DEPTH_F, DEPTH_V, GLASS_F, HEAVEN_F, HEAVEN_V, SET_F, SET_V, SOIL_F, SURF_F, SURF_V } from './shaders';
+import { DEPTH_F, DEPTH_V, GLASS_F, HEAVEN_F, HEAVEN_V, POOL_F, POOL_V, SET_F, SET_V, SOIL_F, SURF_F, SURF_V } from './shaders';
 
 export type Vec = [number, number, number];
 export type Cam = { at: Vec; to: Vec; fov: number };
@@ -80,10 +80,14 @@ export class Engine {
   t = 0;
   cam: Cam = { at: [0, 0.5, 2], to: [0, 0.2, 0], fov: 24 };
   yaw = 0; pitch = 0; zoom = 1;
+  /** Water in the room: its level, and how much it shows. */
+  wet: [number, number] = [0, 0];
   /** A standing picture. */
   tall = false;
   /** A small device: smaller surfaces, simpler models further away. */
   weak = false;
+  /** Where the files come from. */
+  base = '';
   frame: Frame = { x: 0, y: 0, w: 1, h: 1 };
   /** Direction to the sun and its colour, the sky's strength, the machine's own light. */
   sun: Vec = [-0.66, 0.56, 0.5]; sunC: Vec = [1.7, 1.5, 1.2]; sky: Vec = [1, 1, 1]; lampC: Vec = [0, 0, 0]; on = 0;
@@ -155,13 +159,14 @@ export class Engine {
   /** `packs`: machines, parts and plants. `top`: the table. `weak`: a small device. */
   async load(base: string, packs: string[], maps: string[], top: string, weak: boolean) {
     this.weak = weak;
+    this.base = base;
     const gl = this.gl, field = (this.field = top === 'soil'), taps = `#define TAPS ${weak ? 5 : 12}\n${field ? '#define FIELD\n' : ''}`;
     this.prog = field ? {
       heaven: this.build(HEAVEN_V, HEAVEN_F), soil: this.build(SURF_V, SOIL_F.replace('#define FIELD\n', ''), taps), solid: this.build(SURF_V, SURF_F, taps), belt: this.build(SURF_V, SURF_F, `${taps}#define BELT\n`),
       plant: this.build(SURF_V, SURF_F, `${taps}#define PLANT\n`), depth: this.build(DEPTH_V, DEPTH_F), depthPlant: this.build(DEPTH_V, DEPTH_F, `${taps}#define PLANT\n`),
     } : {
       set: this.build(SET_V, SET_F, taps), solid: this.build(SURF_V, SURF_F, taps), plant: this.build(SURF_V, SURF_F, `${taps}#define PLANT\n`),
-      glass: this.build(SURF_V, GLASS_F, taps), depth: this.build(DEPTH_V, DEPTH_F), depthPlant: this.build(DEPTH_V, DEPTH_F, '#define PLANT\n'),
+      glass: this.build(SURF_V, GLASS_F, taps), pool: this.build(POOL_V, POOL_F), depth: this.build(DEPTH_V, DEPTH_F), depthPlant: this.build(DEPTH_V, DEPTH_F, '#define PLANT\n'),
     };
     const pic = async (f: string) => {
       const r = await fetch(`${base}/${f}${weak && /^(leaves|wall|walnut|oak|soil|sky)/.test(f) ? '-s' : ''}.webp`);
@@ -171,7 +176,7 @@ export class Engine {
     const names = field ? ['leaves', 'leaves-n', 'soil-n', 'env-field', 'leafy', 'soil', 'sky'] : ['leaves', 'leaves-n', 'wall', 'env', 'leafy', top, 'room'];
     const all = Promise.all([Promise.all(names.map(pic)), Promise.all(maps.map((m) => pic(`${m}-light`))), fetch(`${base}/${field ? 'field' : 'room'}.json`).then((r) => r.json()), Promise.all(packs.map((p) => loadPack(`${base}/${p}.bin`)))]);
     const [pics, own, room, got] = await all;
-    if (this.lost) return;
+    if (this.lost) { [...pics, ...own].forEach((im) => im.close()); return; }
     this.room = room;
     const units = ['leaf', 'leafN', 'relief', 'env', 'leafy', 'top', 'room'];
     pics.forEach((im, i) => { this.tex[units[i]] = this.texture(im, i === 6 || i === 3 ? gl.CLAMP_TO_EDGE : gl.REPEAT, i < 2 ? 4 : 20, i === 5 ? 8 : 1); });
@@ -199,6 +204,7 @@ export class Engine {
   async more(base: string, pack: string) {
     const { head, body } = await loadPack(`${base}/${pack}.bin`);
     if (this.lost) return;
+    this.heads[pack] ??= head;
     head.nodes.forEach((n) => (this.meshes[`${pack}/${n.n}`] ??= this.mesh(n, body)));
   }
 
@@ -331,6 +337,7 @@ export class Engine {
     gl.uniform1f(u.uTree, this.tree);
     gl.uniform1f(u.uSoft, 0.5 / this.cast[3]);
     gl.uniform1f(u.uFull, this.full);
+    if (u.uWet) gl.uniform2fv(u.uWet, this.wet);
     if (this.field) { gl.uniform4fv(u.uSector, this.room.sector!); gl.uniform1f(u.uFog, this.fog); gl.uniform1f(u.uCut, this.cut); gl.uniform4fv(u.uBeam, this.beam); }
   }
   private shape(u: Program['u'], x: Part) {
@@ -430,6 +437,16 @@ export class Engine {
         gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_BYTE, k * 6);
       }
     }
+    if (this.wet[1] > 0.002 && this.prog.pool) {
+      this.common(this.prog.pool);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.bindVertexArray(this.setVao);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_BYTE, 0);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
     const clear = list.filter((x) => x.kind === 'glass' && x.fade > 0.01);
     if (clear.length && this.prog.glass) {
       const p = this.prog.glass, { u } = p;
@@ -456,5 +473,8 @@ export class Engine {
     this.junk.forEach((f) => f());
     Object.values(this.prog).forEach((p) => this.gl.deleteProgram(p.p));
     this.lost = true;
+    this.parts = []; this.meshes = {}; this.heads = {};
+    // the drawing surface is the largest piece of all
+    this.canvas.width = this.canvas.height = 1;
   }
 }

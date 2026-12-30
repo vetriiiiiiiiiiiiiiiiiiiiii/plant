@@ -58,6 +58,24 @@ vec3 film(vec3 v){
 }
 float speck(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) - .5; }`;
 
+/** Clear water standing in the room: `uWet` is its level, how much it shows, and the wind on it. */
+const WET = `
+uniform vec2 uWet;
+float ripple(vec2 q){ return sin(q.x * 21. + uT * 1.1 + sin(q.y * 13. - uT * .7) * 1.3) * .5 + sin(q.y * 27. - uT * 1.4 + sin(q.x * 17. + uT * .5) * 1.5) * .5; }
+float net(vec2 q){ q += vec2(sin(q.y * 31. + uT * .9), cos(q.x * 27. - uT * .8)) * .011; float a = abs(sin(q.x * 47. + sin(q.y * 39. + uT) * 1.4)), b = abs(sin(q.y * 53. + sin(q.x * 43. - uT * 1.2) * 1.4)); return pow(1. - min(a, b), 5.); }
+// what is under water is lit through the moving surface, and fades into it with distance
+vec3 wet(vec3 c, vec3 p, vec3 e){
+  if (uWet.y < .002) return c;
+  float a = max(uWet.x - e.y, 0.), b = max(uWet.x - p.y, 0.), h = abs(e.y - uWet.x) + abs(p.y - uWet.x);
+  float u = (a + b) / max(h, 1e-4); if (u <= 0.) return c; u = min(u, 1.);
+  float d = length(p - e) * u; vec3 s = normalize(p - e);
+  if (b > 0.) c *= mix(1., .80 + 1.15 * net(p.xz + p.y * vec2(.6, -.3)) * exp(-b * 6. - d * 1.1), smoothstep(0., .02, b));
+  float up = clamp(s.y * 1.6 + .5, 0., 1.), ray = 0.;
+  if (a > 0.) { float g = s.x / max(s.y + 1.1, .2); ray = pow(.5 + .5 * sin(g * 23. + uT * .22), 3.) * .6 + pow(.5 + .5 * sin(g * 41. - uT * .31 + 1.7), 4.) * .4; }
+  vec3 deep = mix(vec3(.012, .026, .033), vec3(.185, .262, .272), up * up * up) * (.80 + .60 * ray * up) * (uSky.g * .55);
+  return mix(c, c * exp(-d * vec3(2.0, .95, .90)) + deep * (1. - exp(-d * 3.1)), uWet.y);
+}`;
+
 // ---------------------------------------------------------------- table and wall
 export const SET_V = `${HEAD}
 layout(location=0) in vec3 aPos; out vec3 vW;
@@ -66,7 +84,7 @@ void main(){ vW = aPos; gl_Position = uVP * vec4(aPos, 1.); }`;
 export const SET_F = `${HEAD}
 uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull;
 in vec3 vW; out vec4 o;
-${SUN}${SKY}${FILM}
+${SUN}${SKY}${FILM}${WET}
 vec3 room(int k, vec3 p){
   vec2 u = vec2((p.x - uArea.x) / uArea.y, k == 0 ? (p.z - uArea.w) / uArea.z : 1. - p.y / uArea.z);
   vec3 c = texture(uRoom, vec2(clamp(u.x, .003, .997), (clamp(u.y, .006, .994) + float(k)) * .5)).rgb; return c * c;
@@ -98,14 +116,14 @@ void main(){
     vec3 q = vW + r * ((uArea.w - vW.z) / min(r.z, -.02));
     vec3 far = uPaint * (room(1, q) * uSky + uSunC * pane(q) * max(uSun.z, 0.));
     c += far * f * uGloss * (.55 + 2.2 * g) * mix(1., w0.x * w1.x, .85) * touch;
-    o = vec4(film(c), 1.);
+    o = vec4(film(wet(c, vW, uEye)), 1.);
   } else {
     vec3 m = texture(uRelief, vW.xy * uTile).rgb; vec2 s = (m.rg - .502) * .80;
     n = normalize(vec3(-s.x, s.y, 1.)); a = uPaint * (.90 + .20 * m.b);
     float sun = pane(vW); if (sun > .003) sun *= shade(vW, .0125);
     sky *= 1. - .40 * exp(-vW.y * 30.);
     vec3 c = a * (sky * (1. + (n.x * uSH[1] + n.y * uSH[2]) / uSH[0] * .55) + uSunC * sun * max(dot(n, uSun), 0.) + lamp * (1. + s.y * .8));
-    o = vec4(film(c), 1.);
+    o = vec4(film(wet(c, vW, uEye)), 1.);
   }
   o.rgb += speck(gl_FragCoord.xy) / 255.;
 }`;
@@ -158,6 +176,8 @@ in vec2 vUV;
 ${SUN}${SKY}${FILM}
 #ifdef FIELD
 ${AIR}
+#else
+${WET}
 #endif
 float dice(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float pore(vec3 p){
@@ -218,7 +238,7 @@ void main(){
 #ifdef FIELD
   c = mist(c, vW);
 #else
-  c = mix(c, around(vec3(0., 0., 1.)) * .7, uHaze);
+  c = wet(mix(c, around(vec3(0., 0., 1.)) * .7, uHaze), vW, uEye);
 #endif
   o = vec4(film(c + glow) + speck(gl_FragCoord.xy) / 255., alpha);
 }`;
@@ -238,6 +258,26 @@ void main(){
   float a = clamp(f * .62 + .030 + d * .30, 0., 1.);
   vec3 t = film(c / max(a, .05) + around(n) * (.10 + .75 * d));
   o = vec4(t * a, a) * uFade;
+}`;
+
+// ---------------------------------------------------------------- the water's surface, from above and from below
+export const POOL_V = `${HEAD}
+layout(location=0) in vec3 aPos; uniform vec2 uWet; out vec3 vW;
+void main(){ vW = vec3(aPos.x, uWet.x, aPos.z); gl_Position = uVP * vec4(vW, 1.); }`;
+export const POOL_F = `${HEAD}
+in vec3 vW; out vec4 o; uniform sampler2D uEnv;
+${WET}${FILM}
+void main(){
+  vec3 to = vW - uEye; float l = length(to); vec3 v = -to / l; vec2 q = vW.xz, e = vec2(.004, 0.);
+  float k = exp(-l * .9), h = ripple(q); vec3 n = normalize(vec3((h - ripple(q + e.xy)) * .11 * k, 1., (h - ripple(q + e.yx)) * .11 * k));
+  float below = step(uEye.y, uWet.x); if (below > .5) n = -n;
+  float c = max(dot(n, v), 0.); vec3 r = reflect(-v, n), col; float a;
+  vec3 m = textureLod(uEnv, vec2(atan(r.x, -r.z) * .159155 + .5, acos(clamp(r.y, -1., 1.)) * .31831), 1.5).rgb; m = m * m * 4. * uSky;
+  vec3 s = normalize(v + uSun); float glint = pow(max(dot(n, s), 0.), 700.) * 14.;
+  if (below > .5) { // steep: a bright window into the room; flat: the water mirrors itself
+    float w = smoothstep(.52, .74, c); col = mix(vec3(.085, .135, .145), vec3(.52, .66, .65), w * .7) * (uSky.g * .55) * (1. + .28 * net(q)); a = mix(.90, .20, w); a = max(a, 1. - exp(-l * 1.5));
+  } else { float f = .02 + .98 * pow(1. - c, 5.); col = m * f + uSunC * glint * .4 + vec3(.05, .15, .125) * uSky.g * .35; a = clamp(f + .16, 0., 1.); }
+  a *= uWet.y; o = vec4(film(col) * a, a);
 }`;
 
 // ---------------------------------------------------------------- the field: soil under the open sky

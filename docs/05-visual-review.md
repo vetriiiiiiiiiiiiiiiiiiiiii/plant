@@ -54,12 +54,12 @@ The brief asks for about 55, 30 and 15% as a starting point.
 
 | | C03 | C08 and supplies | Farms | Shared (questions, contact) |
 | --- | --- | --- | --- | --- |
-| 1440 px, still | 57% | 25% | 12% | 5% |
-| 1440 px, moving | 58% | 25% | 12% | 5% |
-| 390 px, still | 56% | 27% | 11% | 6% |
-| 390 px, moving | 57% | 26% | 11% | 6% |
+| 1440 px, still | 58% | 26% | 11% | 4% |
+| 1440 px, moving | 56% | 24% | 16% | 4% |
+| 390 px, still | 57% | 27% | 11% | 5% |
+| 390 px, moving | 56% | 24% | 15% | 5% |
 
-Counting only the three businesses, the still desktop page is 60, 27 and 13%. The moving opening adds height to the C03, because the reader scrolls through one scene.
+The sixth chapter of the opening ride counts for the C08.
 
 ## 5.7 What was found and fixed
 

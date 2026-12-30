@@ -61,6 +61,8 @@ Words that stand on pictures are measured separately, see [5.3](05-visual-review
 
 A real weak phone has not been tried, see [6.7](#67-could-not-be-run).
 
+**The homepage ride**, scrolled through in 12 seconds: 60 pictures a second in every chapter on this Mac and with the processor slowed four times. On the imitated old and poor phones 55 to 60, at lowered sharpness.
+
 **From page to page**, phone size, with the processor at full speed, slowed four and six times: the screen stands still for 0.04, 0.07 and 0.1 seconds, then the water rises at 60 pictures a second in all three.
 
 **Loading**, homepage, first visit, nothing stored:

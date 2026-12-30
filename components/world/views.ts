@@ -45,6 +45,8 @@ export type View = {
   start?: boolean;
   /** Scroll positions (0 to 1) at which the next words appear. */
   scenes?: number[];
+  /** Ground under the menu in each of them. */
+  tones?: ('day' | 'night' | 'solid')[];
 };
 /** Shapes of the still pictures: lying, standing, and nearly square for the choosers. */
 export const RATIO = { wide: 2.6, tall: 0.5, mid: 1.25 } as const;
@@ -55,7 +57,7 @@ export const MIX3: Crop[] = ['chili', 'chili', 'chili'];
 export const MIX8: Crop[] = ['lettuce', 'red', 'basil', 'lettuce', 'tomato', 'chili', 'basil', 'tomato'];
 
 export const VIEWS = {
-  home: { packs: [...DESK, 'chili'], maps: ['c03'], top: 'walnut', at: [-0.05, 0.40, 1.42], to: [0.01, 0.232, 0], fov: [24, 50], act: 'home', start: true, scenes: [0.24, 0.62] },
+  home: { packs: [...DESK, 'chili'], maps: ['c03', 'c08'], top: 'walnut', at: [-0.05, 0.40, 1.42], to: [0.01, 0.232, 0], fov: [24, 50], act: 'home', start: true, scenes: [0.095, 0.275, 0.455, 0.635, 0.815], tones: ['day', 'day', 'night', 'solid', 'night', 'day'] },
   c03: { packs: [...DESK, 'chili'], maps: ['c03'], top: 'walnut', at: [0, 0.42, 1.5], to: [0, 0.208, 0], fov: [23, 23], act: 'pick', mid: true, spin: true, start: true },
   grow: { packs: [...DESK, 'tomato'], maps: ['c03'], top: 'walnut', at: [-0.125, 0.300, 0.56], to: [0.000, 0.120, -0.012], fov: [24, 24], act: 'stages', mid: true, swing: 0.12 },
   c08: { packs: [...KITCHEN, 'lettuce', 'red', 'basil', 'tomato', 'chili'], maps: ['c08'], top: 'oak', at: [0, 0.46, 1.6], to: [0, 0.202, 0], fov: [23, 23], act: 'pick8', mid: true, spin: true, start: true },
@@ -68,10 +70,19 @@ export const VIEWS = {
   support: { packs: [...DESK, 'basil'], maps: ['c03'], top: 'walnut', at: [0.10, 0.36, 1.10], to: [0, 0.190, 0], fov: [27, 50], act: 'care' },
   about: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.10, 0.46, 1.95], to: [-0.06, 0.232, 0], fov: [29, 47], act: 'both', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
   farms: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.93, 0.225, 0.80], to: [0.0, 0.145, 0.0], fov: [24, 54], act: 'rows', swing: 0.10 },
+  flight: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.98, 0.115, 0.60], to: [0.0, 0.120, 0.0], fov: [26, 50], act: 'flight', swing: 0.06 },
   machine: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.86, 0.275, 0.98], to: [0.0, 0.134, 0.0], fov: [22.5, 22.5], act: 'yard', mid: true, spin: true, swing: 0.10 },
   desk: { packs: ['c03', 'parts', 'sprout', 'props'], maps: [], top: 'walnut', at: [0.24, 0.34, 1.10], to: [0.24, 0.13, 0], fov: [24, 34], act: 'bare' },
 } satisfies Record<string, View>;
 export type ViewName = keyof typeof VIEWS;
+
+/** The ride on the homepage: how far it goes in chapters, where the C08 stands, what has to be fetched for it. */
+const RIDE = 5.55, EAST = 1.35, BIG = ['c08', 'lettuce', 'red', 'basil', 'tomato'];
+/** Camera for each chapter: from, to. */
+const RIDES: Record<'wide' | 'tall', [Vec, Vec][]> = {
+  wide: [[[-0.05, 0.40, 1.42], [0.01, 0.232, 0]], [[-0.22, 0.46, 1.66], [0.0, 0.305, 0]], [[-0.06, 0.180, 0.53], [0.012, 0.212, 0]], [[-0.130, 0.470, 0.45], [0.002, 0.118, -0.022]], [[-0.10, 0.285, 1.42], [0.03, 0.236, 0]], [[EAST, 0.46, 1.62], [EAST, 0.215, 0]]],
+  tall: [[[-0.05, 0.40, 1.42], [0.01, 0.232, 0]], [[-0.20, 0.47, 1.86], [0.0, 0.330, 0]], [[-0.06, 0.168, 0.58], [0.0, 0.243, 0]], [[-0.170, 0.600, 0.63], [0.0, 0.112, -0.010]], [[-0.10, 0.285, 1.42], [0.03, 0.236, 0]], [[EAST, 0.54, 1.62], [EAST, 0.235, 0]]],
+};
 
 /** Moves a value towards its goal, the same on fast and slow screens. */
 const near = (v: number, to: number, dt: number, sec: number) => to + (v - to) * Math.exp((-dt * 3) / sec);
@@ -191,27 +202,40 @@ const ROWS = {
 };
 
 const ACTS = {
-  /** Morning on the desk. Scrolling lets evening come, then goes back to where it began: three seedlings and a red mark. */
+  /**
+   * One ride in six chapters, steered by scrolling: morning on the desk, everything apart in the air,
+   * under water among the roots, the red mark, evening, and along the table to the C08.
+   */
   home: {
-    build(e) { window_(e); const m = new Machine(e, 'c03', MIX3, 0, 0, 0.28); e.feet.set([0, 0, 0.026, 0.026], 0); const things = office(e).map((p) => ({ p, x: p.at[0] })); e.cast = [0.06, 0.18, 0, 0.52]; return { m, things, level: 0.18, lamp: 0 }; },
-    step(e, n, s: { m: Machine; things: { p: Part; x: number }[]; level: number; lamp: number }) {
-      const eve = ease((n.hold - 0.10) / 0.24), back = ease((n.hold - 0.56) / 0.30);
-      const T = lerp(lerp(0.30, 1, ease(n.intro / 0.9)), 4, eve) * (1 - back) + back;
-      s.lamp = near(s.lamp, eve > 0.62 && back < 0.35 ? 1 : 0, n.dt, 0.45);
-      day(e, T, s.lamp);
-      const g = lerp(0.105 + 0.895 * soon(n.intro), 0.105, back);
-      s.level = near(s.level, back > 0.5 ? (n.ask.full ? 0.92 : 0.10) : 0.62, n.dt, 1.1);
-      life(s.m, g, { level: s.level, up: lerp(ease((g - 0.10) / 0.62), 0.30, back) });
-      // turns so that the red water mark stands free
-      s.m.root.turn = e.stands[0].turn = lerp(0.28, 1.2, ease((n.hold - 0.50) / 0.34));
-      // book and cup leave the picture, so nothing lies behind the words in any reading direction
-      const away = ease((n.hold - 0.50) / 0.22) * 0.9;
-      s.things.forEach(({ p, x }, i) => { p.at[0] = x + away; if (i !== 1) e.feet[i ? 8 : 4] = x + away; });
-      // the last look is from above, so that nothing but the table lies behind the words
-      e.cam.at = mix3(mix3(VIEWS.home.at, [-0.10, 0.285, 1.42], eve), n.tall ? [-0.170, 0.600, 0.63] : [-0.130, 0.470, 0.45], back);
-      e.cam.to = mix3(mix3(VIEWS.home.to, [0.03, 0.236, 0], eve), n.tall ? [0.0, 0.112, -0.010] : [0.002, 0.118, -0.022], back);
-      // on a phone it also steps aside for the button, away from where the lines begin
-      if (n.tall && n.rtl !== undefined) { const x = (n.rtl ? 0.045 : -0.055) * back; e.cam.at = [e.cam.at[0] + x, e.cam.at[1], e.cam.at[2]]; e.cam.to = [e.cam.to[0] + x, e.cam.to[1], e.cam.to[2]]; }
+    build(e) { window_(e); const m = new Machine(e, 'c03', MIX3, 0, 0, 0.28); e.feet.set([0, 0, 0.026, 0.026], 0); const things = office(e).map((p) => ({ p, x: p.at[0] })); return { m, big: null, asked: false, things, level: 0.62, lamp: 0 }; },
+    step(e, n, s: { m: Machine; big: Machine | null; asked: boolean; things: { p: Part; x: number }[]; level: number; lamp: number }) {
+      const u = n.hold * RIDE, go = [0, 1, 2, 3, 4, 5].map((k) => (k ? ease((u - k + 0.72) / 0.52) : 1)), [, air, dive, mark, eve, east] = go;
+      // the C08 is fetched while the ride has begun, not before
+      if (!s.asked && u > 0.4) { s.asked = true; for (const p of BIG) if (!e.heads[p]) e.more(e.base, p).catch(() => {}); }
+      if (!s.big && u > 0.4 && BIG.every((p) => e.heads[p])) { s.big = new Machine(e, 'c08', MIX8, EAST, 0, 0.16); prop(e, 'bowl', EAST - 0.40, 0.02); }
+      const night = eve * (1 - east);
+      s.lamp = near(s.lamp, eve > 0.62 && east < 0.45 ? 1 : 0, n.dt, 0.45);
+      day(e, lerp(lerp(0.30, 1, ease(n.intro / 0.9)), 4, night), s.lamp);
+      // under water nobody sees the plants begin again; the evening shows them grown
+      const g = lerp(lerp(0.105 + 0.895 * soon(n.intro), 0.105, mark), 1, eve), apart = air * (1 - ease(mark * 1.25));
+      s.level = near(s.level, mark > 0.5 && eve < 0.4 ? (n.ask.full ? 0.92 : 0.10) : 0.62, n.dt, 1.1);
+      if (s.big) life(s.big, 1);
+      life(s.m, g, { level: s.level, up: lerp(ease((g - 0.10) / 0.62), 0.30, mark * (1 - eve)), dome: (1 - ease((g - 0.13) / 0.09)) * (apart > 0.01 ? 0 : 1) });
+      // also at 0: it puts everything back in place, however fast somebody scrolls
+      s.m.apart(apart, n.t, dive * (1 - mark));
+      s.m.root.turn = e.stands[0].turn = lerp(lerp(lerp(0.28, 0.62 + (u - 1) * 0.5 * air, air), 1.2, mark), 0.28, eve);
+      // the water comes up through the room, and runs off again
+      const wave = dive * (1 - mark); e.wet = [lerp(-0.012, 0.262, ease(wave * 1.05)), ease(wave * 7)];
+      const away = air * 0.9;
+      s.things.forEach(({ p, x }, i) => { p.at[0] = x + away; p.show = away < 0.88; if (i !== 1) e.feet[i ? 8 : 4] = away < 0.5 ? x + away : -9; });
+      e.cast = [lerp(0.06, EAST, east), lerp(0.18, 0.27, air * (1 - mark)), 0, lerp(0.52, 0.60, air * (1 - mark))];
+      if (east > 0.3) e.room.win = [-1.6 + EAST, 0.10, 1.95, 0.02, 2.30]; else window_(e);
+      const c = RIDES[n.tall ? 'tall' : 'wide'];
+      let at = c[0][0], to = c[0][1];
+      for (let k = 1; k < 6; k++) { at = mix3(at, c[k][0], go[k]); to = mix3(to, c[k][1], go[k]); }
+      // on a phone it steps aside for the button, away from where the lines begin
+      const x = n.tall && n.rtl !== undefined ? (n.rtl ? 0.045 : -0.055) * mark * (1 - eve) : 0;
+      e.cam.at = [at[0] + x, at[1], at[2]]; e.cam.to = [to[0] + x, to[1], to[2]];
     },
   },
   /** The C03 on its own: turn it, choose what grows, switch the lamp on. */
@@ -333,6 +357,16 @@ const ACTS = {
     },
   },
   rows: ROWS,
+  /** From between the plants to high above the rows. */
+  flight: {
+    build: ROWS.build,
+    step(e, n, m: ReturnType<typeof ROWS.build>) {
+      const k = ease(n.hold), t = !!n.tall;
+      e.cam.at = mix3(mix3([0.98, 0.115, 0.60], [1.18, 0.42, 0.86], clamp(k * 2)), t ? [1.05, 1.12, 0.92] : [1.30, 0.86, 1.02], ease(k * 1.6 - 0.6));
+      e.cam.to = mix3([0.0, t ? 0.17 : 0.120, 0.0], t ? [-0.12, 0.10, -0.12] : [-0.22, 0.02, -0.18], k);
+      ROWS.step(e, n, m);
+    },
+  },
   /** The same machine standing still between the rows: turn it, change the tool at its back. */
   yard: {
     build(e) {
