@@ -153,7 +153,7 @@ export default async function Home({ params }: P) {
             {CATEGORIES.map((c) => (
               <li key={c}>
                 <Link href={href(lang, `supplies/${c}`)}>
-                  <Pic name={CAT_PIC[c]} alt="" sizes="(min-width: 1024px) 24vw, 45vw" />
+                  <Pic className="on-white" name={CAT_PIC[c]} alt="" sizes="(min-width: 1024px) 24vw, 45vw" />
                   <span className="h4">{d.cat.categories[c].name}</span>
                   <span className="muted">{d.cat.categories[c].line}</span>
                 </Link>

@@ -317,8 +317,16 @@ html:has(dialog[open]) {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* photographs on white: the white takes the colour of the panel */
+.shelf .pic {
+  isolation: isolate;
+  background: var(--paper-2);
+}
+.shelf .pic img {
+  mix-blend-mode: multiply;
+}
 .shelf-cats .pic {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   margin-block-end: 12px;
   border-radius: var(--r);
 }
@@ -373,13 +381,11 @@ html:has(dialog[open]) {
   width: 96px;
   min-height: 84px;
 }
-/* closer in: the product should be readable at this size */
 .shelf-sys .pic img {
   position: absolute;
-  inset: -25%;
-  width: 150%;
-  height: 150%;
-  max-width: none;
+  inset: 0;
+  /* the plants and the pot, without the lamp */
+  object-position: 50% 85%;
 }
 .shelf-sys span {
   flex: 1;
@@ -406,9 +412,6 @@ html:has(dialog[open]) {
   .shelf-cats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .shelf-cats .pic {
-    aspect-ratio: 1;
-  }
   .shelf-sys {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -417,9 +420,6 @@ html:has(dialog[open]) {
   .shelf-in {
     grid-template-columns: minmax(0, 1fr) 23rem;
     gap: 48px;
-  }
-  .shelf-cats .pic {
-    aspect-ratio: 4 / 5;
   }
   .shelf-own {
     padding-block-start: 0;

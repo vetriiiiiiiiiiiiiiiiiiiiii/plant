@@ -198,6 +198,14 @@
    1066
   ]
  },
+ "photo/c08-full": {
+  "w": 960,
+  "h": 902,
+  "widths": [
+   480,
+   960
+  ]
+ },
  "photo/c08-heights": {
   "w": 1600,
   "h": 1235,
@@ -219,6 +227,38 @@
   "widths": [
    860,
    1730
+  ]
+ },
+ "photo/part-baskets": {
+  "w": 640,
+  "h": 640,
+  "widths": [
+   320,
+   640
+  ]
+ },
+ "photo/part-lettuce": {
+  "w": 600,
+  "h": 600,
+  "widths": [
+   320,
+   600
+  ]
+ },
+ "photo/part-peppers": {
+  "w": 640,
+  "h": 640,
+  "widths": [
+   320,
+   640
+  ]
+ },
+ "photo/part-sponges": {
+  "w": 480,
+  "h": 480,
+  "widths": [
+   320,
+   480
   ]
  }
 }

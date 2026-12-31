@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { href, locales, localeMeta, swapLocale, type Locale } from '@/lib/i18n';
 import { CATEGORIES, SYSTEMS } from '@/lib/catalogue';
 import { whenSizeChanges } from '@/lib/fits';
-import { CAT_PIC } from '@/lib/pics';
+import { CAT_PIC, OWN_PIC } from '@/lib/pics';
 import { listCount, useShop } from '@/lib/shop';
 import type { Dictionary } from '@/dictionaries';
 import Mark, { Word } from './Mark';
@@ -219,7 +219,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
                 {SYSTEMS.map((s) => (
                   <li key={s}>
                     <Link href={href(lang, `supplies?for=${s}`)}>
-                      <Pic className="pic" name={`guide/${s}-5`} alt="" sizes="112px" />
+                      <Pic className="pic" name={OWN_PIC[s]} alt="" sizes="112px" />
                       <span>{d.nav[s]}</span>
                     </Link>
                   </li>

@@ -94,6 +94,7 @@ To change any of this, edit [studio/fonts.py](../studio/fonts.py), run it, and p
 | The original vector file of the logo, if there is one, and a trademark check | Client |
 | Answers about the products: measurements of the C08, water volume, power, weight, box contents, spare parts, and what the small cup on the C08 is for | Client |
 | Lettuce in the C03, mint in the C08: try it or ask the maker. The site calls both "not confirmed" | Client |
+| Photographs of the plant food and the seed packet. The supplies panel shows real sponges and baskets, but for these two it shows grown plants, because no picture of the products exists. New ones go into `CAT_PIC` in [lib/pics.ts](../lib/pics.ts) | Client |
 | Rights to the product pictures: may they be used in public, and in Oman? | Client |
 | Prices with VAT, stock, delivery areas, warranty and return terms | Client |
 | Pictures that are still missing: a hand pouring water, the C08 in an Omani home, the opened box, the real bottle and seed packet. Notes are in [4.4](04-art-direction.md#44-pictures) | Photographer |
