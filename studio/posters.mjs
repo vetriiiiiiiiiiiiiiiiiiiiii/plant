@@ -1,7 +1,7 @@
 // Takes the still pictures of the 3D scenes with the site's own engine, so picture and live view match.
 //   node studio/posters.mjs [name ...]        all of them, or only the named ones
-// Scenes go to public/media/v3/world; close-ups, guide pictures and share pictures to public/media/v3/pics.
-// Needs Google Chrome (or CHROME=/path) and the packed files in public/media/v3/world (studio/ship.py).
+// Scenes go to public/media/v4/world; close-ups, guide pictures and share pictures to public/media/v4/pics.
+// Needs Google Chrome (or CHROME=/path) and the packed files in public/media/v4/world (studio/ship.py).
 import fs from 'node:fs';
 import path from 'node:path';
 import { stripTypeScriptTypes } from 'node:module';
@@ -9,7 +9,7 @@ import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
 
 const ROOT = path.join(import.meta.dirname, '..');
-const OUT = path.join(ROOT, 'public/media/v3/world'), PICS = path.join(ROOT, 'public/media/v3/pics'), INDEX = path.join(ROOT, 'lib/pictures.json');
+const OUT = path.join(ROOT, 'public/media/v4/world'), PICS = path.join(ROOT, 'public/media/v4/pics'), INDEX = path.join(ROOT, 'lib/pictures.json');
 const SHAPES = { wide: [2600, 1000, [1300, 2600]], tall: [1000, 2000, [600, 1000]], mid: [1500, 1200, [750, 1500]], square: [960, 960, [480, 960]], card: [1600, 1200, [800, 1600]], og: [1200, 630, [1200]] };
 /** Quality of the AVIF and WebP files. */
 const Q = [58, 80];

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const ROOT = path.join(import.meta.dirname, '..'), PICS = path.join(ROOT, 'public/media/v3/pics'), INDEX = path.join(ROOT, 'lib/pictures.json');
+const ROOT = path.join(import.meta.dirname, '..'), PICS = path.join(ROOT, 'public/media/v4/pics'), INDEX = path.join(ROOT, 'lib/pictures.json');
 /** name: file, widths, shot on white. Those are laid on the page's own ground, so their background becomes pure white. */
 const LIST = {
   'photo/c03-stone': ['c03/C03-7.jpg', [620, 1240]],

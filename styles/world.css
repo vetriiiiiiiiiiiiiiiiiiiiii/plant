@@ -29,6 +29,8 @@
   --ink: var(--on-moss);
   --ink-2: var(--on-moss);
   --focus: var(--act);
+  --leaf: #63b56b;
+  --word: var(--on-moss);
   color: var(--on-moss);
 }
 html[dir='rtl'] .w3 {
@@ -173,7 +175,7 @@ html[lang='ur'] .w3-text .h1 {
 }
 :is([data-night], [data-dark]) .btn {
   border-color: transparent;
-  color: oklch(0.235 0.022 152);
+  color: var(--on-go);
 }
 :is([data-night], [data-dark]) .btn-2 {
   border-color: var(--on-moss);
@@ -557,7 +559,6 @@ html:not([data-motion='full']) .needs-motion,
   color: var(--on-moss);
   --ink-2: var(--on-moss);
   --focus: var(--act);
-}
-.head.is-night .mark-water {
-  fill: var(--water-hi);
+  --leaf: #63b56b;
+  --word: var(--on-moss);
 }

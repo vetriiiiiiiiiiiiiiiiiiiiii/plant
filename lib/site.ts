@@ -8,7 +8,7 @@ export const SITE = {
    * The 3D scenes: models and surfaces (studio/ship.py) and their still pictures (studio/posters.mjs).
    * Browsers keep both folders for a year, so give them a new number when files are made again.
    */
-  world: '/media/v3/world',
+  world: '/media/v4/world',
   /** Plants and products on clear ground (studio/plans.py), product pictures and close-ups. */
-  pics: '/media/v3/pics',
+  pics: '/media/v4/pics',
 };

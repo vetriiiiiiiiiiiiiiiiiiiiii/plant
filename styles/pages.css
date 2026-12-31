@@ -686,3 +686,119 @@
 .w3-text .lines {
   max-width: 460px;
 }
+
+/* --- about: what the mark says --------------------------------------------- */
+.abt-logo {
+  width: min(100%, 30rem);
+  height: auto;
+  margin-inline: auto;
+}
+.abt-says dl {
+  margin-block-start: 32px;
+}
+.abt-says dl > div {
+  padding-block: 16px;
+  border-block-start: 1px solid var(--line);
+}
+.abt-says dd {
+  max-width: 34em;
+  margin-block-start: 4px;
+  color: var(--ink-2);
+}
+.abt-says dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sw {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+.sw-1 {
+  height: 4px;
+  border-radius: 0;
+}
+.sw-2 {
+  background: none;
+  border: 4px solid #d98d55;
+}
+.sw-3 {
+  border-radius: 2px;
+  background: #ccac83;
+}
+.sw-4 {
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8f4f2a, #f3b077 45%, #8f4f2a);
+}
+@media (max-width: 63.9375em) {
+  .abt-says {
+    margin-block-start: 48px;
+  }
+}
+@media (min-width: 64em) {
+  .abt-logo {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: calc(var(--head) + 64px);
+    align-self: start;
+  }
+  .abt-says {
+    grid-column: 7 / -1;
+  }
+}
+/* the sprout comes up, water runs out along the channels to the nodes */
+@supports (animation-timeline: view()) {
+  html[data-motion='full'] .abt-logo > * {
+    animation: linear both;
+    animation-timeline: view();
+    transform-box: fill-box;
+  }
+  html[data-motion='full'] .abt-logo .mark-sprout {
+    animation-name: m-up;
+    animation-range: entry 20% entry 80%;
+  }
+  html[data-motion='full'] .abt-logo .mark-lines {
+    animation-name: m-out;
+    animation-range: entry 50% cover 45%;
+  }
+  html[data-motion='full'] .abt-logo :is(.mark-sand, .mark-copper) {
+    transform-origin: 50% 100%;
+    animation-name: m-rise;
+    animation-range: entry 60% cover 45%;
+  }
+  html[data-motion='full'] .abt-logo .mark-node {
+    transform-origin: 50% 50%;
+    animation-name: m-dot;
+    animation-range: cover 38% cover 48%;
+  }
+}
+@keyframes m-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes m-out {
+  from {
+    clip-path: inset(0 46% 0 52%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+}
+@keyframes m-dot {
+  from {
+    transform: scale(0);
+  }
+}

@@ -43,6 +43,7 @@ export default async function LangLayout({ children, params }: { children: React
     '@type': 'Organization',
     name: d.meta.siteName,
     url: `${siteUrl}/${lang}`,
+    logo: `${siteUrl}/media/brand/icon-512.png`,
     description: d.meta.home.description,
     areaServed: { '@type': 'Country', name: 'Oman' },
   };

@@ -9,7 +9,7 @@ Any host that runs Next.js works. The steps below are for Vercel, because it nee
 3. Deploy, then send one request from every form and check that it reaches the right team.
 4. For a preview the team can review, set `NEXT_PUBLIC_REVIEW_TOOLS=1` on that preview only. It opens `/en/design` and the review bar (`?review=1`).
 
-Models and pictures are served with a one-year cache. If you replace one that is already live, rename the folder (`/media/v3` to `/media/v4`) and change it in [lib/site.ts](../lib/site.ts). The same goes for the fonts, see [7.7](#77-fonts).
+Models and pictures are served with a one-year cache. If you replace one that is already live, rename the folder (`/media/v4` to `/media/v5`) and change it in [lib/site.ts](../lib/site.ts). The same goes for the fonts, see [7.7](#77-fonts).
 
 ## 7.2 Settings
 
@@ -89,7 +89,9 @@ To change any of this, edit [studio/fonts.py](../studio/fonts.py), run it, and p
 
 | What | Who |
 | --- | --- |
-| Final brand name and logo in three languages | Client |
+| Registration of the company. The site does not name it until it is registered | Client |
+| Is there an official Arabic spelling of MazraRobo? Until then the Latin name is used in all three languages | Client |
+| The original vector file of the logo, if there is one, and a trademark check | Client |
 | Answers about the products: measurements of the C08, water volume, power, weight, box contents, spare parts, and what the small cup on the C08 is for | Client |
 | Lettuce in the C03, mint in the C08: try it or ask the maker. The site calls both "not confirmed" | Client |
 | Rights to the product pictures: may they be used in public, and in Oman? | Client |

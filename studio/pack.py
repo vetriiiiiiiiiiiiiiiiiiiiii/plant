@@ -9,6 +9,7 @@ and how much of the machine's own light, worked out once by Cycles.
 import gzip
 import json
 import os
+import re
 import struct
 import sys
 
@@ -459,7 +460,7 @@ def store(out, name, groups, own=None):
     pack.write(os.path.join(out, name + '.bin'))
 
 
-PAPER_, LEMON_ = (0.76, 0.74, 0.67), (0.80, 0.76, 0.27)
+PAPER_, BRAND_ = (0.76, 0.74, 0.67), (0.052, 0.150, 0.062)      # the green of the logo, as print on card
 
 
 def shelf(out):
@@ -468,7 +469,7 @@ def shelf(out):
     sc.cycles.adaptive_threshold = 0.03
     web()
     mats()
-    CLASS.update({'plugfoam': (SPONGE, (0.082, 0.062, 0.046)), 'dark': (GLOSS, (0.014, 0.010, 0.008)), 'hdpe': (GLOSS, (0.105, 0.135, 0.105)), 'lidded': (GLOSS, (0.030, 0.036, 0.030)), 'label': (PLAIN, PAPER_), 'stripe': (PLAIN, LEMON_), 'sheet': (PLAIN, PAPER_), 'green': (PLAIN, (0.20, 0.27, 0.17)), 'grain': (GLOSS, (0.060, 0.036, 0.022))})
+    CLASS.update({'plugfoam': (SPONGE, (0.082, 0.062, 0.046)), 'dark': (GLOSS, (0.014, 0.010, 0.008)), 'hdpe': (GLOSS, (0.105, 0.135, 0.105)), 'lidded': (GLOSS, (0.030, 0.036, 0.030)), 'label': (PLAIN, PAPER_), 'stripe': (PLAIN, BRAND_), 'sheet': (PLAIN, PAPER_), 'green': (PLAIN, (0.20, 0.27, 0.17)), 'grain': (GLOSS, (0.060, 0.036, 0.022))})
     M = {k: flat(k, rgb(*CLASS[k][1]), 0.6) for k in ('plugfoam', 'dark', 'hdpe', 'lidded', 'label', 'stripe', 'sheet', 'green', 'grain')}
     G = {k: empty(k) for k in ('plug', 'bottle', 'packet', 'seeds')}
     r = np.random.default_rng(4)
@@ -508,13 +509,42 @@ def shelf(out):
     store(out, 'shelf', G)
 
 
+def logo(name):
+    """One list of shapes from lib/logo.ts, the only place where the logo is drawn."""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lib/logo.ts')).read()
+    body = re.search(r'export const ' + name + r' = \[\n(.*?)\n\];', src, re.S)[1]
+    return re.findall(r"'(M[^']+)'", body) or [tuple(map(float, r.split(','))) for r in re.findall(r'\[([\d., ]+)\]', body)]
+
+
+def outline(d, n=5):
+    """Points along an SVG path with the commands M L H V Q C z."""
+    P = []
+    for c, a in re.findall(r'([MLHVQC])([^MLHVQCz]*)', d):
+        v = [float(t) for t in re.findall(r'-?[\d.]+', a)]
+        if c == 'H':
+            P += [(x, P[-1][1]) for x in v]
+        elif c == 'V':
+            P += [(P[-1][0], y) for y in v]
+        elif c in 'ML':
+            P += list(zip(v[::2], v[1::2]))
+        else:
+            k = 4 if c == 'Q' else 6
+            for o in range(0, len(v), k):
+                B = [P[-1]] + list(zip(v[o:o + k:2], v[o + 1:o + k:2]))
+                w = {3: (1, 2, 1), 4: (1, 3, 3, 1)}[len(B)]
+                for t in np.linspace(0, 1, n + 1)[1:]:
+                    f = [w[i] * t ** i * (1 - t) ** (len(B) - 1 - i) for i in range(len(B))]
+                    P.append((sum(q * b[0] for q, b in zip(f, B)), sum(q * b[1] for q, b in zip(f, B))))
+    return P
+
+
 def box(out):
     sc = reset()
     sc.cycles.adaptive_threshold = 0.03
     web()
     mats()
-    CLASS.update({'kraft': (PLAIN, (0.36, 0.235, 0.135)), 'inside': (PLAIN, (0.42, 0.29, 0.18)), 'lemon': (PLAIN, LEMON_), 'sheet': (PLAIN, PAPER_), 'inked': (PLAIN, (0.03, 0.045, 0.035))})
-    M = {k: flat(k, rgb(*CLASS[k][1]), 0.85) for k in ('kraft', 'inside', 'lemon', 'sheet', 'inked')}
+    CLASS.update({'kraft': (PLAIN, (0.36, 0.235, 0.135)), 'inside': (PLAIN, (0.42, 0.29, 0.18)), 'band': (PLAIN, BRAND_), 'sheet': (PLAIN, PAPER_), 'sandy': (PLAIN, (0.60, 0.41, 0.22)), 'copper': (PLAIN, (0.50, 0.185, 0.062))})
+    M = {k: flat(k, rgb(*CLASS[k][1]), 0.85) for k in ('kraft', 'inside', 'band', 'sheet', 'sandy', 'copper')}
     G = {k: empty(k) for k in ('cover', 'card')}
     w, h, t, c = 0.196, 0.372, 0.0032, 0.018
     for i in range(4):
@@ -531,14 +561,14 @@ def box(out):
                     F.append(f if m == 'kraft' else f[::-1])
             o = mesh_obj('sd', V, F, M[m], False, G['cover'])
             o.rotation_euler.z, o.location = a, (x, y + c, 0)
-        b = mesh_obj('bd', [((u - 0.5) * (w + 0.0012), 0, q) for q in (0.150, 0.186) for u in (0, 1)], [(0, 1, 3, 2)], M['lemon'], False, G['cover'])
+        b = mesh_obj('bd', [((u - 0.5) * (w + 0.0012), 0, q) for q in (0.150, 0.186) for u in (0, 1)], [(0, 1, 3, 2)], M['band'], False, G['cover'])
         b.rotation_euler.z, b.location = a, (math.sin(a) * (w / 2 + 0.0006), -math.cos(a) * (w / 2 + 0.0006) + c, 0)
     for z, m, f in ((h, 'kraft', 1), (h - t, 'inside', -1)):
         n = 7
         V = [((u - 0.5) * w, (v - 0.5) * w + c, z) for v in np.linspace(0, 1, n) for u in np.linspace(0, 1, n)]
         F = [(j * n + k, j * n + k + 1, (j + 1) * n + k + 1, (j + 1) * n + k)[::f] for j in range(n - 1) for k in range(n - 1)]
         mesh_obj('tp', V, F, M[m], False, G['cover'])
-    mesh_obj('tape', [(-0.024, -w / 2 + c, h + 0.0004), (0.024, -w / 2 + c, h + 0.0004), (0.024, w / 2 + c, h + 0.0004), (-0.024, w / 2 + c, h + 0.0004)], [(0, 1, 2, 3)], M['lemon'], False, G['cover'])
+    mesh_obj('tape', [(-0.024, -w / 2 + c, h + 0.0004), (0.024, -w / 2 + c, h + 0.0004), (0.024, w / 2 + c, h + 0.0004), (-0.024, w / 2 + c, h + 0.0004)], [(0, 1, 2, 3)], M['band'], False, G['cover'])
     for s in (-1, 1):
         V, F, n = [], [], 6
         for q in np.linspace(0, 1, n):
@@ -548,10 +578,18 @@ def box(out):
             f = (2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2)
             F.append(f if s < 0 else f[::-1])
         mesh_obj('cd', V, F, M['sheet'], True, G['card'])
-    # the mark: a vessel with its water line
-    q = lambda u, v: (u, -(0.020 * (1 - v / 0.062) + 0.0009), v)
-    for (x0, z0, x1, z1) in ((-0.011, 0.026, -0.0098, 0.042), (0.0098, 0.026, 0.011, 0.042), (-0.011, 0.0248, 0.011, 0.026), (-0.0098, 0.0322, 0.0098, 0.0332)):
-        mesh_obj('mk', [q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], [(0, 1, 2, 3)], M['inked'], False, G['card'])
+    # the mark of the brand, printed on the front
+    def print_on(points, m, lift):
+        area = sum(a[0] * c[1] - c[0] * a[1] for a, c in zip(points, points[1:] + points[:1]))
+        points = points if area < 0 else points[::-1]           # y runs down in the drawing
+        P = [((x - 914) * 2.9e-5, 0.0475 - (y - 36) * 2.9e-5) for x, y in points]
+        mesh_obj('mk', [(u, -(0.020 * (1 - v / 0.062) + lift), v) for u, v in P], [tuple(range(len(P)))], M[m], False, G['card'])
+    for name, m in (('SAND', 'sandy'), ('COPPER', 'copper'), ('CHANNELS', 'band'), ('LEAVES', 'band')):
+        for d in logo(name):
+            print_on(outline(d), m, 0.0009)
+    for x, y, ro, ri in logo('NODES'):
+        for q, m, lift in ((ro, 'copper', 0.0011), (ri, 'band', 0.0013)):
+            print_on([(x + q * math.cos(a), y + q * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 14, endpoint=False)], m, lift)
     store(out, 'box', G)
 
 

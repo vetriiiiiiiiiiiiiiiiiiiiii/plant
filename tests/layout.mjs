@@ -32,7 +32,7 @@ const FULL = {
     { id: 'c', kind: 'device', model: 'c08', colour: 'black', plan: ['lettuce', 'red', 'basil', 'lettuce', 'tomato', 'chili', 'basil', 'tomato'], gift: false, note: '', qty: 1 },
     { id: 'd', kind: 'supply', sku: 'POD-BASIL', system: 'c08', qty: 12 },
   ],
-  last: { ref: 'MT-7K2QXP', at: '2026-12-01T08:00:00.000Z', items: [{ id: 'd', kind: 'supply', sku: 'POD-BASIL', system: 'c08', qty: 1 }] },
+  last: { ref: 'MR-7K2QXP', at: '2026-12-01T08:00:00.000Z', items: [{ id: 'd', kind: 'supply', sku: 'POD-BASIL', system: 'c08', qty: 1 }] },
 };
 
 /** Runs in the page. Returns a list of problems. */

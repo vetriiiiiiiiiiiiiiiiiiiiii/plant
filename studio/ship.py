@@ -1,6 +1,6 @@
 """Turns the masters into the files the site loads.
 
-    python studio/ship.py <masters> public/media/v3/world
+    python studio/ship.py <masters> public/media/v4/world
 
 Every picture comes in two sizes: `name.webp`, and `name-s.webp` with half the width for small devices.
 Models are copied as they are; the previous files in the target folder are left alone unless replaced.

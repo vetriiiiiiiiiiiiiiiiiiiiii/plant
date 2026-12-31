@@ -134,6 +134,8 @@ main:focus {
   background: var(--moss);
   color: var(--on-moss);
   --focus: var(--act);
+  --leaf: #63b56b;
+  --word: var(--on-moss);
   --ink-2: var(--on-moss-2);
   --line: var(--moss-line);
   --edge: var(--on-moss-2);
@@ -221,17 +223,17 @@ td {
   gap: 12px;
   min-height: 52px;
   padding: 10px 24px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--go);
   border-radius: var(--r);
-  background: var(--act);
-  color: var(--ink);
+  background: var(--go);
+  color: var(--on-go);
   font-weight: 500;
   text-decoration: none;
   text-align: center;
   transition: background-color var(--t-1);
 }
 .btn:hover {
-  background: var(--act-2);
+  background: var(--go-2);
 }
 .btn:active {
   transform: translateY(1px);
@@ -239,15 +241,17 @@ td {
 .on-moss .btn,
 .foot .btn {
   border-color: transparent;
-  color: oklch(0.235 0.022 152);
+  color: var(--on-go);
 }
 /* second choice: fills from the bottom like a gauge */
 .btn-2 {
+  border-color: var(--ink);
   background: linear-gradient(var(--act), var(--act)) no-repeat 0 100% / 100% 0;
   color: inherit;
   transition: background-size var(--t-2) var(--e-out), color var(--t-1);
 }
 .on-moss .btn-2 {
+  border-color: var(--ink);
   border-color: var(--on-moss-2);
   color: inherit;
 }

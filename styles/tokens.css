@@ -17,8 +17,12 @@
   --on-moss-2: #b9c2b4;
   --water: #3f6f60;
   --water-hi: #87b8a4;
-  --act: #f0eb98;
-  --act-2: #e3db6d;
+  --act: #dcc096;
+  --go: #2c7838;
+  --go-2: #22612d;
+  --on-go: #ffffff;
+  --leaf: #3d9046;
+  --word: #3d9046;
   --warn: #8d3b19;
   --warn-hi: #f0b594;
 }
@@ -39,11 +43,13 @@
     --on-moss: oklch(0.955 0.01 112);
     --on-moss-2: oklch(0.80 0.021 130);
     /* water: only ever a level line or a filled gauge */
-    --water: oklch(0.505 0.06 168);
-    --water-hi: oklch(0.745 0.066 168);
-    /* one action colour, taken from the owner's reference */
-    --act: #f0eb98;
-    --act-2: oklch(0.87 0.125 106);
+    --water: oklch(0.5 0.075 158);
+    --water-hi: oklch(0.76 0.08 155);
+    /* growing green, from the logo. A step darker than the logo so that white words on it are easy to read */
+    --go: oklch(0.505 0.122 147);
+    --go-2: oklch(0.435 0.108 147);
+    /* sand, from the logo, a step lighter: marks what is chosen, and the focus ring on dark ground */
+    --act: oklch(0.825 0.062 78);
     --warn: oklch(0.455 0.115 42);
     --warn-hi: oklch(0.82 0.085 52);
   }

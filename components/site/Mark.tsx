@@ -1,16 +1,40 @@
-/** The mark: a vessel, the opening in its rim, and a water level that follows the page. */
-const BODY = 'M3 5h7.4v4.2h7.2V5H25v14.6a4.4 4.4 0 0 1-4.4 4.4H7.4A4.4 4.4 0 0 1 3 19.6z';
+import { CHANNELS, COLOURS, COPPER, LEAVES, MARK_BOX, NODES, SAND, WORD, WORD_BOX } from '@/lib/logo';
 
+/**
+ * The MazraRobo mark: sprout, two pages of land in sand and copper, channels with sensor nodes.
+ * Greens follow --leaf, so the mark stays clear on dark ground. `id` keeps the gradients of several marks apart.
+ */
 export default function Mark({ id, className = 'mark' }: { id: string; className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-      <clipPath id={id}>
-        <path d={BODY} />
-      </clipPath>
-      <g clipPath={`url(#${id})`}>
-        <rect className="mark-water" x="0" y="0" width="28" height="28" />
-      </g>
-      <path d={BODY} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <svg className={className} viewBox={MARK_BOX} aria-hidden="true">
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="1049" y1="0" x2="1764" y2="0">
+        {[0, 0.38, 0.72, 1].map((o, i) => (
+          <stop key={o} offset={o} stopColor={COLOURS.copper[i]} />
+        ))}
+      </linearGradient>
+      <linearGradient id={`${id}n`} x2="1" y2="1">
+        <stop stopColor={COLOURS.node[0]} />
+        <stop offset="1" stopColor={COLOURS.node[1]} />
+      </linearGradient>
+      <path className="mark-sand" fill={COLOURS.sand} d={SAND.join('')} />
+      <path className="mark-copper" fill={`url(#${id})`} d={COPPER.join('')} />
+      <path className="mark-lines mark-leaf" d={CHANNELS.join('')} />
+      <path className="mark-sprout mark-leaf" d={LEAVES.join('')} />
+      {NODES.map(([x, y, o, i]) => (
+        <g key={x} className="mark-node">
+          <circle cx={x} cy={y} r={o} fill={`url(#${id}n)`} />
+          <circle className="mark-leaf" cx={x} cy={y} r={i} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** MAZRAROBO in the letters of the logo. The same in every language. */
+export function Word() {
+  return (
+    <svg className="word" viewBox={WORD_BOX} aria-hidden="true">
+      <path fill="currentColor" stroke="currentColor" strokeWidth="12" strokeLinejoin="round" fillRule="evenodd" d={WORD} />
     </svg>
   );
 }

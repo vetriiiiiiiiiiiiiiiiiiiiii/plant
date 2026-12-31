@@ -10,7 +10,7 @@ import Pic from '@/components/site/Pic';
 import '@/styles/design.css';
 
 /** For the owner and the team. Hidden from search, and switched off on a normal live site. */
-export const metadata: Metadata = { title: 'Design directions | Project MT', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Design directions | MazraRobo', robots: { index: false, follow: false } };
 
 const LIST: Direction[] = [
   {
@@ -51,7 +51,7 @@ const GROUPS = [
   { title: 'Ink, the words', items: [{ token: 'ink', name: 'Ink', use: 'Text' }, { token: 'ink-2', name: 'Ink 2', use: 'Second text' }] },
   { title: 'Moss, the farm and the growing story', items: [{ token: 'moss', name: 'Moss', use: 'Dark sections' }, { token: 'moss-2', name: 'Moss 2', use: 'Bands on moss' }, { token: 'moss-line', name: 'Moss line', use: 'Dividers on moss' }, { token: 'on-moss', name: 'On moss', use: 'Text on moss' }, { token: 'on-moss-2', name: 'On moss 2', use: 'Second text on moss' }] },
   { title: 'Water, only ever a level', items: [{ token: 'water', name: 'Water', use: 'Level line, focus' }, { token: 'water-hi', name: 'Water light', use: 'Level line on moss' }] },
-  { title: 'One action colour', items: [{ token: 'act', name: 'Lemon', use: 'The main button' }, { token: 'act-2', name: 'Lemon 2', use: 'Button hover' }] },
+  { title: 'Brand colours', items: [{ token: 'go', name: 'Growing green', use: 'The main button' }, { token: 'go-2', name: 'Growing green 2', use: 'Button hover' }, { token: 'act', name: 'Sand', use: 'What is chosen; focus ring on dark ground' }] },
   { title: 'Something needs a look', items: [{ token: 'warn', name: 'Clay', use: 'Errors, with words' }, { token: 'warn-hi', name: 'Clay light', use: 'Errors on moss' }] },
 ];
 const PAIRS: Pair[] = [
@@ -60,8 +60,10 @@ const PAIRS: Pair[] = [
   { on: 'paper-2', fg: 'ink-2', what: 'Second text on a band', need: 4.5 },
   { on: 'paper', fg: 'warn', what: 'Error text on paper', need: 4.5 },
   { on: 'paper-2', fg: 'warn', what: 'Error text on a band', need: 4.5 },
-  { on: 'act', fg: 'ink', what: 'Main button', need: 4.5 },
-  { on: 'act-2', fg: 'ink', what: 'Main button, hover', need: 4.5 },
+  { on: 'go', fg: 'on-go', what: 'Main button', need: 4.5 },
+  { on: 'go-2', fg: 'on-go', what: 'Main button, hover', need: 4.5 },
+  { on: 'act', fg: 'ink', what: 'Chosen, on sand', need: 4.5 },
+  { on: 'moss', fg: 'act', what: 'Focus ring on moss', need: 3 },
   { on: 'ink', fg: 'paper', what: 'Chosen option', need: 4.5 },
   { on: 'moss', fg: 'on-moss', what: 'Text on moss', need: 4.5 },
   { on: 'moss', fg: 'on-moss-2', what: 'Second text on moss', need: 4.5 },
@@ -163,7 +165,7 @@ export default async function Design({ params }: { params: Promise<{ lang: Local
       <section className="section wrap">
         <div className="grid">
           <h2 className="h2 des-t">Colour with one job each</h2>
-          <p className="des-b">The neutrals lean slightly green, so the leaves stay the greenest thing on the screen. Steps are even in lightness. Lemon marks the one thing to press.</p>
+          <p className="des-b">The neutrals lean slightly green, so the leaves stay the greenest thing on the screen. Steps are even in lightness. Green marks the one thing to press, sand what is chosen.</p>
         </div>
         <Palette groups={GROUPS} pairs={PAIRS} />
       </section>

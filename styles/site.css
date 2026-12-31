@@ -19,6 +19,9 @@
 /* over the opening picture */
 .head:not(.is-solid) {
   --focus: var(--ink);
+  /* a deeper green: the wall behind is not as light as paper */
+  --word: #1d5727;
+  --leaf: #2c7838;
 }
 .head.is-solid {
   background: var(--paper);
@@ -45,27 +48,51 @@
   align-content: flex-start;
   gap: 60px 10px;
   flex: 0 1 auto;
-  min-width: 26px;
-  height: calc(1.5rem + 20px);
-  padding-block: 10px;
+  min-width: 3rem;
+  height: calc(1.8125rem + 16px);
+  padding-block: 8px;
   overflow: hidden;
-  font-family: var(--font-kufam), var(--f-display);
-  font-weight: 500;
-  font-size: 1.125rem;
-  line-height: 1.5rem;
-  white-space: nowrap;
+  /* the logo reads left to right in every language */
+  direction: ltr;
+  color: var(--word);
   text-decoration: none;
 }
 .mark {
   flex: none;
+  width: 3rem;
+  height: 1.8125rem;
 }
-/* the level in the mark rises as the page is read */
-.mark-water {
-  fill: var(--water);
-  transform: translateY(calc(21px - var(--pg, 0.4) * 13px));
+.mark-leaf {
+  fill: var(--leaf);
 }
-.on-moss .mark-water {
-  fill: var(--water-hi);
+.word {
+  flex: none;
+  width: 7.5rem;
+  height: 0.925rem;
+}
+@media (max-width: 29.9375em) {
+  .head .brand {
+    column-gap: 7px;
+    min-width: 2.375rem;
+  }
+  .head .brand .mark {
+    width: 2.375rem;
+    height: 1.8125rem;
+  }
+  .head .brand .word {
+    width: 6.125rem;
+  }
+}
+@media (max-width: 23.9375em) {
+  .head .brand {
+    column-gap: 5px;
+  }
+  .head .brand .mark {
+    width: 2.125rem;
+  }
+  .head .brand .word {
+    width: 5.375rem;
+  }
 }
 .head-nav {
   display: none;
@@ -388,10 +415,25 @@ html:has(dialog[open]) {
 .foot-top {
   row-gap: 40px;
 }
-.foot-line .mark {
-  width: 56px;
-  height: 56px;
-  margin-block-end: 24px;
+.foot-logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  direction: ltr;
+  margin-block-end: 28px;
+  color: var(--word);
+}
+[dir='rtl'] .foot-logo {
+  justify-content: flex-end;
+}
+.foot-logo .mark {
+  width: 5.5rem;
+  height: 3.33rem;
+}
+.foot-logo .word {
+  width: 11rem;
+  height: 1.36rem;
 }
 .foot-line p {
   max-width: 14em;
@@ -460,7 +502,7 @@ html:has(dialog[open]) {
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 6px 20px;
+  padding: 6px clamp(12px, 5vw - 6px, 20px);
   text-decoration: none;
   transition: background-color var(--t-1);
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Dictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
-import Mark from './Mark';
+import Mark, { Word } from './Mark';
 import Ar from './Ar';
 import { Languages } from './Header';
 
@@ -17,7 +17,10 @@ export default function Footer({ lang, d }: { lang: Locale; d: Dictionary }) {
       <div className="wrap">
         <div className="foot-top grid">
           <div className="foot-line">
-            <Mark id="mk-f" className="mark mark-l" />
+            <div className="foot-logo" role="img" aria-label={d.meta.siteName}>
+              <Mark id="mk-f" />
+              <Word />
+            </div>
             <p className="h3">
               {d.footer.line}
               <Ar t={d.footer.line} lang={lang} />

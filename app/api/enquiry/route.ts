@@ -21,7 +21,7 @@ function limited(ip: string) {
 /** Short reference people can read out on the phone: no 0/O or 1/I. */
 function reference() {
   const abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  return 'MT-' + Array.from(randomBytes(6), (b) => abc[b % abc.length]).join('');
+  return 'MR-' + Array.from(randomBytes(6), (b) => abc[b % abc.length]).join('');
 }
 
 const fail = (error: string, status: number, extra: object = {}) => NextResponse.json({ ok: false, error, ...extra }, { status });

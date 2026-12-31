@@ -4,6 +4,9 @@ Run on 29 December 2026 on finished production builds, on one Mac, in Chrome 159
 
 **Every test that could be run passed. What could not be run is listed in [6.7](#67-could-not-be-run).**
 
+
+**Latest run, 31 December 2026, with the MazraRobo brand:** 32 of 32 journeys pass, normally and with reduced motion, and 3 of 3 without an inbox. The layout check found nothing on 375 page views in Chrome and 375 in WebKit, nor with doubled text at 360, 390 and 1024 px. The letters of the logo have at least 3.6:1 contrast against the picture behind them in all openings and ride chapters (3:1 is the limit for large letters). Not tested: real phones, Firefox, screen readers.
+
 ## 6.1 The acceptance tests from the brief
 
 The brief was written before the two real products were known. Its tests were carried over to them: the C03 is the desk product, the C08 the home product, and "12 or 30" became "C03 or C08".

@@ -15,7 +15,7 @@ export function pageMetadata(lang: Locale, key: MetaKey, route = '', index = tru
   const languages: Record<string, string> = {};
   locales.forEach((l) => (languages[localeMeta[l].htmlLang] = `${siteUrl}/${l}${path}`));
   languages['x-default'] = `${siteUrl}/en${path}`;
-  const image = { url: `${siteUrl}${SITE.pics}/og/${picture(route)}.jpg`, width: 1200, height: 630, alt: d.meta.siteName };
+  const image = { url: `${siteUrl}${SITE.pics}/share/${picture(route)}.jpg`, width: 1200, height: 630, alt: d.meta.siteName };
   return {
     title: m.title,
     description: m.description,

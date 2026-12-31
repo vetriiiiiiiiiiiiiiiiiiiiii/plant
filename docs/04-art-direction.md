@@ -32,12 +32,19 @@ All of them live in [styles/tokens.css](../styles/tokens.css). Change a value th
 | Type | Ratio 1.25 from 16 px. Every line height is a multiple of 4. Kufam for headings, IBM Plex Sans for text, IBM Plex Sans Arabic for Arabic text, Noto Nastaliq Urdu for Urdu, Aref Ruqaa for the Arabic line beside English headings |
 | Arabic | Text 1 px larger, taller lines, no letterspacing |
 | Urdu | Display sizes about a quarter smaller, lines about twice the text size, because Nastaliq hangs from the line |
-| Colour | Even steps in OKLCH. Plaster ground, ink words, moss for the farm and the footer, water only as a level, lemon only for the main button, clay only for errors |
+| Colour | Even steps in OKLCH. Plaster ground, ink words, moss for the farm and the footer, water only as a level, the green of the logo for the main button, its sand for what is chosen, clay only for errors |
 | Edges | 4 px radius. 1 px hairlines. No shadows on controls |
-| Focus | 3 px ring, 3 px away, water green on light ground and lemon on moss |
+| Focus | 3 px ring, 3 px away, water green on light ground and sand on moss |
 | Motion | 160 ms for presses, 320 ms for panels, 720 ms for the level beside a chosen step. Every moving scene has a stop button. Nothing moves with reduced motion |
 
-The lemon comes from the lettering picture you sent. The neutrals lean slightly green so the leaves stay the greenest thing on the screen.
+Green, sand and copper come from the MazraRobo logo. The button green is one step darker than the logo (`--go`), so that white words on it are easy to read. Copper stays in the logo and is never a surface. The neutrals lean slightly green so the leaves stay the greenest thing on the screen.
+
+**The logo.** Its shapes are in [lib/logo.ts](../lib/logo.ts), redrawn from the client's picture, and [Mark.tsx](../components/site/Mark.tsx) draws it.
+
+- On light ground the letters are green. On dark ground they are off-white and the greens of the mark are lighter (`--leaf`, `--word`).
+- Over the light wall of an opening scene both greens are deeper, because that wall is darker than paper.
+- It reads left to right in all three languages. On the narrowest phones, or with very large text, only the mark stays.
+- `node studio/brand.mjs` makes the browser icons, the sharing pictures and the logo files in `public/media/brand`. The browser tab shows only the sprout, because the whole mark blurs at that size.
 
 ## 4.4 Pictures
 
@@ -81,14 +88,14 @@ The scenes are code, in [studio/](../studio), so a change to a product updates e
 | 2. Rooms, *Blender* | `python studio/room.py <masters> light` (then `tops`, `plaster`, `leafy`) | Daylight, table tops, plaster wall, the shadow of the tree outside |
 | 3. Products and plants, *Blender* | `python studio/pack.py <masters> c03` (then `c08`, `parts`, `chili`, `basil` …) | Models from [devices.py](../studio/devices.py) and [plants.py](../studio/plants.py) with the light on every corner |
 | 4. Field, *Blender* | `npm run machine`, then `python studio/field.py <masters> soil` (then `sky`, `rover`, `ground`) | Soil, evening sky, machine, rows of lettuce, weeds |
-| 5. Copy to the site | `python studio/ship.py <masters> public/media/v3/world` | Two sizes of every surface, one for small devices |
+| 5. Copy to the site | `python studio/ship.py <masters> public/media/v4/world` | Two sizes of every surface, one for small devices |
 | 6. Stills | `node studio/posters.mjs [name …]` | Every still, close-up, guide and share picture, taken by the site's own engine |
 | 7. Choosers, *Blender* | `python studio/plans.py <masters> <folder>` | Products and plants from above, on clear ground |
 | 8. Product pictures | `node studio/photos.mjs <photos>` | The owner's pictures in the sizes the site needs |
 
 `<masters>` is any folder outside the project, `<photos>` the folder with the unpacked pictures (`c03/`, `c08/`). Do not run more than two Blender steps at once: they share the memory of the graphics chip.
 
-Browsers keep these files for a year. After replacing files that are already live, rename the folder `v3` and change it in [lib/site.ts](../lib/site.ts).
+Browsers keep these files for a year. After replacing files that are already live, rename the folder `v4` and change it in [lib/site.ts](../lib/site.ts).
 
 ## 4.6 The 3D scenes
 

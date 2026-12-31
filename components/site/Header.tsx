@@ -9,7 +9,7 @@ import { whenSizeChanges } from '@/lib/fits';
 import { CAT_PIC } from '@/lib/pics';
 import { listCount, useShop } from '@/lib/shop';
 import type { Dictionary } from '@/dictionaries';
-import Mark from './Mark';
+import Mark, { Word } from './Mark';
 import Pic from './Pic';
 
 type D = { nav: Dictionary['nav']; ui: Dictionary['ui']; systems: Dictionary['cat']['systems']; categories: Dictionary['cat']['categories']; brand: string };
@@ -73,7 +73,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
   const count = listCount(shop);
   const at = pathname.split('/')[2] ?? '';
 
-  // water level in the mark follows the page; the bar turns solid once the opening picture is behind it
+  // how far the page has been read (--pg); the bar turns solid once the opening picture is behind it
   useEffect(() => {
     let raf = 0;
     const run = () => {
@@ -147,7 +147,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
         <div className="wrap head-in">
           <Link href={href(lang)} className="brand" aria-label={d.brand}>
             <Mark id="mk-h" />
-            <span aria-hidden="true">{d.brand}</span>
+            <Word />
           </Link>
           <nav className="head-nav" aria-label={d.nav.main}>
             <ul>
@@ -230,7 +230,7 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
           <div className="sheet-top">
             <span className="brand" aria-hidden="true">
               <Mark id="mk-m" />
-              <span>{d.brand}</span>
+              <Word />
             </span>
             <form method="dialog">
               <button className="sheet-x">{d.ui.close}</button>

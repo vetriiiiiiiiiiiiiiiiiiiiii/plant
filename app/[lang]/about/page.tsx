@@ -5,6 +5,7 @@ import { href, type Locale } from '@/lib/i18n';
 import { crumbs, pageMetadata } from '@/lib/seo';
 import Ar from '@/components/site/Ar';
 import Json from '@/components/site/Json';
+import Mark from '@/components/site/Mark';
 import World from '@/components/world/World';
 
 type P = { params: Promise<{ lang: Locale }> };
@@ -23,6 +24,22 @@ export default async function About({ params }: P) {
         <p className="lead">{a.lead}</p>
         <p className="lead">{a.body}</p>
       </World>
+      <section className="section abt-mark on-moss">
+        <div className="wrap grid">
+          <Mark id="mk-a" className="mark abt-logo" />
+          <div className="abt-says">
+            <h2 className="h2">{a.markTitle}<Ar t={a.markTitle} lang={lang} /></h2>
+            <dl>
+              {a.mark.map((m, i) => (
+                <div key={m.k}>
+                  <dt className="h4"><i className={`sw sw-${i}`} aria-hidden="true" />{m.k}</dt>
+                  <dd>{m.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
       <section className="section">
         <div className="wrap">
           <h2 className="h2 abt-h">{a.stateTitle}<Ar t={a.stateTitle} lang={lang} /></h2>
