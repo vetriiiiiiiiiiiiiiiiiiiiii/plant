@@ -69,6 +69,7 @@ export const VIEWS = {
   gifting: { packs: [...DESK, 'basil', 'box'], maps: ['c03'], top: 'walnut', at: [-0.04, 0.42, 1.6], to: [0.05, 0.215, 0], fov: [24, 48], act: 'gift', start: true, tall: { to: [0.085, 0.235, 0] } },
   support: { packs: [...DESK, 'basil'], maps: ['c03'], top: 'walnut', at: [0.10, 0.36, 1.10], to: [0, 0.190, 0], fov: [27, 50], act: 'care' },
   about: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.10, 0.46, 1.95], to: [-0.06, 0.232, 0], fov: [29, 47], act: 'both', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
+  welcome: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.12, 0.40, 1.85], to: [-0.02, 0.232, 0], fov: [24.5, 46], act: 'green', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
   farms: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.93, 0.225, 0.80], to: [0.0, 0.145, 0.0], fov: [24, 54], act: 'rows', swing: 0.10 },
   flight: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.98, 0.115, 0.60], to: [0.0, 0.120, 0.0], fov: [26, 50], act: 'flight', swing: 0.06 },
   machine: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.86, 0.275, 0.98], to: [0.0, 0.134, 0.0], fov: [22.5, 22.5], act: 'yard', mid: true, spin: true, swing: 0.10 },
@@ -198,6 +199,27 @@ const ROWS = {
       p.size = 0.35 + 0.6 * Math.abs(b); p.turn = c * 5; p.tip = c * 4;
     });
     e.on = near(e.on, 1, n.dt, 1);
+  },
+};
+
+/** C03 and C08 together, growing. */
+const BOTH = {
+  build(e: Engine, bowl = true, wide = [-0.34, 0.03, 0.13, 0]) {
+    window_(e);
+    // side by side, or one in front of the other where the picture is narrow
+    const { tall } = e, [ax, az, bx, bz] = tall ? [-0.135, 0.26, 0.075, -0.14] : wide;
+    const a = new Machine(e, 'c03', MIX3, ax, az, 0.34), b = new Machine(e, 'c08', MIX8, bx, bz, 0.12);
+    e.feet.set([ax, az, 0.026, 0.026], 0);
+    if (bowl) prop(e, 'bowl', tall ? 0.175 : -0.165, tall ? 0.22 : 0.15, 0, 0, [0.022, 0.022], 1);
+    e.cast = [0.00, 0.18, 0, 0.62];
+    e.room.win = [-1.6, 0.46, 2.50, 0.02, 2.80];
+    e.tree = 0.8;
+    return { a, b };
+  },
+  step(e: Engine, n: Now, s: { a: Machine; b: Machine }) {
+    day(e, lerp(0.40, 1, ease(n.intro)), 0);
+    life(s.a, 0.105 + 0.895 * soon(n.intro));
+    life(s.b, 0.105 + 0.895 * soon(n.intro - 0.06));
   },
 };
 
@@ -337,24 +359,16 @@ const ACTS = {
       life(s.m, g, { level: q < 9.4 ? lerp(0.80, 0.10, ease((q - 1) / 8)) : lerp(0.10, 0.80, ease((q - 9.8) / 2.4)) });
     },
   },
-  both: {
+  both: BOTH,
+  /** The two gardens in a room painted green from wall to table. */
+  green: {
     build(e) {
-      window_(e);
-      // side by side, or one in front of the other where the picture is narrow
-      const { tall } = e, [ax, az, bx, bz] = tall ? [-0.135, 0.26, 0.075, -0.14] : [-0.34, 0.03, 0.13, 0];
-      const a = new Machine(e, 'c03', MIX3, ax, az, 0.34), b = new Machine(e, 'c08', MIX8, bx, bz, 0.12);
-      e.feet.set([ax, az, 0.026, 0.026], 0);
-      prop(e, 'bowl', tall ? 0.175 : -0.165, tall ? 0.22 : 0.15, 0, 0, [0.022, 0.022], 1);
-      e.cast = [0.00, 0.18, 0, 0.62];
-      e.room.win = [-1.6, 0.46, 2.50, 0.02, 2.80];
-      e.tree = 0.8;
-      return { a, b };
+      const s = BOTH.build(e, false, [-0.215, 0.17, 0.13, -0.03]);
+      e.paint = [0.060, 0.160, 0.070];
+      e.coat = [0.024, 0.074, 0.030, 0.94];
+      return s;
     },
-    step(e, n, s: { a: Machine; b: Machine }) {
-      day(e, lerp(0.40, 1, ease(n.intro)), 0);
-      life(s.a, 0.105 + 0.895 * soon(n.intro));
-      life(s.b, 0.105 + 0.895 * soon(n.intro - 0.06));
-    },
+    step: BOTH.step,
   },
   rows: ROWS,
   /** From between the plants to high above the rows. */

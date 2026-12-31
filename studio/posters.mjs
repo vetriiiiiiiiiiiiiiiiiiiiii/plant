@@ -38,6 +38,8 @@ const LIST = {
   'support-end': s('support', both, { warm: false }),
   'about-start': s('about', both, { intro: 0, warm: false }),
   'about-end': s('about', both),
+  'welcome-start': s('welcome', both, { intro: 0, warm: false }),
+  'welcome-end': s('welcome', both),
   'farms-end': s('farms', both, { warm: false }),
   'flight-start': s('flight', both, { warm: false }),
   'flight-end': s('flight', both, { warm: false, hold: 0.62 }),

@@ -19,7 +19,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const TEXT = Number(process.env.TEXT) || 1;
 const FONT = Number(process.env.FONT) || 16;
 const [langs = 'en,ar,ur', widths = '360,390,768,1024,1440', only = ''] = process.argv.slice(2);
-const ROUTES = ['', 'c03', 'c08', 'compare', 'gifting', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/spares', 'farms', 'support', 'support/c03', 'support/c08', 'list', 'list#full', 'about', 'contact', 'delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information', 'no-such-page'];
+const ROUTES = ['', 'welcome', 'c03', 'c08', 'compare', 'gifting', 'supplies', 'supplies/pods', 'supplies/plant-food', 'supplies/seeds', 'supplies/spares', 'farms', 'support', 'support/c03', 'support/c08', 'list', 'list#full', 'about', 'contact', 'delivery', 'returns', 'warranty', 'privacy', 'terms', 'shop-information', 'no-such-page'];
 const HEIGHT = { 360: 740, 390: 844, 768: 1024, 1024: 768, 1440: 900 };
 
 /** A list with one of everything, a gift note, and one item that needs attention. */

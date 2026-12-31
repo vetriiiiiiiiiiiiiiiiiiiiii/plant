@@ -1,0 +1,179 @@
+/* ==========================================================================
+   The green front page. One hue, from deep shade to young leaf.
+   ========================================================================== */
+.wel {
+  --g-deep: #123a1d;
+  --g: #2c7838;
+  --g-leaf: #63b56b;
+  --g-young: #dcead3;
+  --g-pale: #edf4e7;
+}
+.wel .w3 {
+  --wall: #1f5229;
+}
+/* shade on the wall, in the colour of the wall: beside the products, or above them on a standing screen */
+.wel .w3-copy::before {
+  background: linear-gradient(90deg, rgb(10 38 18 / 0.72) 20%, rgb(10 38 18 / 0.5) 58%, transparent) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html[dir='rtl'] .wel .w3-copy::before {
+  background: linear-gradient(270deg, rgb(10 38 18 / 0.72) 20%, rgb(10 38 18 / 0.5) 58%, transparent) !important;
+}
+@media (max-aspect-ratio: 1/1) {
+  html[dir] .wel .w3-copy::before {
+    inset: 0 0 auto !important;
+    block-size: 135% !important;
+    background: linear-gradient(180deg, rgb(10 38 18 / 0.76) 58%, transparent) !important;
+  }
+}
+.wel-h {
+  color: #fff;
+}
+.wel .w3-text .lead {
+  max-inline-size: 27rem;
+}
+html .wel .w3-text .wel-h {
+  font-size: clamp(2.75rem, min(6vw, 11svh), 6.5rem);
+}
+html[lang='ur'] .wel .w3-text .wel-h {
+  font-size: clamp(2.25rem, min(4.6vw, 8.6svh), 4.75rem);
+}
+.wel-h > span:not(.ar) {
+  color: #a9dba3;
+}
+/* on green ground the button is the light one */
+.wel .wel-btn {
+  border-color: transparent;
+  background: var(--g-pale);
+  color: var(--g-deep);
+}
+.wel .wel-btn:hover {
+  background: #fff;
+}
+
+.wel-where {
+  background: var(--g-young);
+  color: var(--g-deep);
+  --ink: #123a1d;
+  --ink-2: #29532f;
+  scroll-margin-block-start: var(--head);
+}
+.wel-ways {
+  display: grid;
+  gap: 48px 24px;
+  margin-block-start: 48px;
+}
+.wel-ways a {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  height: 100%;
+  text-decoration: none;
+}
+.wel-ways a > b {
+  margin-block-start: 16px;
+}
+/* the leaf of the logo: two round corners, two pointed ones */
+.wel-leaf {
+  display: block;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: 4px 46% 4px 46%;
+  background: var(--g);
+  transition: border-radius var(--t-3) var(--e-out);
+}
+li:nth-child(even) > a > .wel-leaf {
+  border-radius: 46% 4px 46% 4px;
+}
+.wel-leaf :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+.wel-leaf img {
+  object-fit: cover;
+  transition: scale var(--t-3) var(--e-out);
+}
+/* the film frame has a black edge on top */
+.wel-ways li:last-child img {
+  height: 106%;
+  max-width: none;
+  margin-block-start: -6%;
+}
+.wel-ways li:first-child img {
+  object-position: 50% 72%;
+}
+.wel-go {
+  justify-self: start;
+  margin-block-start: 8px;
+  padding-block: 4px;
+  border-block-end: 2px solid var(--g);
+  font-weight: 500;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wel-ways a:hover .wel-leaf {
+    border-radius: 4px;
+  }
+  .wel-ways a:hover img {
+    scale: 1.04;
+  }
+}
+@media (min-width: 43.75em) {
+  .wel-ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wel-leaf {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.wel-band {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(96px, 16vw, 208px);
+  background: #2c7838 linear-gradient(180deg, #2c7838, #1d5a29);
+  color: #fff;
+  --ink: #fff;
+  --ink-2: #fff;
+  --focus: #fff;
+}
+.wel-band .h1 {
+  max-width: 12em;
+}
+.wel-band .lead {
+  max-width: 32em;
+  margin-block: 24px 32px;
+}
+.wel-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #35803f;
+  stroke-width: 14;
+}
+.wel-lines circle {
+  fill: #1d5a29;
+  stroke: #d98d55;
+  stroke-width: 9;
+}
+[dir='rtl'] .wel-lines {
+  scale: -1 1;
+}
+/* water runs along the channels as the band comes into view */
+@supports (animation-timeline: view()) {
+  html[data-motion='full'] .wel-lines path {
+    stroke-dasharray: 1;
+    animation: wel-run linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 55%;
+  }
+}
+@keyframes wel-run {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

@@ -2,6 +2,7 @@ const en = {
   meta: {
     siteName: 'MazraRobo',
     home: { title: 'MazraRobo | A small garden for your desk', description: 'The C03 grows three plants in water under its own lamp, for the office and small homes. The C08 has eight places. Farm machines by consultation. For Oman.' },
+    welcome: { title: 'MazraRobo | Grow something green', description: 'A small garden for the desk, a larger one for the home, and machines for the farm. For Oman.' },
     c03: { title: 'C03, three plants for the desk | MazraRobo', description: 'Three plants on a base 12 cm wide, under a lamp that slides up as they grow. Choose what you want to grow and send a request.' },
     c08: { title: 'C08, eight plants for the home | MazraRobo', description: 'Eight places for lettuces, herbs, peppers and tomatoes under a ring of light. In white or black.' },
     compare: { title: 'C03 or C08? | MazraRobo', description: 'Two questions and a line-by-line comparison: three plants for a desk or a small home, eight for a family kitchen.' },
@@ -77,6 +78,7 @@ const en = {
     privacy: 'Privacy',
     terms: 'Terms of use',
     shopInfo: 'Shop information',
+    start: 'Start page',
     guideC03: 'C03 guide',
     guideC08: 'C08 guide',
     chooseSystem: 'Choose my system',
@@ -479,6 +481,21 @@ const en = {
       rate: 'That was a lot of messages in one minute. Wait a moment and try again.',
       items: 'Something on your list needs another look before you can send it.',
     },
+  },
+  welcome: {
+    l1: 'Grow something',
+    l2: 'green.',
+    sub: 'A small garden for the desk, a larger one for the home, and machines for the farm. For Oman.',
+    enter: 'Step inside',
+    look: 'Choose where',
+    title: 'Where will it grow?',
+    ways: [
+      { t: 'On the desk', p: 'The C03 holds three plants under its own lamp.' },
+      { t: 'At home', p: 'The C08 has eight places for salad, herbs, peppers and tomatoes.' },
+      { t: 'In the field', p: 'Machines that weed, spray and cut between the rows, by consultation.' },
+    ],
+    band: 'Water, light and a little patience.',
+    body: 'Both gardens grow plants in water, without soil, and show you how much water is left.',
   },
   about: {
     title: 'About MazraRobo',

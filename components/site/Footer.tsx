@@ -10,7 +10,7 @@ export default function Footer({ lang, d }: { lang: Locale; d: Dictionary }) {
   const cols: { t: string; l: [string, string][] }[] = [
     { t: d.footer.shop, l: [['c03', n.c03], ['c08', n.c08], ['compare', n.compare], ['gifting', n.gifting], ['supplies', n.supplies], ['farms', n.farms]] },
     { t: d.footer.help, l: [['support', n.support], ['support/c03', n.guideC03], ['support/c08', n.guideC08], ['delivery', n.delivery], ['returns', n.returns], ['warranty', n.warranty]] },
-    { t: d.footer.company, l: [['about', n.about], ['contact', n.contact], ['shop-information', n.shopInfo], ['privacy', n.privacy], ['terms', n.terms]] },
+    { t: d.footer.company, l: [['welcome', n.start], ['about', n.about], ['contact', n.contact], ['shop-information', n.shopInfo], ['privacy', n.privacy], ['terms', n.terms]] },
   ];
   return (
     <footer className="foot on-moss">

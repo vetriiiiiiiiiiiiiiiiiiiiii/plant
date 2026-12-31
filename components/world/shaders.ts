@@ -82,7 +82,7 @@ layout(location=0) in vec3 aPos; out vec3 vW;
 void main(){ vW = aPos; gl_Position = uVP * vec4(aPos, 1.); }`;
 
 export const SET_F = `${HEAD}
-uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull;
+uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull; uniform vec4 uCoat;
 in vec3 vW; out vec4 o;
 ${SUN}${SKY}${FILM}${WET}
 vec3 room(int k, vec3 p){
@@ -107,6 +107,8 @@ void main(){
   if (uKind == 0) {
     vec2 uv = vW.xz * uTile + vec2(.31, .17); a = pow(texture(uTop, uv).rgb, vec3(2.2)); n = vec3(0., 1., 0.);
     float g = dot(a, vec3(.33));
+    // a coat of paint over the wood: the grain still shows a little
+    a = mix(a, uCoat.rgb * (.82 + 1.1 * g), uCoat.a);
     float sun = pane(vW); if (sun > .003) sun *= shade(vW, .0011 + .010 * smoothstep(.02, .75, near));
     float touch = 1.; sky *= 1. - .42 * exp(-(vW.z - uArea.w) * 34.);
     for (int i = 0; i < 3; i++) { vec2 d = vW.xz - uFoot[i].xy; float k = length(max(abs(d) - uFoot[i].zw, 0.)); float d2 = uFoot[i].z > 0. ? 1. - .80 * exp(-k * 95.) : 1.; sky *= d2; touch *= d2; }

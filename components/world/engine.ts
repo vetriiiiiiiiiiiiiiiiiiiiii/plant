@@ -96,6 +96,8 @@ export class Engine {
   feet = new Float32Array(12);
   shell: Vec = [0.8, 0.8, 0.79]; rim: Vec = [0.36, 0.37, 0.38];
   paint: Vec = [0.74, 0.715, 0.655]; gloss = 1; set = true;
+  /** Paint on the table: colour, and how much it covers. */
+  coat: [number, number, number, number] = [0, 0, 0, 0];
   wind: [number, number] = [0, 0];
   /** Outdoors: place of the blade, thickness of the air, pool of light on the ground (middle and size). */
   field = false; cut = -9; fog = 0.16; beam = [0.40, 0, 0.17, 0.11];
@@ -429,6 +431,7 @@ export class Engine {
       [0, 1].forEach((i) => { const s = this.stands[i]; gl.uniform4f(u[`uAt${i}`], s?.x ?? 0, s?.z ?? 0, s ? Math.cos(s.turn) : 1, s ? -Math.sin(s.turn) : -99); });
       gl.uniform3fv(u.uPaint, this.paint);
       gl.uniform1f(u.uGloss, this.gloss);
+      gl.uniform4fv(u.uCoat, this.coat);
       gl.uniform4fv(u.uFoot, this.feet);
       gl.bindVertexArray(this.setVao);
       for (const k of [1, 0]) {

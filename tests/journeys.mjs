@@ -413,6 +413,21 @@ for (const [label, w] of [['desktop', 1440], ['phone', 390]])
     same((await p.evaluate(() => window.__ways)).length, process.env.CALM ? 0 : 1, 'number of changes');
   }, { w });
 
+/* -------------------------------------------------------------- front page */
+for (const [lang, w] of [['en', 1440], ['ar', 390], ['ur', 390]])
+  test(`Green front page in ${lang}: the bare address opens it, and every way on works`, async (p, h) => {
+    await p.setExtraHTTPHeaders({ 'accept-language': lang });
+    await h.go('/');
+    await h.at(`/${lang}/welcome`);
+    const to = await p.$$eval('.wel a[href]', (e) => e.map((x) => x.getAttribute('href')));
+    for (const t of ['', '/c03', '/c08', '/farms', '/supplies', '#where']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
+    await h.press('.wel .wel-btn');
+    await h.at(`/${lang}`);
+    await h.go(`/${lang}/welcome`);
+    await h.press('.wel-ways li:nth-child(2) a');
+    await h.at(`/${lang}/c08`);
+  }, { w });
+
 /* ---------------------------------------------------------------- supplies */
 // the layout check only sees closed panels, so this one opens them
 for (const [lang, w] of [['en', 1440], ['ur', 1024], ['ar', 768], ['en', 390], ['ur', 360]])

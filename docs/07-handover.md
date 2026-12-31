@@ -49,6 +49,8 @@ tank: missing(),                          // the site says "Not confirmed yet"
 
 **Prices.** None are confirmed, so the site says "On request". The numbers in `SAMPLE_PRICES` appear only in the review bar, labelled as samples. Online payment is not connected: Omani law asks for a licensed payment provider and a selling licence first.
 
+**The green front page.** The bare address (`yoursite.com`) opens [the front page](../app/[lang]/welcome/page.tsx) at `/en/welcome`, `/ar/welcome` or `/ur/welcome`, whichever language the browser asks for. The homepage stays at `/en`. To send people straight to the homepage instead, change `'/welcome'` to `''` in [middleware.ts](../middleware.ts). Its words are under `welcome` in the dictionaries, its colours in [welcome.css](../styles/welcome.css).
+
 ## 7.5 Where requests go
 
 Every form posts to [one endpoint](../app/api/enquiry/route.ts). It checks the answers again on the server, stores the consent wording and the time with the request, and sends JSON to the address for that team.
