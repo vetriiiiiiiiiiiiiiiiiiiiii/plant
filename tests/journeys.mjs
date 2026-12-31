@@ -414,6 +414,31 @@ for (const [label, w] of [['desktop', 1440], ['phone', 390]])
   }, { w });
 
 /* ---------------------------------------------------------------- supplies */
+// the layout check only sees closed panels, so this one opens them
+for (const [lang, w] of [['en', 1440], ['ur', 1024], ['ar', 768], ['en', 390], ['ur', 360]])
+  test(`Supplies panel in ${lang} at ${w}: pictures stay in their frames, words stay clear`, async (p, h) => {
+    await h.go(`/${lang}/supplies`);
+    await p.evaluate(() => [...document.querySelectorAll('.head-supplies, .head-nav button')].find((e) => e.checkVisibility()).click());
+    await h.until(() => document.querySelector('.shelf[open]') && [...document.querySelectorAll('.shelf img')].every((i) => i.complete && i.naturalWidth), 'the panel or its pictures did not appear');
+    const wrong = await p.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect(), out = [], d = document.querySelector('.shelf');
+      if (d.scrollWidth > d.clientWidth) out.push('the panel scrolls sideways');
+      const all = [...d.querySelectorAll('li a')];
+      if (all.length !== 6) out.push(`${all.length} links instead of 6`);
+      for (const a of all) {
+        const name = a.innerText.split('\n')[0], A = box(a), P = box(a.querySelector('picture'));
+        if (getComputedStyle(a.querySelector('picture')).overflow !== 'hidden') out.push(`${name}: the picture is not held by its frame`);
+        if (P.left < A.left - 1 || P.right > A.right + 1 || P.top < A.top - 1 || P.bottom > A.bottom + 1) out.push(`${name}: the picture leaves its card`);
+        for (const t of a.querySelectorAll('b, span')) {
+          const T = box(t);
+          if (T.left < P.right - 1 && T.right > P.left + 1 && T.top < P.bottom - 1 && T.bottom > P.top + 1) out.push(`${name}: words on the picture`);
+          if (t.scrollWidth > t.clientWidth + 1) out.push(`${name}: words cut off`);
+        }
+      }
+      return out;
+    });
+    ok(!wrong.length, wrong.join('; '));
+  }, { w });
 for (const [label, w] of [['desktop', 1440], ['phone', 390]])
   test(`Returning owner on a ${label}: from any page to the right pod`, async (p, h) => {
     await h.go('/en/about');

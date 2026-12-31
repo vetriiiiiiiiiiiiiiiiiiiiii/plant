@@ -298,27 +298,97 @@ html:has(dialog[open]) {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
-.shelf-hint {
-  margin-block-end: 16px;
+/* the shelf: four kinds of supply, and beside them the way in for owners */
+.shelf .sheet-top {
+  gap: 16px;
+  padding-block: 12px 16px;
+}
+.shelf-in {
+  display: grid;
+  gap: 32px;
+}
+.shelf-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px var(--g);
+}
+.shelf-cats a {
+  display: block;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.shelf-cats .pic {
+  aspect-ratio: 4 / 3;
+  margin-block-end: 12px;
+  border-radius: var(--r);
+}
+.shelf-cats b,
+.shelf-cats a > span {
+  display: block;
+}
+.shelf-cats b {
+  font-weight: 500;
+}
+.shelf :is(.shelf-cats, .shelf-sys) img {
+  transition: scale var(--t-3) var(--e-out);
+}
+.shelf-cats a[aria-current] b,
+.shelf-cats a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shelf :is(.shelf-cats, .shelf-sys) a:hover img {
+    scale: 1.05;
+  }
+}
+.shelf-own {
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--line);
+}
+.shelf-own .h4 + p {
+  margin-block-start: 4px;
 }
 .shelf-sys {
   display: grid;
-  gap: 8px;
-  margin-block-end: 32px;
+  gap: 12px var(--g);
+  margin-block: 16px 20px;
 }
 .shelf-sys a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  padding: 8px 20px;
+  gap: 16px;
+  padding-inline-end: 20px;
   border: 1px solid var(--edge);
   border-radius: var(--r);
   text-decoration: none;
   font-weight: 500;
+  overflow: hidden;
+  transition: border-color var(--t-1), background-color var(--t-1);
+}
+.shelf-sys .pic {
+  flex: none;
+  align-self: stretch;
+  width: 96px;
+  min-height: 84px;
+}
+/* closer in: the product should be readable at this size */
+.shelf-sys .pic img {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  max-width: none;
+}
+.shelf-sys span {
+  flex: 1;
+  min-width: 0;
+  padding-block: 8px;
 }
 .shelf-sys a::after {
   content: '';
+  flex: none;
   width: 9px;
   height: 9px;
   border: solid currentColor;
@@ -329,46 +399,36 @@ html:has(dialog[open]) {
   rotate: -135deg;
 }
 .shelf-sys a:hover {
-  background: var(--act);
-  border-color: var(--ink);
-}
-.shelf-cats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px var(--g);
-  margin-block-end: 24px;
-}
-.shelf-cats a {
-  display: grid;
-  text-decoration: none;
+  border-color: var(--go);
   background: var(--paper-2);
-  padding: 0 12px 12px;
-  height: 100%;
-  align-content: start;
-  border-radius: var(--r);
-  transition: background-color var(--t-1);
-}
-.shelf-cats a:hover {
-  background: var(--paper-3);
-}
-.shelf-cats img {
-  width: 100%;
-  max-width: 200px;
-  margin: -4px auto -20px;
-}
-.shelf-cats b {
-  font-weight: 500;
 }
 @media (min-width: 43.75em) {
-  .shelf-sys {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--g);
-  }
   .shelf-cats {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .shelf-cats a {
-    padding: 0 20px 16px;
+  .shelf-cats .pic {
+    aspect-ratio: 1;
+  }
+  .shelf-sys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64em) {
+  .shelf-in {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    gap: 48px;
+  }
+  .shelf-cats .pic {
+    aspect-ratio: 4 / 5;
+  }
+  .shelf-own {
+    padding-block-start: 0;
+    padding-inline-start: 48px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .shelf-sys {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .menu {

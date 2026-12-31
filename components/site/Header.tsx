@@ -195,33 +195,41 @@ export default function Header({ lang, d }: { lang: Locale; d: D }) {
       <dialog ref={shelf} className="sheet shelf" aria-label={d.nav.supplies} onClose={() => setOpen(null)} onClick={shut}>
         <div className="sheet-in wrap">
           <div className="sheet-top">
-            <p className="h4">{d.nav.chooseSystem}</p>
+            <p className="h3">{d.nav.supplies}</p>
             <form method="dialog">
               <button className="sheet-x">{d.ui.close}</button>
             </form>
           </div>
-          <p className="muted shelf-hint">{d.nav.ownerHint}</p>
-          <ul className="shelf-sys">
-            {SYSTEMS.map((s) => (
-              <li key={s}>
-                <Link href={href(lang, `supplies?for=${s}`)}>{d.systems[s]}</Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="shelf-cats">
-            {CATEGORIES.map((c) => (
-              <li key={c}>
-                <Link href={href(lang, `supplies/${c}`)}>
-                  <Pic name={CAT_PIC[c]} alt="" sizes="(min-width: 1024px) 240px, 40vw" />
-                  <b>{d.categories[c].name}</b>
-                  <span className="muted small">{d.categories[c].line}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href={href(lang, 'supplies')} className="link">
-            {d.nav.browseAll}
-          </Link>
+          <div className="shelf-in">
+            <ul className="shelf-cats">
+              {CATEGORIES.map((c) => (
+                <li key={c}>
+                  <Link href={href(lang, `supplies/${c}`)} aria-current={pathname.endsWith(`/supplies/${c}`) ? 'page' : undefined}>
+                    <Pic className="pic" name={CAT_PIC[c]} alt="" sizes="(min-width: 1024px) 18vw, 45vw" />
+                    <b>{d.categories[c].name}</b>
+                    <span className="muted small">{d.categories[c].line}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="shelf-own">
+              <p className="h4">{d.nav.chooseSystem}</p>
+              <p className="muted small">{d.nav.ownerHint}</p>
+              <ul className="shelf-sys">
+                {SYSTEMS.map((s) => (
+                  <li key={s}>
+                    <Link href={href(lang, `supplies?for=${s}`)}>
+                      <Pic className="pic" name={`guide/${s}-5`} alt="" sizes="112px" />
+                      <span>{d.nav[s]}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={href(lang, 'supplies')} className="link">
+                {d.nav.browseAll}
+              </Link>
+            </div>
+          </div>
         </div>
       </dialog>
 
