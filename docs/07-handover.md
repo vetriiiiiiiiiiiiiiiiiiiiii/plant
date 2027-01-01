@@ -51,6 +51,8 @@ tank: missing(),                          // the site says "Not confirmed yet"
 
 **The green front page.** The bare address (`yoursite.com`) opens [the front page](../app/[lang]/welcome/page.tsx) at `/en/welcome`, `/ar/welcome` or `/ur/welcome`, whichever language the browser asks for. The homepage stays at `/en`. To send people straight to the homepage instead, change `'/welcome'` to `''` in [middleware.ts](../middleware.ts). Its words are under `welcome` in the dictionaries, its colours in [welcome.css](../styles/welcome.css).
 
+**Oman and the UAE.** The site speaks to both since January 2027. The forms offer the 11 governorates of Oman and the 7 emirates (`PLACES` in [lib/catalogue.ts](../lib/catalogue.ts)). Whoever picks an emirate reads at once that delivery there is not confirmed (`uaeNote` in the dictionaries). Prices, consumer rights, shop information and the legal pages are still written for Oman only. Before anything is sold in the UAE, somebody has to settle: a licence to sell there or a local partner, customs and VAT, prices in dirhams, delivery, returns, and approval of the lamp and power supply.
+
 ## 7.5 Where requests go
 
 Every form posts to [one endpoint](../app/api/enquiry/route.ts). It checks the answers again on the server, stores the consent wording and the time with the request, and sends JSON to the address for that team.

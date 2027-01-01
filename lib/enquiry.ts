@@ -1,5 +1,5 @@
 /** Shared enquiry rules: used by every form in the browser and again by the API route. */
-import { GOVERNORATES, SYSTEMS, check, type ListItem } from './catalogue';
+import { PLACES, SYSTEMS, check, type ListItem } from './catalogue';
 
 export const KINDS = ['order', 'corporate', 'farm', 'support', 'general'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -41,7 +41,7 @@ const person: Spec[] = [
 export const FORMS: Record<Kind, Spec[]> = {
   order: [
     ...person,
-    { name: 'region', type: 'select', required: true, options: GOVERNORATES, half: true },
+    { name: 'region', type: 'select', required: true, options: PLACES, half: true },
     { name: 'city', type: 'text', required: true, max: 120, half: true, auto: 'address-level2' },
     { name: 'notes', type: 'textarea', max: 2000, extra: true },
   ],
@@ -64,7 +64,7 @@ export const FORMS: Record<Kind, Spec[]> = {
     { name: 'unit', type: 'select', required: true, options: AREA_UNITS, half: true },
     { name: 'needs', type: 'textarea', required: true, max: 2000 },
     ...person,
-    { name: 'region', type: 'select', required: true, options: GOVERNORATES },
+    { name: 'region', type: 'select', required: true, options: PLACES },
     { name: 'company', type: 'text', max: 160, extra: true, half: true, auto: 'organization' },
     { name: 'timeline', type: 'select', options: TIMELINES, extra: true, half: true },
     { name: 'budget', type: 'text', max: 120, extra: true },

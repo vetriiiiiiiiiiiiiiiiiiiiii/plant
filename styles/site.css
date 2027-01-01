@@ -1001,3 +1001,7 @@ html[data-grey] .foot {
 html[data-thumb] main {
   zoom: 0.25;
 }
+
+.f-note:not(:empty) {
+  margin-block-start: 8px;
+}

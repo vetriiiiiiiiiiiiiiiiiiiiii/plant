@@ -1,90 +1,136 @@
 /* ==========================================================================
-   The green front page. One hue, from deep shade to young leaf.
+   The front page: emerald, ivory and the copper of the logo. Much room, few things.
    ========================================================================== */
 .wel {
-  --g-deep: #123a1d;
-  --g: #2c7838;
-  --g-leaf: #63b56b;
-  --g-young: #dcead3;
-  --g-pale: #edf4e7;
+  --em: #0c2c1d;
+  --em-2: #123c28;
+  --ivory: #f5f1e6;
+  --cu: #c5814f;
+  --cu-hi: #e8b184;
 }
 .wel .w3 {
-  --wall: #1f5229;
+  --wall: #0e3321;
 }
 /* shade on the wall, in the colour of the wall: beside the products, or above them on a standing screen */
 .wel .w3-copy::before {
-  background: linear-gradient(90deg, rgb(10 38 18 / 0.72) 20%, rgb(10 38 18 / 0.5) 58%, transparent) !important;
+  background: linear-gradient(90deg, rgb(5 24 14 / 0.72) 20%, rgb(5 24 14 / 0.5) 58%, transparent) !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
 html[dir='rtl'] .wel .w3-copy::before {
-  background: linear-gradient(270deg, rgb(10 38 18 / 0.72) 20%, rgb(10 38 18 / 0.5) 58%, transparent) !important;
+  background: linear-gradient(270deg, rgb(5 24 14 / 0.72) 20%, rgb(5 24 14 / 0.5) 58%, transparent) !important;
 }
 @media (max-aspect-ratio: 1/1) {
   html[dir] .wel .w3-copy::before {
     inset: 0 0 auto !important;
     block-size: 135% !important;
-    background: linear-gradient(180deg, rgb(10 38 18 / 0.76) 58%, transparent) !important;
+    background: linear-gradient(180deg, rgb(5 24 14 / 0.76) 58%, transparent) !important;
   }
 }
+.wel .w3-text {
+  gap: 24px;
+}
 .wel-h {
-  color: #fff;
+  color: var(--ivory);
+}
+html .wel .w3-text .wel-h {
+  font-size: clamp(2.5rem, min(4.7vw, 9svh), 5.25rem);
+  line-height: 1.08;
+}
+html[lang='ar'] .wel .w3-text .wel-h {
+  font-size: clamp(2.75rem, min(5.4vw, 10svh), 6rem);
+  line-height: 1.3;
+}
+html[lang='ur'] .wel .w3-text .wel-h {
+  font-size: clamp(2rem, min(3.7vw, 7.4svh), 4rem);
+  line-height: 2;
+}
+.wel-h > span:not(.ar) {
+  display: block;
+  color: var(--cu-hi);
+}
+.wel .w3-text .wel-h .ar {
+  font-size: 0.66em;
+  color: var(--ivory);
 }
 .wel .w3-text .lead {
   max-inline-size: 27rem;
 }
-html .wel .w3-text .wel-h {
-  font-size: clamp(2.75rem, min(6vw, 11svh), 6.5rem);
-}
-html[lang='ur'] .wel .w3-text .wel-h {
-  font-size: clamp(2.25rem, min(4.6vw, 8.6svh), 4.75rem);
-}
-.wel-h > span:not(.ar) {
-  color: #a9dba3;
-}
-/* on green ground the button is the light one */
 .wel .wel-btn {
   border-color: transparent;
-  background: var(--g-pale);
-  color: var(--g-deep);
+  background: var(--cu-hi);
+  color: #1b1007;
 }
 .wel .wel-btn:hover {
-  background: #fff;
+  background: #f4cba8;
 }
 
+/* --- the name -------------------------------------------------------------- */
+.wel-name {
+  padding-block: clamp(96px, 13vw, 200px);
+  background: var(--ivory);
+  color: var(--em);
+  text-align: center;
+}
+.wel-name .h2 {
+  max-width: 17em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+/* a shape, not text: it keeps its size when a reader enlarges the letters (studio/letters.mjs) */
+.wel-word {
+  width: min(78%, 34rem);
+  aspect-ratio: 1200 / 441;
+  margin: 0 auto clamp(40px, 5vw, 72px);
+  background: linear-gradient(105deg, #7d4019 8%, #c98453 30%, #edbb90 44%, #a8612f 58%, #7d4019 76%, #d39160 96%) 50% 0 / 180% 100%;
+  -webkit-mask: url("/media/v4/world/mazraa-cut.webp") center / contain no-repeat;
+  mask: url("/media/v4/world/mazraa-cut.webp") center / contain no-repeat;
+}
+
+/* --- three places ---------------------------------------------------------- */
 .wel-where {
-  background: var(--g-young);
-  color: var(--g-deep);
-  --ink: #123a1d;
-  --ink-2: #29532f;
+  padding-block: clamp(88px, 11vw, 176px);
+  background: var(--em);
+  color: var(--ivory);
+  --ink: var(--ivory);
+  --ink-2: #c9d3c5;
+  --focus: var(--cu-hi);
   scroll-margin-block-start: var(--head);
 }
 .wel-ways {
   display: grid;
-  gap: 48px 24px;
-  margin-block-start: 48px;
+  gap: 64px clamp(24px, 4vw, 64px);
+  margin-block-start: clamp(40px, 5vw, 72px);
 }
 .wel-ways a {
   display: grid;
   gap: 8px;
   align-content: start;
-  height: 100%;
+  color: var(--ivory);
   text-decoration: none;
 }
 .wel-ways a > b {
-  margin-block-start: 16px;
+  margin-block-start: 20px;
+  color: var(--ivory);
+}
+.wel-ways a > span:not([class]) {
+  max-width: 24em;
+  color: var(--ink-2);
 }
 /* the leaf of the logo: two round corners, two pointed ones */
 .wel-leaf {
   display: block;
   aspect-ratio: 5 / 4;
   overflow: hidden;
-  border-radius: 4px 46% 4px 46%;
-  background: var(--g);
-  transition: border-radius var(--t-3) var(--e-out);
+  border-radius: 2px 46% 2px 46%;
+  background: var(--em-2);
+  outline: 1px solid var(--cu);
+  outline-offset: 10px;
+  margin: 11px;
+  transition: border-radius var(--t-3) var(--e-out), outline-offset var(--t-3) var(--e-out);
 }
 li:nth-child(even) > a > .wel-leaf {
-  border-radius: 46% 4px 46% 4px;
+  border-radius: 46% 2px 46% 2px;
 }
 .wel-leaf :is(picture, img) {
   width: 100%;
@@ -92,7 +138,7 @@ li:nth-child(even) > a > .wel-leaf {
 }
 .wel-leaf img {
   object-fit: cover;
-  transition: scale var(--t-3) var(--e-out);
+  transition: scale 1.2s var(--e-out);
 }
 /* the film frame has a black edge on top */
 .wel-ways li:last-child img {
@@ -107,15 +153,16 @@ li:nth-child(even) > a > .wel-leaf {
   justify-self: start;
   margin-block-start: 8px;
   padding-block: 4px;
-  border-block-end: 2px solid var(--g);
+  border-block-end: 1px solid var(--cu);
+  color: var(--cu-hi);
   font-weight: 500;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .wel-ways a:hover .wel-leaf {
-    border-radius: 4px;
+    outline-offset: 4px;
   }
   .wel-ways a:hover img {
-    scale: 1.04;
+    scale: 1.05;
   }
 }
 @media (min-width: 43.75em) {
@@ -123,26 +170,81 @@ li:nth-child(even) > a > .wel-leaf {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .wel-leaf {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
+  }
+}
+@media (min-width: 64em) {
+  /* the middle one hangs lower */
+  .wel-ways li:nth-child(2) {
+    margin-block-start: 96px;
   }
 }
 
+/* --- the gift -------------------------------------------------------------- */
+.wel-gift {
+  display: grid;
+  background: var(--ivory);
+  color: var(--em);
+  --ink: var(--em);
+  --ink-2: #33513f;
+}
+.wel-gift picture {
+  position: relative;
+  min-height: 78vw;
+  overflow: hidden;
+}
+.wel-gift img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 49% 50%;
+}
+.wel-gift-in {
+  align-self: center;
+  padding: clamp(64px, 8vw, 128px) var(--m);
+}
+.wel-gift .lead {
+  max-width: 28em;
+  margin-block: 24px 32px;
+}
+.wel-gift .wel-btn {
+  background: var(--em);
+  color: var(--ivory);
+}
+.wel-gift .wel-btn:hover {
+  background: #1c5439;
+}
+@media (min-width: 64em) {
+  .wel-gift {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  }
+  .wel-gift picture {
+    min-height: min(50vw, 52rem);
+  }
+  .wel-gift-in {
+    padding-inline: clamp(48px, 6vw, 112px) var(--m);
+  }
+}
+
+/* --- the channels ---------------------------------------------------------- */
 .wel-band {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: clamp(96px, 16vw, 208px);
-  background: #2c7838 linear-gradient(180deg, #2c7838, #1d5a29);
-  color: #fff;
-  --ink: #fff;
-  --ink-2: #fff;
-  --focus: #fff;
+  padding-block: clamp(96px, 16vw, 224px);
+  background: var(--em);
+  color: var(--ivory);
+  --ink: var(--ivory);
+  --ink-2: var(--ivory);
+  --focus: var(--cu-hi);
 }
 .wel-band .h1 {
   max-width: 12em;
 }
 .wel-band .lead {
-  max-width: 32em;
+  max-width: 30em;
   margin-block: 24px 32px;
 }
 .wel-lines {
@@ -152,24 +254,36 @@ li:nth-child(even) > a > .wel-leaf {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #35803f;
-  stroke-width: 14;
+  stroke: #1d5238;
+  stroke-width: 12;
 }
 .wel-lines circle {
-  fill: #1d5a29;
-  stroke: #d98d55;
-  stroke-width: 9;
+  fill: var(--em);
+  stroke: var(--cu);
+  stroke-width: 7;
 }
 [dir='rtl'] .wel-lines {
   scale: -1 1;
 }
-/* water runs along the channels as the band comes into view */
+/* what moves while the page is read: light over the word, water along the channels */
 @supports (animation-timeline: view()) {
+  html[data-motion='full'] .wel-word {
+    animation: wel-shine linear both;
+    animation-timeline: view();
+  }
   html[data-motion='full'] .wel-lines path {
     stroke-dasharray: 1;
     animation: wel-run linear both;
     animation-timeline: view();
     animation-range: entry 10% cover 55%;
+  }
+}
+@keyframes wel-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
   }
 }
 @keyframes wel-run {

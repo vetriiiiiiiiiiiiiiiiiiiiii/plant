@@ -82,7 +82,7 @@ layout(location=0) in vec3 aPos; out vec3 vW;
 void main(){ vW = aPos; gl_Position = uVP * vec4(aPos, 1.); }`;
 
 export const SET_F = `${HEAD}
-uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull; uniform vec4 uCoat;
+uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull; uniform vec4 uCoat, uInlayAt; uniform sampler2D uInlay;
 in vec3 vW; out vec4 o;
 ${SUN}${SKY}${FILM}${WET}
 vec3 room(int k, vec3 p){
@@ -124,6 +124,25 @@ void main(){
     n = normalize(vec3(-s.x, s.y, 1.)); a = uPaint * (.90 + .20 * m.b);
     float sun = pane(vW); if (sun > .003) sun *= shade(vW, .0125);
     sky *= 1. - .40 * exp(-vW.y * 30.);
+    // letters of copper, standing a little off the wall: edge light from the window, a thin shadow beside them
+    float metal = 0.; vec2 e = vec2(0.);
+    if (uInlayAt.z > 0.) {
+      vec2 q = vec2((vW.x - uInlayAt.x) / uInlayAt.z, 1. - (vW.y - uInlayAt.y) / uInlayAt.w);
+      if (q.x > .02 && q.x < .98 && q.y > .02 && q.y < .98) {
+        metal = smoothstep(.35, .65, texture(uInlay, q).r);
+        e = vec2(texture(uInlay, q + vec2(.004, 0.)).g - texture(uInlay, q - vec2(.004, 0.)).g, texture(uInlay, q - vec2(0., .008)).g - texture(uInlay, q + vec2(0., .008)).g);
+        float veil = texture(uInlay, q - vec2(.011, .016)).g * (1. - metal);
+        sun *= 1. - .85 * veil; sky *= 1. - .30 * veil;
+      }
+    }
+    if (metal > 0.) {
+      // polished metal shows its surroundings: dark room, bright window, a soft band between them that moves with the eye
+      vec3 f = normalize(vec3(-e * 1.9 + n.xy * .07, 1.)), r = reflect(-v, f), h = normalize(v + uSun);
+      float band = r.x * .9 + r.y * 1.7 + vW.x * .9, glow = smoothstep(-.15, .55, sin(band * 4.2 + .6)) * .8 + .2 * smoothstep(.2, 1., sin(band * 11.));
+      vec3 cu = mix(vec3(.105, .030, .010), vec3(.66, .315, .135), glow);
+      a = mix(a, cu, metal); n = normalize(mix(n, f, metal));
+      lamp += metal * (uSky * .16 * glow + uSunC * (.05 + sun) * (.10 + 1.5 * pow(max(dot(f, h), 0.), 40.)));
+    }
     vec3 c = a * (sky * (1. + (n.x * uSH[1] + n.y * uSH[2]) / uSH[0] * .55) + uSunC * sun * max(dot(n, uSun), 0.) + lamp * (1. + s.y * .8));
     o = vec4(film(wet(c, vW, uEye)), 1.);
   }

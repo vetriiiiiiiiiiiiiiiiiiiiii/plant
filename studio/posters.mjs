@@ -106,7 +106,7 @@ for (const name of names) {
       const { VIEWS, begin, step, studio } = await import('/views.js');
       document.body.innerHTML = '<canvas></canvas>';
       const e = Engine.make(document.querySelector('canvas')), v = VIEWS[view];
-      await e.load('/w', v.packs, v.maps, v.top, false);
+      await e.load('/w', v.packs, v.maps, v.top, false, v.letters);
       for (const x of extra ?? []) await e.more('/w', x);
       // drawn twice as large and scaled down: calm edges
       e.size(w, h, 2);

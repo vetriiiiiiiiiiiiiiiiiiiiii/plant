@@ -144,6 +144,23 @@ test('C03: an unconfirmed plant says so and cannot be chosen', async (p, h) => {
 });
 
 /* ---------------------------------------------------------------- order and repeat */
+for (const lang of ['en', 'ar', 'ur'])
+  test(`A visitor from Dubai (${lang}) can send a request and reads that delivery is not settled`, async (p, h) => {
+    await h.go(`/${lang}/supplies/pods`);
+    await h.press('#POD-BASIL .item-buy .btn');
+    await h.go(`/${lang}/list`);
+    await h.fill('name', 'Test Person');
+    await h.fill('contact', '+971 50 000 0000');
+    same(await p.$$eval('form [name="region"] optgroup', (e) => e.map((g) => g.children.length).join()), '11,7', 'places in the list');
+    same(await p.$eval('.f-note', (e) => e.textContent), '', 'note before choosing');
+    await h.fill('region', 'dubai');
+    await h.until(() => document.querySelector('.f-note')?.textContent.length > 40, 'nothing is said about delivery to the UAE');
+    await h.fill('city', 'Dubai');
+    await h.agree();
+    await h.press('form .btn[type=submit]');
+    await h.sent();
+  }, { w: lang === 'en' ? 1440 : 390 });
+
 test('Order request: errors, confirmation, then the same order again', async (p, h) => {
   await h.go('/en/supplies/pods');
   await h.press('#POD-BASIL .item-buy .btn');
@@ -420,7 +437,8 @@ for (const [lang, w] of [['en', 1440], ['ar', 390], ['ur', 390]])
     await h.go('/');
     await h.at(`/${lang}/welcome`);
     const to = await p.$$eval('.wel a[href]', (e) => e.map((x) => x.getAttribute('href')));
-    for (const t of ['', '/c03', '/c08', '/farms', '/supplies', '#where']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
+    for (const t of ['', '/c03', '/c08', '/farms', '/gifting', '/gifting#company', '/supplies', '#where']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
+    same(await p.$eval('.wel-word', (e) => e.getAttribute('aria-label')), 'مزرعة', 'the word');
     await h.press('.wel .wel-btn');
     await h.at(`/${lang}`);
     await h.go(`/${lang}/welcome`);

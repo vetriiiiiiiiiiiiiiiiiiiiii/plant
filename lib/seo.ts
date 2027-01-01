@@ -5,7 +5,7 @@ import { SITE } from './site';
 
 export type MetaKey = Exclude<keyof Dictionary['meta'], 'siteName'>;
 
-const picture = (route: string) => (route.startsWith('c08') || route === 'support/c08' ? 'c08' : route.startsWith('compare') ? 'both' : route.startsWith('farm') ? 'farms' : route.startsWith('gifting') ? 'gifting' : 'c03');
+const picture = (route: string) => (route.startsWith('c08') || route === 'support/c08' ? 'c08' : route.startsWith('compare') || route === 'welcome' ? 'both' : route.startsWith('farm') ? 'farms' : route.startsWith('gifting') ? 'gifting' : 'c03');
 
 export function pageMetadata(lang: Locale, key: MetaKey, route = '', index = true): Metadata {
   const d = getDictionary(lang);

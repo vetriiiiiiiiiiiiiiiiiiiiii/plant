@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getDictionary } from '@/dictionaries';
 import { href, type Locale } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/seo';
+import { SITE } from '@/lib/site';
 import Ar from '@/components/site/Ar';
 import Pic from '@/components/site/Pic';
 import World from '@/components/world/World';
@@ -25,7 +26,7 @@ export default async function Welcome({ params }: P) {
       <World view="welcome" alt={`${d.cat.systems.c03}, ${d.cat.systems.c08}`} night d={d.ui}>
         <h1 className="h1 wel-h">
           {w.l1} <span>{w.l2}</span>
-          <Ar t={`${w.l1} ${w.l2}`} ar="ازرع شيئًا أخضر." lang={lang} />
+          <Ar t={`${w.l1} ${w.l2}`} ar="خُضرة من زرع يدك." lang={lang} />
         </h1>
         <p className="lead">{w.sub}</p>
         <p className="acts">
@@ -34,7 +35,15 @@ export default async function Welcome({ params }: P) {
         </p>
       </World>
 
-      <section className="section wel-where" id="where">
+      {/* the word on the wall, explained; on a phone it is seen here for the first time */}
+      <section className="wel-name">
+        <div className="wrap">
+          <div className="wel-word" role="img" lang="ar" aria-label="مزرعة" />
+          <p className="h2">{w.name}</p>
+        </div>
+      </section>
+
+      <section className="wel-where" id="where">
         <div className="wrap">
           <h2 className="h2">{w.title}<Ar t={w.title} lang={lang} /></h2>
           <ul className="wel-ways">
@@ -56,6 +65,22 @@ export default async function Welcome({ params }: P) {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="wel-gift">
+        <picture>
+          <source type="image/avif" srcSet={`${SITE.world}/gifting-end-wide-1300.avif 1300w, ${SITE.world}/gifting-end-wide-2600.avif 2600w`} sizes="(min-width: 64em) 130vw, 240vw" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${SITE.world}/gifting-end-wide-1300.webp`} width={2600} height={1000} alt="" loading="lazy" />
+        </picture>
+        <div className="wel-gift-in">
+          <h2 className="h1">{w.gift}<Ar t={w.gift} lang={lang} /></h2>
+          <p className="lead">{w.giftBody}</p>
+          <p className="acts">
+            <Link className="btn wel-btn" href={href(lang, 'gifting')}>{d.gifting.one}</Link>
+            <Link className="link" href={href(lang, 'gifting#company')}>{d.gifting.many}</Link>
+          </p>
         </div>
       </section>
 

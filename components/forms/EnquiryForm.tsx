@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { Dictionary } from '@/dictionaries';
 import { FORMS, clean, validate, type Code, type Errors, type Kind, type Spec, type Values } from '@/lib/enquiry';
-import type { ListItem } from '@/lib/catalogue';
+import { EMIRATES, GOVERNORATES, isEmirate, type ListItem } from '@/lib/catalogue';
 import { earlyAnswers } from '@/lib/early';
 import { href, type Locale } from '@/lib/i18n';
 import { track } from '@/lib/track';
@@ -193,7 +193,11 @@ export default function EnquiryForm({ lang, kind, d, words: w, initial = {}, ite
         ) : f.type === 'select' ? (
           <select {...common} onChange={(e) => set(f.name, e.target.value)}>
             <option value="">{d.choose}</option>
-            {f.options!.map((o) => <option key={o} value={o}>{choices[o]}</option>)}
+            {f.name === 'region'
+              ? ([[w.regions.oman, GOVERNORATES], [w.regions.uae, EMIRATES]] as const).map(([land, list]) => (
+                  <optgroup key={land} label={land}>{list.map((o) => <option key={o} value={o}>{choices[o]}</option>)}</optgroup>
+                ))
+              : f.options!.map((o) => <option key={o} value={o}>{choices[o]}</option>)}
           </select>
         ) : (
           <input
@@ -205,6 +209,7 @@ export default function EnquiryForm({ lang, kind, d, words: w, initial = {}, ite
             onChange={(e) => set(f.name, e.target.value)}
           />
         )}
+        {f.name === 'region' && <p className="small muted f-note" role="status">{isEmirate(v.region ?? '') ? d.uaeNote : ''}</p>}
         {err(f.name)}
       </div>
     );

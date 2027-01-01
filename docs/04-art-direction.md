@@ -46,6 +46,8 @@ Green, sand and copper come from the MazraRobo logo. The button green is one ste
 - It reads left to right in all three languages. On the narrowest phones, or with very large text, only the mark stays.
 - `node studio/brand.mjs` makes the browser icons, the sharing pictures and the logo files in `public/media/brand`. The browser tab shows only the sprout, because the whole mark blurs at that size.
 
+**The front page** has a palette of its own in [welcome.css](../styles/welcome.css): emerald, ivory and the copper of the logo. The copper word on the wall is مزرعة (mazra'a, farm), the word the name begins with. It is set in Aref Ruqaa and lit in the 3D scene like everything else. `node studio/letters.mjs` makes it, and `letters` and `inlay` in [views.ts](../components/world/views.ts) place it. On a standing screen the headline needs the wall, so the word appears just below the opening instead. No domes, lanterns, palms or camels: the page speaks to Arab readers through the script, the majlis and the gift.
+
 ## 4.4 Pictures
 
 There are three kinds, and the site always says which one you are looking at.

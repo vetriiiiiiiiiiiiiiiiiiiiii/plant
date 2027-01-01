@@ -254,6 +254,10 @@ export const samplePrice = (item: ListItem) => (SAMPLE_PRICES[item.kind === 'dev
 // ---------------------------------------------------------------- Oman
 export const GOVERNORATES = ['muscat', 'dhofar', 'musandam', 'buraimi', 'dakhiliyah', 'batinahNorth', 'batinahSouth', 'sharqiyahNorth', 'sharqiyahSouth', 'dhahirah', 'wusta'] as const;
 export type Governorate = (typeof GOVERNORATES)[number];
+/** The UAE: requests are welcome, delivery there is not settled yet. */
+export const EMIRATES = ['abuDhabi', 'dubai', 'sharjah', 'ajman', 'ummAlQuwain', 'rasAlKhaimah', 'fujairah'] as const;
+export const isEmirate = (v: string) => (EMIRATES as readonly string[]).includes(v);
+export const PLACES = [...GOVERNORATES, ...EMIRATES] as const;
 
 /** Where each item can be delivered. Empty until delivery areas are agreed. */
 export const regions: Record<string, Fact<readonly Governorate[]>> = {};

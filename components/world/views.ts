@@ -31,6 +31,8 @@ export type View = {
   /** Height of the picture as an angle: lying picture, standing picture. */
   fov: [number, number];
   act: keyof typeof ACTS;
+  /** Lettering for the wall (studio/letters.mjs). */
+  letters?: string;
   /** Dragging turns the machine itself, all the way round. */
   spin?: boolean;
   /** How far the camera may swing, in radians. */
@@ -69,7 +71,7 @@ export const VIEWS = {
   gifting: { packs: [...DESK, 'basil', 'box'], maps: ['c03'], top: 'walnut', at: [-0.04, 0.42, 1.6], to: [0.05, 0.215, 0], fov: [24, 48], act: 'gift', start: true, tall: { to: [0.085, 0.235, 0] } },
   support: { packs: [...DESK, 'basil'], maps: ['c03'], top: 'walnut', at: [0.10, 0.36, 1.10], to: [0, 0.190, 0], fov: [27, 50], act: 'care' },
   about: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.10, 0.46, 1.95], to: [-0.06, 0.232, 0], fov: [29, 47], act: 'both', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
-  welcome: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.12, 0.40, 1.85], to: [-0.02, 0.232, 0], fov: [24.5, 46], act: 'green', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
+  welcome: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.12, 0.40, 1.85], to: [-0.035, 0.345, 0], fov: [31, 46], act: 'green', letters: 'mazraa', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
   farms: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.93, 0.225, 0.80], to: [0.0, 0.145, 0.0], fov: [24, 54], act: 'rows', swing: 0.10 },
   flight: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.98, 0.115, 0.60], to: [0.0, 0.120, 0.0], fov: [26, 50], act: 'flight', swing: 0.06 },
   machine: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.86, 0.275, 0.98], to: [0.0, 0.134, 0.0], fov: [22.5, 22.5], act: 'yard', mid: true, spin: true, swing: 0.10 },
@@ -364,11 +366,17 @@ const ACTS = {
   green: {
     build(e) {
       const s = BOTH.build(e, false, [-0.215, 0.17, 0.13, -0.03]);
-      e.paint = [0.060, 0.160, 0.070];
-      e.coat = [0.024, 0.074, 0.030, 0.94];
+      e.paint = [0.020, 0.078, 0.043];
+      e.coat = [0.006, 0.036, 0.023, 0.96];
+      // مزرعة, mazra'a, the farm in the name. On a standing screen the page's own words have that place
+      if (!e.tall) e.inlay = [-0.41, 0.415, 0.86, 0.43];
       return s;
     },
-    step: BOTH.step,
+    step(e, n, s: ReturnType<typeof BOTH.build>) {
+      BOTH.step(e, n, s);
+      // on to late afternoon, when the lamps come on
+      day(e, lerp(0.45, 1.55, ease(n.intro)), ease((n.intro - 0.7) / 0.3) * 0.55);
+    },
   },
   rows: ROWS,
   /** From between the plants to high above the rows. */
