@@ -33,4 +33,6 @@ export function swapLocale(pathname: string, next: Locale) {
   return parts.join('/') || `/${next}`;
 }
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3100').replace(/\/$/, '');
+/** The public address, for search engines and shared links: your own domain if set, else the one Vercel gives. */
+const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || (onVercel ? `https://${onVercel}` : 'http://localhost:3100')).replace(/\/$/, '');

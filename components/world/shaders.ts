@@ -9,7 +9,13 @@ uniform mat4 uVP, uSM; uniform vec3 uEye, uSun, uSunC, uSky, uLampC, uSH[4]; uni
 
 /** Sun through the window and past the tree outside, then past whatever stands in the way. */
 const SUN = `
-uniform sampler2D uLeafy; uniform sampler2DShadow uShadow; uniform vec4 uWin; uniform float uWinX, uTree, uSoft;
+uniform sampler2D uLeafy; uniform sampler2DShadow uShadow; uniform vec4 uWin; uniform float uWinX, uTree, uSoft, uStars;
+// a carved screen in the window: eight-pointed stars, and small diamonds where four of them meet
+float carved(vec2 q, float s){
+  vec2 c = abs(fract(q / .30) - .5) * .30; float a = max(c.x, c.y), b = (c.x + c.y) * .70711;
+  float star = min(a, b) - .098, gem = (.30 - c.x - c.y) * .70711 - .040;
+  return max(smoothstep(s, -s, star), smoothstep(s, -s, gem));
+}
 float pane(vec3 p){
 #ifdef FIELD
   return 1.;
@@ -20,6 +26,7 @@ float pane(vec3 p){
   float s = .006 + .0085 * t;
   vec2 e = smoothstep(vec2(-s), vec2(s), w) * smoothstep(vec2(-s), vec2(s), 1. - w);
   float bars = smoothstep(.012, .016 + s * 1.7, min(abs(w.x - .3333), abs(w.x - .6667))) * smoothstep(.010, .014 + s * 1.7, abs(w.y - .52));
+  if (uStars > 0.) bars = mix(bars, carved(q.zy, s * .62), uStars);
   vec3 r = q + uSun * (1.5 / -uSun.x);
   vec2 g = r.zy * vec2(.42, .44) + vec2(sin(uT * .31 + r.y * 1.3) * .010 + sin(uT * .83) * .003, sin(uT * .43 + r.z * 1.1) * .008);
   float f = texture(uLeafy, g).r;
@@ -82,7 +89,7 @@ layout(location=0) in vec3 aPos; out vec3 vW;
 void main(){ vW = aPos; gl_Position = uVP * vec4(aPos, 1.); }`;
 
 export const SET_F = `${HEAD}
-uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull; uniform vec4 uCoat, uInlayAt; uniform sampler2D uInlay;
+uniform int uKind; uniform sampler2D uTop, uRoom, uRelief, uOwn0, uOwn1; uniform vec4 uArea, uAt0, uAt1; uniform vec3 uPaint; uniform vec4 uFoot[3]; uniform vec2 uTile; uniform float uGloss, uFull; uniform vec4 uCoat; uniform float uHalo;
 in vec3 vW; out vec4 o;
 ${SUN}${SKY}${FILM}${WET}
 vec3 room(int k, vec3 p){
@@ -124,25 +131,8 @@ void main(){
     n = normalize(vec3(-s.x, s.y, 1.)); a = uPaint * (.90 + .20 * m.b);
     float sun = pane(vW); if (sun > .003) sun *= shade(vW, .0125);
     sky *= 1. - .40 * exp(-vW.y * 30.);
-    // letters of copper, standing a little off the wall: edge light from the window, a thin shadow beside them
-    float metal = 0.; vec2 e = vec2(0.);
-    if (uInlayAt.z > 0.) {
-      vec2 q = vec2((vW.x - uInlayAt.x) / uInlayAt.z, 1. - (vW.y - uInlayAt.y) / uInlayAt.w);
-      if (q.x > .02 && q.x < .98 && q.y > .02 && q.y < .98) {
-        metal = smoothstep(.35, .65, texture(uInlay, q).r);
-        e = vec2(texture(uInlay, q + vec2(.004, 0.)).g - texture(uInlay, q - vec2(.004, 0.)).g, texture(uInlay, q - vec2(0., .008)).g - texture(uInlay, q + vec2(0., .008)).g);
-        float veil = texture(uInlay, q - vec2(.011, .016)).g * (1. - metal);
-        sun *= 1. - .85 * veil; sky *= 1. - .30 * veil;
-      }
-    }
-    if (metal > 0.) {
-      // polished metal shows its surroundings: dark room, bright window, a soft band between them that moves with the eye
-      vec3 f = normalize(vec3(-e * 1.9 + n.xy * .07, 1.)), r = reflect(-v, f), h = normalize(v + uSun);
-      float band = r.x * .9 + r.y * 1.7 + vW.x * .9, glow = smoothstep(-.15, .55, sin(band * 4.2 + .6)) * .8 + .2 * smoothstep(.2, 1., sin(band * 11.));
-      vec3 cu = mix(vec3(.105, .030, .010), vec3(.66, .315, .135), glow);
-      a = mix(a, cu, metal); n = normalize(mix(n, f, metal));
-      lamp += metal * (uSky * .16 * glow + uSunC * (.05 + sun) * (.10 + 1.5 * pow(max(dot(f, h), 0.), 40.)));
-    }
+    // the lamp behind the letters
+    vec2 hd = max(abs(vW.xy - vec2(.02, .625)) - vec2(.36, .07), 0.); lamp += vec3(2.5, 1.45, .70) * uHalo * exp(-length(hd) * 8.5);
     vec3 c = a * (sky * (1. + (n.x * uSH[1] + n.y * uSH[2]) / uSH[0] * .55) + uSunC * sun * max(dot(n, uSun), 0.) + lamp * (1. + s.y * .8));
     o = vec4(film(wet(c, vW, uEye)), 1.);
   }
@@ -240,6 +230,11 @@ void main(){
     vec2 g = vP.xz * 2.6 + vP.y * vec2(3.1, 2.3); float d = texture(uRelief, g).b * .6 + texture(uRelief, g * 3.7).b * .4, k = clamp(.62 - vP.y * 2.9 + max(vN.y, 0.) * .35 + (1. - vL.x) * .35, .05, 1.);
     k *= smoothstep(.95, .55, d) * .75 + .18; if (dot(a, vec3(1.)) > .06) { a = mix(a, vec3(.27, .19, .12), k * .62); rough = mix(rough, .85, k); } else rough = mix(rough, .75, k); }
 #endif
+  // polished copper: hammered a little, so light and dark slide over it as the eye moves
+  float dark = 1.;
+  if (vC == 14) { metal = 1.; rough = .17;
+    vec3 q = vW * vec3(9., 11., 9.); n = normalize(n + vec3(sin(q.x + 1.7 * sin(q.y * .7)), sin(q.y * 1.3 + 1.1 * sin(q.x * .8)), 0.) * .075);
+    vec3 r = reflect(-v, n); float band = r.x * 1.5 + r.y * 2.3 + vW.x * .8; dark = .10 + 1.25 * smoothstep(-.35, .75, sin(band * 3.1 + .4)) * (.75 + .25 * sin(band * 9.)); }
   if (vC == 12) { rough = .88; f0 = .025; } else if (vC == 13) glow = a * 5. * uOn;
   if (vC == 2 && dot(uShell, vec3(1.)) < .3) rough = .33;
 #endif
@@ -255,6 +250,10 @@ void main(){
   float e = pow(1. - nv, 5.) * (1. - rough * .75); vec3 G = F * (1. - rough * .25) + (max(vec3(1. - rough), F) - F) * e;
   vec3 R = reflect(-v, n);
   c += (mirror(R, rough * 6.) * (1. + metal * .5) + around(n) * metal * .85) * G * mix(air, 1., metal * .35) + S * metal * a * max(nl, 0.) * .35;
+#ifndef PLANT
+  if (vC == 14) { c *= dark; // by night a warm light stands below the letters
+    c += a * vec3(1., .74, .48) * uOn * (.06 + .95 * dark * dark) * (.45 + .9 * max(dot(n, normalize(vec3(.1, -.8, .55))), 0.)) * exp(-max(vW.y - .48, 0.) * 2.2); }
+#endif
   c += uLampC * G * lamp * .55 * pow(max(R.y, 0.), 3.) + uLampC * a * metal * lamp * .5;
 #ifdef FIELD
   c = mist(c, vW);

@@ -6,7 +6,8 @@ import { pageMetadata } from '@/lib/seo';
 import { SITE } from '@/lib/site';
 import Ar from '@/components/site/Ar';
 import Pic from '@/components/site/Pic';
-import World from '@/components/world/World';
+import Ride from '@/components/welcome/Ride';
+import { arabicFor } from '@/lib/arabic';
 import '@/styles/welcome.css';
 
 type P = { params: Promise<{ lang: Locale }> };
@@ -21,27 +22,17 @@ export default async function Welcome({ params }: P) {
   const { lang } = await params;
   const d = getDictionary(lang);
   const w = d.welcome;
+  const ar = (t?: string | null) => (lang === 'en' && t ? t : undefined);
   return (
     <div className="wel">
-      <World view="welcome" alt={`${d.cat.systems.c03}, ${d.cat.systems.c08}`} night d={d.ui}>
-        <h1 className="h1 wel-h">
-          {w.l1} <span>{w.l2}</span>
-          <Ar t={`${w.l1} ${w.l2}`} ar="خُضرة من زرع يدك." lang={lang} />
-        </h1>
-        <p className="lead">{w.sub}</p>
-        <p className="acts">
-          <Link className="btn wel-btn" href={href(lang)}>{w.enter}</Link>
-          <a className="link" href="#where">{w.look}</a>
-        </p>
-      </World>
-
-      {/* the word on the wall, explained; on a phone it is seen here for the first time */}
-      <section className="wel-name">
-        <div className="wrap">
-          <div className="wel-word" role="img" lang="ar" aria-label="مزرعة" />
-          <p className="h2">{w.name}</p>
-        </div>
-      </section>
+      <Ride
+        d={{
+          ...d.ui, l1: w.l1, l2: w.l2, ar: ar('خُضرة من زرع يدك.'), sub: w.sub, enter: w.enter, look: w.look, home: href(lang), alt: `${d.cat.systems.c03}, ${d.cat.systems.c08}`,
+          word: { title: w.word, ar: undefined, body: w.wordBody },
+          eve: { title: w.eve, ar: ar(arabicFor(w.eve)), body: w.eveBody },
+          whole: { title: w.whole, ar: ar(arabicFor(w.whole)), body: w.wholeBody },
+        }}
+      />
 
       <section className="wel-where" id="where">
         <div className="wrap">

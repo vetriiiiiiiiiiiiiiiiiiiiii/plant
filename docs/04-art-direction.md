@@ -46,7 +46,14 @@ Green, sand and copper come from the MazraRobo logo. The button green is one ste
 - It reads left to right in all three languages. On the narrowest phones, or with very large text, only the mark stays.
 - `node studio/brand.mjs` makes the browser icons, the sharing pictures and the logo files in `public/media/brand`. The browser tab shows only the sprout, because the whole mark blurs at that size.
 
-**The front page** has a palette of its own in [welcome.css](../styles/welcome.css): emerald, ivory and the copper of the logo. The copper word on the wall is مزرعة (mazra'a, farm), the word the name begins with. It is set in Aref Ruqaa and lit in the 3D scene like everything else. `node studio/letters.mjs` makes it, and `letters` and `inlay` in [views.ts](../components/world/views.ts) place it. On a standing screen the headline needs the wall, so the word appears just below the opening instead. No domes, lanterns, palms or camels: the page speaks to Arab readers through the script, the majlis and the gift.
+**The front page** has a palette of its own in [welcome.css](../styles/welcome.css): emerald, ivory and the copper of the logo. Its opening is a ride in four chapters through one room, steered by scrolling (`majlis` in [views.ts](../components/world/views.ts), words in [Ride.tsx](../components/welcome/Ride.tsx)):
+
+1. Sunlight falls through a carved screen of eight-pointed stars. Five pieces of solid copper fly in and become مزرعة (mazra'a, farm), the word the name begins with.
+2. The camera walks along the letters from right to left, as they are read.
+3. Evening: the lamps come on over the C08.
+4. The whole room by lamplight, with a warm light behind the word.
+
+`node studio/letters.mjs` traces the word from Aref Ruqaa and gives it depth and a rounded edge. The star screen is `carved` in [shaders.ts](../components/world/shaders.ts) and is calculated, not a picture. On a standing screen the letters arrive in the second chapter, because the headline needs the wall in the first. No domes, lanterns, palms or camels: the page speaks to Arab readers through the script, the geometry, the majlis and the gift.
 
 ## 4.4 Pictures
 

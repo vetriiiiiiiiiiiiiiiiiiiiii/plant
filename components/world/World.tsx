@@ -7,7 +7,7 @@ import { useWorld } from './use';
 import type { ViewName } from './views';
 
 /** Openings that begin with a picture of their own (a closed box, seedlings under their domes). */
-const START: Partial<Record<ViewName, true>> = { gifting: true, about: true, welcome: true };
+const START: Partial<Record<ViewName, true>> = { gifting: true, about: true };
 
 /** The opening of a page: one real place in 3D, with the page's first words in it. */
 export default function World({ view, alt = '', size = 'full', night, d, children }: { view: ViewName; alt?: string; size?: 'full' | 'low'; night?: boolean; d: MotionWords; children: ReactNode }) {

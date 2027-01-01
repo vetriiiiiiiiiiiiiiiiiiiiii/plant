@@ -40,6 +40,9 @@ const LIST = {
   'about-end': s('about', both),
   'welcome-start': s('welcome', both, { intro: 0, warm: false }),
   'welcome-end': s('welcome', both),
+  'welcome-word': s('welcome', both, { hold: 0.33 }),
+  'welcome-eve': s('welcome', both, { hold: 0.60 }),
+  'welcome-night': s('welcome', both, { hold: 1 }),
   'farms-end': s('farms', both, { warm: false }),
   'flight-start': s('flight', both, { warm: false }),
   'flight-end': s('flight', both, { warm: false, hold: 0.62 }),
@@ -106,7 +109,7 @@ for (const name of names) {
       const { VIEWS, begin, step, studio } = await import('/views.js');
       document.body.innerHTML = '<canvas></canvas>';
       const e = Engine.make(document.querySelector('canvas')), v = VIEWS[view];
-      await e.load('/w', v.packs, v.maps, v.top, false, v.letters);
+      await e.load('/w', v.packs, v.maps, v.top, false);
       for (const x of extra ?? []) await e.more('/w', x);
       // drawn twice as large and scaled down: calm edges
       e.size(w, h, 2);

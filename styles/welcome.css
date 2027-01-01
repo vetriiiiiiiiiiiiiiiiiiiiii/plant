@@ -65,26 +65,44 @@ html[lang='ur'] .wel .w3-text .wel-h {
   background: #f4cba8;
 }
 
-/* --- the name -------------------------------------------------------------- */
-.wel-name {
-  padding-block: clamp(96px, 13vw, 200px);
-  background: var(--ivory);
-  color: var(--em);
-  text-align: center;
+/* --- the ride: four chapters in one room ----------------------------------- */
+html[data-motion='full'] .w3-wel.w3-home:not([data-plain]) {
+  block-size: 560svh;
 }
-.wel-name .h2 {
-  max-width: 17em;
-  margin-inline: auto;
-  text-wrap: balance;
+.w3-wel .w3-text h2.h1 {
+  font-size: clamp(2.125rem, min(3.7vw, 7.4svh), 4.25rem);
+  color: var(--ivory);
 }
-/* a shape, not text: it keeps its size when a reader enlarges the letters (studio/letters.mjs) */
-.wel-word {
-  width: min(78%, 34rem);
-  aspect-ratio: 1200 / 441;
-  margin: 0 auto clamp(40px, 5vw, 72px);
-  background: linear-gradient(105deg, #7d4019 8%, #c98453 30%, #edbb90 44%, #a8612f 58%, #7d4019 76%, #d39160 96%) 50% 0 / 180% 100%;
-  -webkit-mask: url("/media/v4/world/mazraa-cut.webp") center / contain no-repeat;
-  mask: url("/media/v4/world/mazraa-cut.webp") center / contain no-repeat;
+html[lang='ur'] .w3-wel .w3-text h2.h1 {
+  font-size: clamp(1.75rem, min(2.9vw, 6svh), 3.25rem);
+  line-height: 2;
+}
+.w3-wel .w3-text h2 .ar {
+  font-size: 0.6em;
+  color: var(--cu-hi);
+}
+html[data-motion='full'] .w3-wel .w3-rail {
+  border-color: rgb(232 177 132 / 0.7) !important;
+}
+.w3-wel .w3-rail > i::before {
+  background: var(--cu);
+}
+
+/* beside the letters there is no room for words: they stand below them */
+@media (min-aspect-ratio: 1001/1000) {
+  .wel-word .w3-copy {
+    align-items: flex-end;
+    padding-block-end: clamp(28px, 9svh, 96px);
+  }
+  .wel .wel-word .w3-copy::before,
+  html[dir] .wel .wel-word .w3-copy::before {
+    inset: 46% 0 0 !important;
+    background: linear-gradient(0deg, rgb(5 24 14 / 0.9) 45%, transparent) !important;
+  }
+  .wel-word .w3-text {
+    gap: 10px;
+    max-inline-size: 60vw;
+  }
 }
 
 /* --- three places ---------------------------------------------------------- */
@@ -267,10 +285,6 @@ li:nth-child(even) > a > .wel-leaf {
 }
 /* what moves while the page is read: light over the word, water along the channels */
 @supports (animation-timeline: view()) {
-  html[data-motion='full'] .wel-word {
-    animation: wel-shine linear both;
-    animation-timeline: view();
-  }
   html[data-motion='full'] .wel-lines path {
     stroke-dasharray: 1;
     animation: wel-run linear both;
@@ -278,16 +292,13 @@ li:nth-child(even) > a > .wel-leaf {
     animation-range: entry 10% cover 55%;
   }
 }
-@keyframes wel-shine {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
 @keyframes wel-run {
   from {
     stroke-dashoffset: 1;
   }
+}
+
+/* white lamps and bright copper pass behind the menu during the ride */
+body:has(.w3-wel) .head.is-night::before {
+  background: linear-gradient(180deg, rgb(4 18 11 / 0.88) 48%, transparent);
 }

@@ -69,7 +69,7 @@ export type Room = { sh: number[][]; win: number[]; wall: number; area: number[]
 export type Stand = { map: string; x: number; z: number; turn: number };
 
 const UNIT = { leaf: 0, leafN: 1, relief: 2, env: 3, leafy: 4, shadow: 5, top: 6, room: 7, own0: 8, own1: 9 };
-const SAMPLERS: Record<string, number> = { uLeaf: 0, uLeafN: 1, uRelief: 2, uEnv: 3, uLeafy: 4, uShadow: 5, uTop: 6, uRoom: 7, uSkyline: 7, uOwn0: 8, uOwn1: 9, uInlay: 10 };
+const SAMPLERS: Record<string, number> = { uLeaf: 0, uLeafN: 1, uRelief: 2, uEnv: 3, uLeafy: 4, uShadow: 5, uTop: 6, uRoom: 7, uSkyline: 7, uOwn0: 8, uOwn1: 9 };
 
 export class Engine {
   readonly gl: WebGL2RenderingContext;
@@ -98,8 +98,10 @@ export class Engine {
   paint: Vec = [0.74, 0.715, 0.655]; gloss = 1; set = true;
   /** Paint on the table: colour, and how much it covers. */
   coat: [number, number, number, number] = [0, 0, 0, 0];
-  /** Letters on the wall: left, bottom, width, height. No width, no letters. */
-  inlay: [number, number, number, number] = [0, 0, 0, 0];
+  /** A carved screen in the window, 0 to 1. */
+  stars = 0;
+  /** Warm light on the wall behind the letters. */
+  halo = 0;
   wind: [number, number] = [0, 0];
   /** Outdoors: place of the blade, thickness of the air, pool of light on the ground (middle and size). */
   field = false; cut = -9; fog = 0.16; beam = [0.40, 0, 0.17, 0.11];
@@ -161,7 +163,7 @@ export class Engine {
   }
 
   /** `packs`: machines, parts and plants. `top`: the table. `weak`: a small device. */
-  async load(base: string, packs: string[], maps: string[], top: string, weak: boolean, letters?: string) {
+  async load(base: string, packs: string[], maps: string[], top: string, weak: boolean) {
     this.weak = weak;
     this.base = base;
     const gl = this.gl, field = (this.field = top === 'soil'), taps = `#define TAPS ${weak ? 5 : 12}\n${field ? '#define FIELD\n' : ''}`;
@@ -178,15 +180,13 @@ export class Engine {
       return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
     };
     const names = field ? ['leaves', 'leaves-n', 'soil-n', 'env-field', 'leafy', 'soil', 'sky'] : ['leaves', 'leaves-n', 'wall', 'env', 'leafy', top, 'room'];
-    const inlay = letters ? pic(letters) : null;
     const all = Promise.all([Promise.all(names.map(pic)), Promise.all(maps.map((m) => pic(`${m}-light`))), fetch(`${base}/${field ? 'field' : 'room'}.json`).then((r) => r.json()), Promise.all(packs.map((p) => loadPack(`${base}/${p}.bin`)))]);
-    const [pics, own, room, got] = await all, words = await inlay;
-    if (this.lost) { words?.close(); [...pics, ...own].forEach((im) => im.close()); return; }
+    const [pics, own, room, got] = await all;
+    if (this.lost) { [...pics, ...own].forEach((im) => im.close()); return; }
     this.room = room;
     const units = ['leaf', 'leafN', 'relief', 'env', 'leafy', 'top', 'room'];
     pics.forEach((im, i) => { this.tex[units[i]] = this.texture(im, i === 6 || i === 3 ? gl.CLAMP_TO_EDGE : gl.REPEAT, i < 2 ? 4 : 20, i === 5 ? 8 : 1); });
     own.forEach((im, i) => { this.own[maps[i]] = this.texture(im, gl.CLAMP_TO_EDGE, 0, 1); });
-    if (words) this.tex.inlay = this.texture(words, gl.CLAMP_TO_EDGE, 20, 4);
     got.forEach(({ head, body }, i) => { this.heads[packs[i]] = head; head.nodes.forEach((n) => (this.meshes[`${packs[i]}/${n.n}`] = this.mesh(n, body))); });
     if (!field) this.table(room);
     // the sun's own picture of the scene
@@ -341,6 +341,7 @@ export class Engine {
     gl.uniform1f(u.uWinX, w[0]);
     gl.uniform4f(u.uWin, w[1], w[2], w[3], w[4]);
     gl.uniform1f(u.uTree, this.tree);
+    gl.uniform1f(u.uStars, this.stars);
     gl.uniform1f(u.uSoft, 0.5 / this.cast[3]);
     gl.uniform1f(u.uFull, this.full);
     if (u.uWet) gl.uniform2fv(u.uWet, this.wet);
@@ -392,7 +393,6 @@ export class Engine {
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
-    if (this.tex.inlay) { gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, this.tex.inlay); }
     gl.activeTexture(gl.TEXTURE5);
     gl.bindTexture(gl.TEXTURE_2D, this.tex.shadow);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -437,7 +437,7 @@ export class Engine {
       gl.uniform3fv(u.uPaint, this.paint);
       gl.uniform1f(u.uGloss, this.gloss);
       gl.uniform4fv(u.uCoat, this.coat);
-      gl.uniform4fv(u.uInlayAt, this.tex.inlay ? this.inlay : [0, 0, 0, 0]);
+      gl.uniform1f(u.uHalo, this.halo);
       gl.uniform4fv(u.uFoot, this.feet);
       gl.bindVertexArray(this.setVao);
       for (const k of [1, 0]) {

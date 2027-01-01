@@ -5,7 +5,7 @@ Run on 29 December 2026 on finished production builds, on one Mac, in Chrome 159
 **Every test that could be run passed. What could not be run is listed in [6.7](#67-could-not-be-run).**
 
 
-**Latest run, 31 December 2026, with the MazraRobo brand:** 40 of 40 journeys pass, normally and with reduced motion (five of them open the supplies panel, which the layout check cannot see), and 3 of 3 without an inbox. The layout check found nothing on 390 page views in Chrome (with the green front page) and 375 in WebKit, nor with doubled text at 360, 390 and 1024 px. The letters of the logo have at least 3.6:1 contrast against the picture behind them in all openings and ride chapters (3:1 is the limit for large letters). Not tested: real phones, Firefox, screen readers.
+**Latest run, 1 January 2027, with the ride on the front page:** 45 of 45 journeys pass, normally and with reduced motion, and 3 of 3 without an inbox. The layout check found nothing on 390 page views in Chrome, nor on the front page with doubled text or reduced motion. Contrast was measured in ten places of the ride on five screens and never fell below the limit. The ride ran at 60 pictures a second, also with the processor slowed six times. WebKit was last checked on 31 December, before this ride. Not tested: real phones, Firefox, screen readers.
 
 ## 6.1 The acceptance tests from the brief
 

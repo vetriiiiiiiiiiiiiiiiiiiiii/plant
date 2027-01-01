@@ -1,6 +1,6 @@
 /** Reads the packed products and plants written by studio/pack.py. */
 type Arr = [at: number, type: string, cols: number, rows: number];
-export type NodeInfo = { n: string; mid: number[]; s: number; pos: Arr; nrm: Arr; lit: Arr; alb: Arr; uv?: Arr; piv?: Arr; idx: Arr; tall?: number };
+export type NodeInfo = { n: string; mid: number[]; s: number; pos: Arr; nrm: Arr; lit: Arr; alb: Arr; uv?: Arr; piv?: Arr; idx: Arr; tall?: number; /** Where a piece belongs in the whole (lettering). */ place?: number[] };
 /** x, y, z, direction of the pull tab, direction in which a plant leans out. */
 export type Spot = [number, number, number, number, number];
 export type Head = { nodes: NodeInfo[]; spots?: Spot[]; reach?: number[]; top?: number };

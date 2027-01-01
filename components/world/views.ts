@@ -31,8 +31,6 @@ export type View = {
   /** Height of the picture as an angle: lying picture, standing picture. */
   fov: [number, number];
   act: keyof typeof ACTS;
-  /** Lettering for the wall (studio/letters.mjs). */
-  letters?: string;
   /** Dragging turns the machine itself, all the way round. */
   spin?: boolean;
   /** How far the camera may swing, in radians. */
@@ -71,7 +69,7 @@ export const VIEWS = {
   gifting: { packs: [...DESK, 'basil', 'box'], maps: ['c03'], top: 'walnut', at: [-0.04, 0.42, 1.6], to: [0.05, 0.215, 0], fov: [24, 48], act: 'gift', start: true, tall: { to: [0.085, 0.235, 0] } },
   support: { packs: [...DESK, 'basil'], maps: ['c03'], top: 'walnut', at: [0.10, 0.36, 1.10], to: [0, 0.190, 0], fov: [27, 50], act: 'care' },
   about: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.10, 0.46, 1.95], to: [-0.06, 0.232, 0], fov: [29, 47], act: 'both', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
-  welcome: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato'], maps: ['c03', 'c08'], top: 'oak', at: [-0.12, 0.40, 1.85], to: [-0.035, 0.345, 0], fov: [31, 46], act: 'green', letters: 'mazraa', start: true, tall: { at: [-0.06, 0.56, 1.92], to: [0.0, 0.215, 0] } },
+  welcome: { packs: ['c03', 'c08', 'parts', 'sprout', 'props', 'chili', 'lettuce', 'red', 'basil', 'tomato', 'mazraa'], maps: ['c03', 'c08'], top: 'oak', at: [-0.12, 0.40, 1.85], to: [-0.035, 0.362, 0], fov: [31, 46], act: 'majlis', start: true, scenes: [0.159, 0.453, 0.747], tones: ['night', 'night', 'night', 'night'] },
   farms: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.93, 0.225, 0.80], to: [0.0, 0.145, 0.0], fov: [24, 54], act: 'rows', swing: 0.10 },
   flight: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.98, 0.115, 0.60], to: [0.0, 0.120, 0.0], fov: [26, 50], act: 'flight', swing: 0.06 },
   machine: { packs: ['rover', 'field'], maps: [], top: 'soil', at: [0.86, 0.275, 0.98], to: [0.0, 0.134, 0.0], fov: [22.5, 22.5], act: 'yard', mid: true, spin: true, swing: 0.10 },
@@ -85,6 +83,13 @@ const RIDE = 5.55, EAST = 1.35, BIG = ['c08', 'lettuce', 'red', 'basil', 'tomato
 const RIDES: Record<'wide' | 'tall', [Vec, Vec][]> = {
   wide: [[[-0.05, 0.40, 1.42], [0.01, 0.232, 0]], [[-0.22, 0.46, 1.66], [0.0, 0.305, 0]], [[-0.06, 0.180, 0.53], [0.012, 0.212, 0]], [[-0.130, 0.470, 0.45], [0.002, 0.118, -0.022]], [[-0.10, 0.285, 1.42], [0.03, 0.236, 0]], [[EAST, 0.46, 1.62], [EAST, 0.215, 0]]],
   tall: [[[-0.05, 0.40, 1.42], [0.01, 0.232, 0]], [[-0.20, 0.47, 1.86], [0.0, 0.330, 0]], [[-0.06, 0.168, 0.58], [0.0, 0.243, 0]], [[-0.170, 0.600, 0.63], [0.0, 0.112, -0.010]], [[-0.10, 0.285, 1.42], [0.03, 0.236, 0]], [[EAST, 0.54, 1.62], [EAST, 0.235, 0]]],
+};
+
+/** The walk through the front page's room: from and to for each chapter; for the letters the walk itself: x at the start, x at the end, height. */
+const MAJLIS = 3.4;
+const WALKS: Record<'wide' | 'tall', [Vec, Vec][]> = {
+  wide: [[[-0.12, 0.40, 1.85], [-0.035, 0.362, 0]], [[0.40, -0.26, 0.50], [0.20, -0.30, 0.520]], [[0.30, 0.30, 0.86], [0.12, 0.185, -0.03]], [[-0.14, 0.44, 1.98], [-0.03, 0.372, 0]]],
+  tall: [[[-0.06, 0.56, 1.92], [0.0, 0.215, 0]], [[0.44, -0.26, 0.56], [0.27, -0.27, 0.640]], [[0.16, 0.42, 0.98], [0.085, 0.19, -0.14]], [[-0.06, 0.58, 2.10], [0.0, 0.36, 0]]],
 };
 
 /** Moves a value towards its goal, the same on fast and slow screens. */
@@ -362,20 +367,45 @@ const ACTS = {
     },
   },
   both: BOTH,
-  /** The two gardens in a room painted green from wall to table. */
-  green: {
+  /**
+   * The front page: a green room, the word مزرعة (mazra'a, farm) in copper, both gardens. Four chapters steered
+   * by scrolling: the room in the light of a carved screen, along the letters from right to left as they are
+   * read, evening at the C08, and the whole room by lamplight.
+   */
+  majlis: {
     build(e) {
       const s = BOTH.build(e, false, [-0.215, 0.17, 0.13, -0.03]);
       e.paint = [0.020, 0.078, 0.043];
       e.coat = [0.006, 0.036, 0.023, 0.96];
-      // مزرعة, mazra'a, the farm in the name. On a standing screen the page's own words have that place
-      if (!e.tall) e.inlay = [-0.41, 0.415, 0.86, 0.43];
-      return s;
+      e.stars = 1; e.tree = 0.22;
+      e.cast = [0.0, 0.34, -0.10, 0.80];
+      const word = (e.heads.mazraa?.nodes ?? []).map((x) => { const p = new Part(e.meshes[`mazraa/${x.n}`] ?? null); e.parts.push(p); return { p, x: x.place![0], y: x.place![1] }; });
+      return { ...s, word };
     },
-    step(e, n, s: ReturnType<typeof BOTH.build>) {
-      BOTH.step(e, n, s);
-      // on to late afternoon, when the lamps come on
-      day(e, lerp(0.45, 1.55, ease(n.intro)), ease((n.intro - 0.7) / 0.3) * 0.55);
+    step(e, n, s: ReturnType<typeof BOTH.build> & { word: { p: Part; x: number; y: number }[] }) {
+      const u = n.hold * MAJLIS, [read, eve, whole] = [1, 2, 3].map((k) => ease((u - k + 0.72) / 0.52)), c = WALKS[n.tall ? 'tall' : 'wide'];
+      const alone = eve * (1 - whole);
+      // the evening belongs to the C08: the C03 steps aside and comes back
+      const ax = (n.tall ? -0.135 : -0.215) - 0.75 * alone;
+      s.a.root.at[0] = ax; e.stands[0].x = ax; e.feet[0] = ax;
+      // the pieces come forward out of the room, turn, and settle on the wall one after the other
+      s.word.forEach(({ p, x, y }, i) => {
+        const here = clamp((u - 0.16 - i * 0.07) / 0.42), k = n.tall ? here : Math.max(here, clamp((n.intro - 0.10 - i * 0.085) / 0.40)), q = out3(k), sink = (1 - q);
+        p.show = k > 0.001;
+        p.at = [0.02 + x + sink * 0.10, 0.505 + y - sink * 0.30, e.room.wall + 0.004 + sink * 0.46];
+        // on a standing screen they make room for the words of the evening
+        if (n.tall) p.at[1] += 0.55 * alone;
+        p.turn = sink * (i % 2 ? -2.4 : 2.1); p.tip = -sink * 1.5; p.size = 0.55 + 0.45 * q;
+      });
+      const g = ease((u - 0.55) / 1.15), along: [Vec, Vec] = [[lerp(c[1][0][0], c[1][0][1], g), c[1][0][2], n.tall ? 0.36 : 0.36], [lerp(c[1][1][0], c[1][1][1], g), c[1][1][2], -0.55]];
+      const stop = (i: 0 | 1) => mix3(mix3(mix3(c[0][i], along[i], read), c[2][i], eve), c[3][i], whole);
+      e.cam.at = stop(0); e.cam.to = stop(1);
+      // the stars of the screen wander slowly over the wall
+      day(e, lerp(lerp(0.55, 1.45, ease(n.intro)) + Math.sin(n.t * 0.11) * 0.10 * (1 - eve), 3.5, eve), ease((eve - 0.35) / 0.5));
+      if (eve > 0) { const k = eve * 0.85; e.sky = [e.sky[0] * (1 - k) + 0.86 * k, e.sky[1] * (1 - k) + 0.72 * k, e.sky[2] * (1 - k) + 0.55 * k]; }
+      e.halo = e.on;
+      const up = 0.105 + 0.895 * soon(n.intro);
+      life(s.a, up); life(s.b, 0.105 + 0.895 * soon(n.intro - 0.06));
     },
   },
   rows: ROWS,

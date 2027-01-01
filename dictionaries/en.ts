@@ -489,7 +489,12 @@ const en = {
     sub: 'For the desk where you work, the majlis where you receive your guests, and the land you farm. In Oman and the UAE.',
     enter: 'Step inside',
     look: 'Three places to grow',
-    name: 'Mazra‘a is the Arabic word for farm. Our name begins with it.',
+    word: 'Mazra‘a. The Arabic word for farm.',
+    wordBody: 'Our name begins with it.',
+    eve: 'When the guests arrive, the garden is lit.',
+    eveBody: 'In the C08, salad, herbs, peppers and tomatoes grow under a ring of light of their own.',
+    whole: 'One room, or a whole farm.',
+    wholeBody: 'Begin with three plants on a desk.',
     title: 'Three places to grow',
     ways: [
       { t: 'The office', p: 'The C03. Three plants under their own lamp, beside your work.' },

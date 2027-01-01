@@ -438,12 +438,26 @@ for (const [lang, w] of [['en', 1440], ['ar', 390], ['ur', 390]])
     await h.at(`/${lang}/welcome`);
     const to = await p.$$eval('.wel a[href]', (e) => e.map((x) => x.getAttribute('href')));
     for (const t of ['', '/c03', '/c08', '/farms', '/gifting', '/gifting#company', '/supplies', '#where']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
-    same(await p.$eval('.wel-word', (e) => e.getAttribute('aria-label')), 'مزرعة', 'the word');
+    ok(/مزرع|Mazra/.test(await p.$eval('.wel-word h2', (e) => e.textContent)), 'the word is not explained');
     await h.press('.wel .wel-btn');
     await h.at(`/${lang}`);
     await h.go(`/${lang}/welcome`);
     await h.press('.wel-ways li:nth-child(2) a');
     await h.at(`/${lang}/c08`);
+  }, { w });
+
+for (const [lang, w] of [['ar', 1440], ['en', 390]])
+  test(`Front page ride in ${lang} at ${w}: four chapters, letters in place, one set of words at a time`, async (p, h) => {
+    await h.go(`/${lang}/welcome`);
+    if (process.env.CALM) { same(await p.$$eval('.w3-wel .w3-text', (e) => e.filter((x) => x.checkVisibility()).length), 4, 'chapters without motion'); return; }
+    await h.until(() => document.querySelector('.w3-wel')?.dataset.live !== undefined, 'the room did not come alive');
+    for (const [at, scene] of [[0.3, '2'], [0.6, '3'], [0.96, '4'], [0, '1']]) {
+      await p.evaluate((at) => { const e = document.querySelector('.w3-wel'); scrollTo({ top: (e.offsetHeight - innerHeight) * at, behavior: 'instant' }); }, at);
+      await h.until((s) => document.querySelector('.w3-wel').dataset.scene === s, `chapter ${scene} did not come`, scene);
+      await wait(700);
+      same(await p.$$eval('.w3-wel .w3-copy', (e) => e.filter((x) => x.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length), 1, `texts shown in chapter ${scene}`);
+      if (scene === '4') same(await p.evaluate(() => { const e = document.querySelector('.w3-wel').__world.e; const set = new Set(Object.entries(e.meshes).filter(([k]) => k.startsWith('mazraa/')).map(([, m]) => m)); return e.parts.filter((x) => set.has(x.mesh) && x.show && x.size > 0.99 && Math.abs(x.turn) < 0.02).length; }), 5, 'pieces of the word in place');
+    }
   }, { w });
 
 /* ---------------------------------------------------------------- supplies */

@@ -183,7 +183,7 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
     try {
       await (window as { __mtTransit?: Promise<unknown> }).__mtTransit;
       if (dead) return;
-      await e!.load(SITE.world, view.packs, view.maps, view.top, weak, view.letters);
+      await e!.load(SITE.world, view.packs, view.maps, view.top, weak);
       if (dead || e!.lost) return;
       // the still picture shows the finished scene unless there is one of the beginning
       const r = root.getBoundingClientRect();
