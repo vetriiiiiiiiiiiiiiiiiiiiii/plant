@@ -3,7 +3,7 @@ type Arr = [at: number, type: string, cols: number, rows: number];
 export type NodeInfo = { n: string; mid: number[]; s: number; pos: Arr; nrm: Arr; lit: Arr; alb: Arr; uv?: Arr; piv?: Arr; idx: Arr; tall?: number; /** Where a piece belongs in the whole (lettering). */ place?: number[] };
 /** x, y, z, direction of the pull tab, direction in which a plant leans out. */
 export type Spot = [number, number, number, number, number];
-export type Head = { nodes: NodeInfo[]; spots?: Spot[]; reach?: number[]; top?: number };
+export type Head = { nodes: NodeInfo[]; spots?: Spot[]; reach?: number[]; top?: number; /** A channel: distance, x, z, and the direction across, every few centimetres. */ way?: number[][]; long?: number };
 
 const SIZE: Record<string, number> = { h: 2, H: 2, b: 1, B: 1, I: 4 };
 const TYPE = { h: Int16Array, H: Uint16Array, b: Int8Array, B: Uint8Array, I: Uint32Array };

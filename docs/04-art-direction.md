@@ -46,14 +46,25 @@ Green, sand and copper come from the MazraRobo logo. The button green is one ste
 - It reads left to right in all three languages. On the narrowest phones, or with very large text, only the mark stays.
 - `node studio/brand.mjs` makes the browser icons, the sharing pictures and the logo files in `public/media/brand`. The browser tab shows only the sprout, because the whole mark blurs at that size.
 
-**The front page** has a palette of its own in [welcome.css](../styles/welcome.css): emerald, ivory and the copper of the logo. Its opening is a ride in four chapters through one room, steered by scrolling (`majlis` in [views.ts](../components/world/views.ts), words in [Ride.tsx](../components/welcome/Ride.tsx)):
+**The front page** has a palette of its own in [welcome.css](../styles/welcome.css): emerald, ivory and the copper of the logo. Its opening is a ride in four chapters through one room, steered by scrolling (`falaj` in [views.ts](../components/world/views.ts), words in [Ride.tsx](../components/welcome/Ride.tsx)):
 
-1. Sunlight falls through a carved screen of eight-pointed stars. Five pieces of solid copper fly in and become مزرعة (mazra'a, farm), the word the name begins with.
-2. The camera walks along the letters from right to left, as they are read.
-3. Evening: the lamps come on over the C08.
-4. The whole room by lamplight, with a warm light behind the word.
+1. Sunlight falls through a carved screen of eight-pointed stars. Five pieces of solid copper fly in and become مزرعة (mazra'a, farm).
+2. Water arrives in a falaj, a copper channel between two banks of soil.
+3. The camera flies along it. Wherever the water has passed, plants rise.
+4. Evening at the two gardens: the lamps come on, and a warm light stands behind the word.
 
-`node studio/letters.mjs` traces the word from Aref Ruqaa and gives it depth and a rounded edge. The star screen is `carved` in [shaders.ts](../components/world/shaders.ts) and is calculated, not a picture. On a standing screen the letters arrive in the second chapter, because the headline needs the wall in the first. No domes, lanterns, palms or camels: the page speaks to Arab readers through the script, the geometry, the majlis and the gift.
+Then a star opens in the evening and grows until the reader stands in the field with the rover ([Gate.tsx](../components/welcome/Gate.tsx)). The field is a scene of its own that waits under the last stretch of the ride; only one of the two works while the other cannot be seen. After that the page has four plain parts: how we grow, three places, the gift, the way in.
+
+The page is written for Arab readers and never explains an Arabic word to them. It opens in Arabic: `defaultLocale` in [i18n.ts](../lib/i18n.ts).
+
+| To change | Where |
+| --- | --- |
+| The word | `studio/letters.mjs` traces it from Aref Ruqaa and gives it depth |
+| The course of the falaj, its banks | `WAY` in `studio/falaj.mjs` |
+| The camera, the plants, the pace of the water | `falaj` in [views.ts](../components/world/views.ts) |
+| The star light, the running water | `carved` and `STREAM_F` in [shaders.ts](../components/world/shaders.ts), both calculated |
+
+Afterwards take the stills again: `node studio/posters.mjs welcome-start welcome-end welcome-drop welcome-green welcome-eve`. On a standing screen the word arrives in the evening, because the headline needs the wall in the morning. No domes, lanterns, palms or camels: the page speaks through the script, the geometry, the falaj, the majlis and the gift.
 
 ## 4.4 Pictures
 

@@ -1,6 +1,7 @@
 export const locales = ['en', 'ar', 'ur'] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = 'en';
+/** The language of the bare address. Readers change it in the menu, and the choice is remembered. */
+export const defaultLocale: Locale = 'ar';
 
 export const localeMeta: Record<Locale, { label: string; short: string; dir: 'ltr' | 'rtl'; htmlLang: string; og: string }> = {
   en: { label: 'English', short: 'EN', dir: 'ltr', htmlLang: 'en', og: 'en_OM' },

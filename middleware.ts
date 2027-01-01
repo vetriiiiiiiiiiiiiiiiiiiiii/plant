@@ -4,11 +4,6 @@ import { defaultLocale, isLocale, type Locale } from './lib/i18n';
 function preferred(req: NextRequest): Locale {
   const cookie = req.cookies.get('mt-lang')?.value;
   if (isLocale(cookie)) return cookie;
-  const header = req.headers.get('accept-language') || '';
-  for (const part of header.split(',')) {
-    const code = part.trim().slice(0, 2).toLowerCase();
-    if (isLocale(code)) return code;
-  }
   return defaultLocale;
 }
 

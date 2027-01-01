@@ -5,7 +5,7 @@ Run on 29 December 2026 on finished production builds, on one Mac, in Chrome 159
 **Every test that could be run passed. What could not be run is listed in [6.7](#67-could-not-be-run).**
 
 
-**Latest run, 1 January 2027, with the ride on the front page:** 45 of 45 journeys pass, normally and with reduced motion, and 3 of 3 without an inbox. The layout check found nothing on 390 page views in Chrome, nor on the front page with doubled text or reduced motion. Contrast was measured in ten places of the ride on five screens and never fell below the limit. The ride ran at 60 pictures a second, also with the processor slowed six times. WebKit was last checked on 31 December, before this ride. Not tested: real phones, Firefox, screen readers.
+**Latest run, 1 January 2027, with the falaj and the star gate on the front page:** 48 of 48 journeys pass, normally and with reduced motion, and 3 of 3 without an inbox. The layout check found nothing on 390 page views in Chrome, nor on the front page with doubled text or reduced motion. Contrast was measured at 15 places of the ride on five screens, 597 texts, and never fell below the limit. Both worlds together ran at 59 to 60 pictures a second, also with the processor slowed six times; the longest single gap was 50 ms. A weak graphics chip was not imitated in this run. WebKit was last checked on 31 December, before this page. Not tested: real phones, Firefox, screen readers.
 
 ## 6.1 The acceptance tests from the brief
 

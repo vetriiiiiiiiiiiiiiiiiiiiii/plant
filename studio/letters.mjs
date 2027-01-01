@@ -4,9 +4,9 @@
 //   node studio/letters.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
+import { write } from './model.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public/media/v4/world');
 /** file: the word, its width in metres */
@@ -31,8 +31,7 @@ for (const [name, [word, width]] of Object.entries(WORDS)) {
   const k = width / (W - 16), pieces = solid.map((l) => [l, ...holes.filter((h) => inside(h[0], l))]);
   // from right to left, as the word is read; dots and marks after the stroke they belong to
   pieces.sort((a, b) => Math.max(...b[0].map((p) => p[0])) - Math.max(...a[0].map((p) => p[0])));
-  const nodes = [], body = [];
-  let at = 0;
+  const meshes = [];
   pieces.forEach((ls, n) => {
     const V = [], N = [], I = [], caps = [];
     for (const raw of ls) {
@@ -59,34 +58,14 @@ for (const [name, [word, width]] of Object.entries(WORDS)) {
     tris.forEach(([a, b, c]) => I.push(s + a, s + b, s + c));
     // front faces turn towards the reader
     for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [V[I[i]], V[I[i + 1]], V[I[i + 2]]], u = b.map((x, q) => x - a[q]), w = c.map((x, q) => x - a[q]); const g = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], m = N[I[i]]; if (g[0] * m[0] + g[1] * m[1] + g[2] * m[2] < 0) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; }
-    const lo = [0, 1, 2].map((c) => Math.min(...V.map((p) => p[c]))), hi = [0, 1, 2].map((c) => Math.max(...V.map((p) => p[c])));
-    const mid = lo.map((x, c) => (x + hi[c]) / 2), size = Math.max(...hi.map((x, c) => x - lo[c])) / 2 / 32000;
-    const add = (t, cols, rows, values) => { const b = code(t, cols, rows, values), a = [at, t, cols, rows]; body.push(b); at += b.length; return a; };
-    const lit = [0.707, 0.707, 0.42].map((x) => Math.round(x * 255)), alb = COPPER.map((x) => Math.round(x ** (1 / 2.2) * 255));
-    const place = [mid[0] - width / 2, mid[1], 0];
-    nodes.push({
-      n: `p${n}`, mid: [0, 0, mid[2]], s: size, place,
-      pos: add('h', 4, V.length, V.flatMap((p) => [...p.map((x, c) => Math.round((x - mid[c]) / size)), 0])),
-      nrm: add('b', 4, V.length, N.flatMap((q) => [...q.map((x) => Math.round(x * 127)), METAL])),
-      lit: add('B', 3, V.length, V.flatMap(() => lit)), alb: add('B', 3, V.length, V.flatMap(() => alb)),
-      idx: add('H', 1, I.length, I),
-    });
-    console.log(`p${n}`, V.length, 'corners', I.length / 3, 'triangles', place.map((x) => x.toFixed(3)).join(' '));
+    const span = [0, 1].map((c) => V.reduce((m, p) => [Math.min(m[0], p[c]), Math.max(m[1], p[c])], [Infinity, -Infinity]));
+    // every piece turns about its own middle; `place` is where that middle belongs
+    meshes.push({ n: `p${n}`, V, N, I, look: METAL, alb: COPPER, mid: (m) => [0, 0, m[2]], more: { place: [(span[0][0] + span[0][1]) / 2 - width / 2, (span[1][0] + span[1][1]) / 2, 0] } });
   });
-  const head = Buffer.from(JSON.stringify({ nodes, high: (H - 16) * k })), len = Buffer.alloc(4);
-  len.writeUInt32LE(head.length);
-  const file = zlib.gzipSync(Buffer.concat([len, head, ...body]), { level: 9 });
-  fs.writeFileSync(path.join(OUT, `${name}.bin`), file);
-  console.log(name, Math.round(file.length / 1024), 'KB');
+  write(path.join(OUT, `${name}.bin`), meshes, { high: (H - 16) * k });
 }
 await browser.close();
 
-/** Difference to the neighbour, column after column, one byte plane after the other. */
-function code(t, cols, rows, values) {
-  const size = { h: 2, H: 2, b: 1, B: 1 }[t], n = cols * rows, b = Buffer.alloc(n * size);
-  for (let c = 0; c < cols; c++) for (let r = 0, was = 0; r < rows; r++) { const x = values[r * cols + c], d = (x - was) & 0xffff; was = x; b[c * rows + r] = d & 255; if (size > 1) b[n + c * rows + r] = d >> 8; }
-  return b;
-}
 /** Distance of every point of ink from the edge, in pixels. */
 function distance(d, W, H) {
   const f = new Float32Array(W * H).map((_, i) => (d[i] > 127 ? 1e6 : 0)), R = Math.SQRT2;

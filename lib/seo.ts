@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getDictionary, type Dictionary } from '@/dictionaries';
-import { locales, localeMeta, siteUrl, type Locale } from './i18n';
+import { defaultLocale, locales, localeMeta, siteUrl, type Locale } from './i18n';
 import { SITE } from './site';
 
 export type MetaKey = Exclude<keyof Dictionary['meta'], 'siteName'>;
@@ -14,7 +14,7 @@ export function pageMetadata(lang: Locale, key: MetaKey, route = '', index = tru
   const url = `${siteUrl}/${lang}${path}`;
   const languages: Record<string, string> = {};
   locales.forEach((l) => (languages[localeMeta[l].htmlLang] = `${siteUrl}/${l}${path}`));
-  languages['x-default'] = `${siteUrl}/en${path}`;
+  languages['x-default'] = `${siteUrl}/${defaultLocale}${path}`;
   const image = { url: `${siteUrl}${SITE.pics}/share/${picture(route)}.jpg`, width: 1200, height: 630, alt: d.meta.siteName };
   return {
     title: m.title,

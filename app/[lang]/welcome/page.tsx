@@ -6,6 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 import { SITE } from '@/lib/site';
 import Ar from '@/components/site/Ar';
 import Pic from '@/components/site/Pic';
+import Gate from '@/components/welcome/Gate';
 import Ride from '@/components/welcome/Ride';
 import { arabicFor } from '@/lib/arabic';
 import '@/styles/welcome.css';
@@ -16,6 +17,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 const GO = ['c03', 'c08', 'farms'] as const;
+/** Seed, water, light, harvest: the client's own photographs. */
+const STEP = ['photo/part-sponges', 'photo/part-baskets', 'photo/c08-heights', 'photo/part-peppers'];
 
 /** The green front page. The bare address opens it (middleware.ts); it leads into the homepage and the three journeys. */
 export default async function Welcome({ params }: P) {
@@ -28,11 +31,32 @@ export default async function Welcome({ params }: P) {
       <Ride
         d={{
           ...d.ui, l1: w.l1, l2: w.l2, ar: ar('خُضرة من زرع يدك.'), sub: w.sub, enter: w.enter, look: w.look, home: href(lang), alt: `${d.cat.systems.c03}, ${d.cat.systems.c08}`,
-          word: { title: w.word, ar: undefined, body: w.wordBody },
+          drop: { title: w.drop, ar: ar(arabicFor(w.drop)), body: w.dropBody },
+          green: { title: w.green, ar: ar(arabicFor(w.green)), body: w.greenBody },
           eve: { title: w.eve, ar: ar(arabicFor(w.eve)), body: w.eveBody },
-          whole: { title: w.whole, ar: ar(arabicFor(w.whole)), body: w.wholeBody },
         }}
       />
+
+      <Gate alt={d.film.caption} d={d.ui}>
+        <h2 className="h1 wel-h">{w.field}<Ar t={w.field} lang={lang} /></h2>
+        <p className="lead">{w.fieldBody}</p>
+        <p className="acts"><Link className="btn wel-btn" href={href(lang, 'farms')}>{d.nav.farms}</Link></p>
+      </Gate>
+
+      <section className="wel-how" id="how">
+        <div className="wrap">
+          <h2 className="h1">{w.how}<Ar t={w.how} lang={lang} /></h2>
+          <ol className="wel-steps">
+            {w.steps.map((s, i) => (
+              <li key={s.t}>
+                <Pic className="pic" name={STEP[i]} alt="" sizes="(min-width: 1024px) 23vw, 46vw" />
+                <b className="h3">{s.t}</b>
+                <span>{s.p}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <section className="wel-where" id="where">
         <div className="wrap">
@@ -84,8 +108,8 @@ export default async function Welcome({ params }: P) {
           <circle cx="1110" cy="120" r="15" /><circle cx="440" cy="380" r="15" />
         </svg>
         <div className="wrap">
-          <h2 className="h1">{w.band}<Ar t={w.band} lang={lang} /></h2>
-          <p className="lead">{w.body}</p>
+          <h2 className="h1">{w.whole}<Ar t={w.whole} lang={lang} /></h2>
+          <p className="lead">{w.wholeBody}</p>
           <p className="acts">
             <Link className="btn wel-btn" href={href(lang)}>{w.enter}</Link>
             <Link className="link" href={href(lang, 'supplies')}>{d.nav.supplies}</Link>

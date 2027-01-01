@@ -1,5 +1,5 @@
 import { loadPack, unpack, type Head, type NodeInfo } from './pack';
-import { DEPTH_F, DEPTH_V, GLASS_F, HEAVEN_F, HEAVEN_V, POOL_F, POOL_V, SET_F, SET_V, SOIL_F, SURF_F, SURF_V } from './shaders';
+import { DEPTH_F, DEPTH_V, GLASS_F, HEAVEN_F, HEAVEN_V, POOL_F, POOL_V, SET_F, SET_V, SOIL_F, STREAM_F, STREAM_V, SURF_F, SURF_V } from './shaders';
 
 export type Vec = [number, number, number];
 export type Cam = { at: Vec; to: Vec; fov: number };
@@ -9,7 +9,7 @@ export class Mesh {
   /** `box`: middle and half size, in the mesh's own coordinates. */
   constructor(readonly info: NodeInfo, readonly vao: WebGLVertexArrayObject, readonly count: number, readonly type: number, readonly box: Float32Array) {}
 }
-type Kind = 'solid' | 'plant' | 'glass' | 'belt' | 'soil';
+type Kind = 'solid' | 'plant' | 'glass' | 'belt' | 'soil' | 'stream';
 /** One thing in the scene. Several parts may share a mesh, as eight baskets do. */
 export class Part {
   at: Vec = [0, 0, 0];
@@ -100,6 +100,10 @@ export class Engine {
   coat: [number, number, number, number] = [0, 0, 0, 0];
   /** A carved screen in the window, 0 to 1. */
   stars = 0;
+  /** A long room: leave out what the camera and the sun do not see. The field always does. */
+  wide = false;
+  /** What shows where the room ends. */
+  back: Vec = [0, 0, 0];
   /** Warm light on the wall behind the letters. */
   halo = 0;
   wind: [number, number] = [0, 0];
@@ -172,6 +176,7 @@ export class Engine {
       plant: this.build(SURF_V, SURF_F, `${taps}#define PLANT\n`), depth: this.build(DEPTH_V, DEPTH_F), depthPlant: this.build(DEPTH_V, DEPTH_F, `${taps}#define PLANT\n`),
     } : {
       set: this.build(SET_V, SET_F, taps), solid: this.build(SURF_V, SURF_F, taps), plant: this.build(SURF_V, SURF_F, `${taps}#define PLANT\n`),
+      ...(packs.includes('falaj') ? { stream: this.build(STREAM_V, STREAM_F, taps) } : {}),
       glass: this.build(SURF_V, GLASS_F, taps), pool: this.build(POOL_V, POOL_F), depth: this.build(DEPTH_V, DEPTH_F), depthPlant: this.build(DEPTH_V, DEPTH_F, '#define PLANT\n'),
     };
     const pic = async (f: string) => {
@@ -381,7 +386,7 @@ export class Engine {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.5, 2);
-      const lit = this.field ? (sides(this.sm, this.edge), all.filter((p) => !p.far && within(this.edge, p))) : all.filter((p) => !p.far);
+      const lit = this.field || this.wide ? (sides(this.sm, this.edge), all.filter((p) => !p.far && within(this.edge, p))) : all.filter((p) => !p.far);
       for (const kind of ['solid', 'plant'] as const) {
         const { p, u } = this.prog[kind === 'solid' ? 'depth' : 'depthPlant'];
         gl.useProgram(p);
@@ -396,10 +401,11 @@ export class Engine {
     gl.activeTexture(gl.TEXTURE5);
     gl.bindTexture(gl.TEXTURE_2D, this.tex.shadow);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(this.back[0], this.back[1], this.back[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     // the field has far more in it than any picture shows
-    const list = this.field ? (sides(this.vp, this.edge), all.filter((p) => within(this.edge, p))) : all;
+    const list = this.field || this.wide ? (sides(this.vp, this.edge), all.filter((p) => within(this.edge, p))) : all;
     // things first: what they cover need not be worked out for table and wall
     for (const kind of ['solid', 'belt', 'plant', 'soil'] as const) {
       const mine = list.filter((x) => x.kind === kind);
@@ -454,6 +460,17 @@ export class Engine {
       gl.bindVertexArray(this.setVao);
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_BYTE, 0);
       gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    for (const x of this.prog.stream ? list.filter((y) => y.kind === 'stream' && y.grow > 0) : []) {
+      const p = this.prog.stream, { u } = p;
+      this.common(p);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      this.shape(u, x);
+      gl.uniform1f(u.uFront, x.grow);
+      gl.uniform1f(u.uLong, this.heads.falaj?.long ?? 1);
+      gl.drawElements(gl.TRIANGLES, x.mesh!.count, x.mesh!.type, 0);
       gl.disable(gl.BLEND);
     }
     const clear = list.filter((x) => x.kind === 'glass' && x.fade > 0.01);

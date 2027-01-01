@@ -252,7 +252,7 @@ void main(){
   c += (mirror(R, rough * 6.) * (1. + metal * .5) + around(n) * metal * .85) * G * mix(air, 1., metal * .35) + S * metal * a * max(nl, 0.) * .35;
 #ifndef PLANT
   if (vC == 14) { c *= dark; // by night a warm light stands below the letters
-    c += a * vec3(1., .74, .48) * uOn * (.06 + .95 * dark * dark) * (.45 + .9 * max(dot(n, normalize(vec3(.1, -.8, .55))), 0.)) * exp(-max(vW.y - .48, 0.) * 2.2); }
+    c += a * vec3(1., .74, .48) * uOn * (.06 + .95 * dark * dark) * (.45 + .9 * max(dot(n, normalize(vec3(.1, -.8, .55))), 0.)) * exp(-max(vW.y - .48, 0.) * 2.2) * smoothstep(.36, .46, vW.y); }
 #endif
   c += uLampC * G * lamp * .55 * pow(max(R.y, 0.), 3.) + uLampC * a * metal * lamp * .5;
 #ifdef FIELD
@@ -278,6 +278,29 @@ void main(){
   float a = clamp(f * .62 + .030 + d * .30, 0., 1.);
   vec3 t = film(c / max(a, .05) + around(n) * (.10 + .75 * d));
   o = vec4(t * a, a) * uFade;
+}`;
+
+// ---------------------------------------------------------------- water running along a channel
+/** `uFront` is how far it has come (0 to 1); behind it the surface ripples downstream. */
+export const STREAM_V = `${HEAD}
+layout(location=0) in vec4 aPos; layout(location=4) in vec2 aUV; uniform vec3 uMid; uniform float uS, uFront, uLong; uniform mat4 uM; out vec3 vW; out vec2 vUV;
+void main(){ vec3 p = aPos.xyz * uS + uMid; vUV = aUV; float back = (uFront - aUV.x) * uLong; p.y -= .012 * smoothstep(.16, 0., back); vec4 w = uM * vec4(p, 1.); vW = w.xyz; gl_Position = uVP * w; }`;
+export const STREAM_F = `${HEAD}
+in vec3 vW; in vec2 vUV; out vec4 o; uniform float uFront, uLong;
+${SUN}${SKY}${FILM}
+float wave(vec2 q){ return sin(q.x * 74. - uT * 6.2 + sin(q.y * 7. + uT) * 1.2) * .45 + sin(q.x * 131. - uT * 9.1 + q.y * 9.) * .25 + sin(q.x * 39. - uT * 3.7 - q.y * 11. + sin(q.x * 17.)) * .55; }
+void main(){
+  float s = vUV.x * uLong, c = (vUV.y - .5) * 2., edge = .016 * sin(c * 5. + uT * 3.) - .030 * c * c, back = uFront * uLong + edge - s;
+  if (back < 0.) discard;
+  vec2 q = vec2(s, c); float e = .003; float h = wave(q);
+  vec3 n = normalize(vec3((wave(q + vec2(e, 0.)) - h) / e * .0021, 1., (wave(q + vec2(0., .08)) - h) * .16)), v = normalize(uEye - vW);
+  float f = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.), sun = pane(vW); if (sun > .003) sun *= shade(vW + vec3(0., .002, 0.), .0011);
+  float foam = smoothstep(.055, 0., back) * (.55 + .45 * sin(s * 320. + c * 17.)) + smoothstep(.86, 1., abs(c)) * .18 * (.5 + .5 * h);
+  vec3 body = vec3(.020, .105, .092) * (around(vec3(0., 1., 0.)) * .9 + uSunC * sun * .55 + uLampC * .06);
+  vec3 r = reflect(-v, n), g = normalize(v + uSun);
+  vec3 k = body + mirror(r, 1.2) * f * 1.5 + uSunC * sun * pow(max(dot(n, g), 0.), 190.) * 7. + foam * (around(n) * .75 + uSunC * sun * .5);
+  float a = clamp(.62 + f + foam, 0., 1.) * smoothstep(0., .012, back);
+  o = vec4(film(k) * a, a);
 }`;
 
 // ---------------------------------------------------------------- the water's surface, from above and from below

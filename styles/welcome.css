@@ -67,7 +67,7 @@ html[lang='ur'] .wel .w3-text .wel-h {
 
 /* --- the ride: four chapters in one room ----------------------------------- */
 html[data-motion='full'] .w3-wel.w3-home:not([data-plain]) {
-  block-size: 560svh;
+  block-size: 640svh;
 }
 .w3-wel .w3-text h2.h1 {
   font-size: clamp(2.125rem, min(3.7vw, 7.4svh), 4.25rem);
@@ -88,20 +88,130 @@ html[data-motion='full'] .w3-wel .w3-rail {
   background: var(--cu);
 }
 
-/* beside the letters there is no room for words: they stand below them */
+/* bright leaves and copper pass behind the words, so the shade beside them is deeper during the ride */
 @media (min-aspect-ratio: 1001/1000) {
-  .wel-word .w3-copy {
-    align-items: flex-end;
-    padding-block-end: clamp(28px, 9svh, 96px);
+  html[dir] .wel .w3-wel .w3-copy::before,
+  html[dir] .wel .wel-gate .w3-copy::before {
+    inset: 0 !important;
+    background: linear-gradient(90deg, rgb(4 20 12 / 0.9) 12%, rgb(4 20 12 / 0.74) 36%, rgb(4 20 12 / 0.34) 50%, transparent 66%) !important;
   }
-  .wel .wel-word .w3-copy::before,
-  html[dir] .wel .wel-word .w3-copy::before {
-    inset: 46% 0 0 !important;
-    background: linear-gradient(0deg, rgb(5 24 14 / 0.9) 45%, transparent) !important;
+  html[dir='rtl'] .wel .w3-wel .w3-copy::before,
+  html[dir='rtl'] .wel .wel-gate .w3-copy::before {
+    background: linear-gradient(270deg, rgb(4 20 12 / 0.9) 12%, rgb(4 20 12 / 0.74) 36%, rgb(4 20 12 / 0.34) 50%, transparent 66%) !important;
   }
-  .wel-word .w3-text {
-    gap: 10px;
-    max-inline-size: 60vw;
+}
+
+/* --- the gate: the field lies under the last stretch of the ride and is uncovered by a star ------------ */
+.wel-gate {
+  position: relative;
+  color: var(--ivory);
+}
+.wel-gate[data-gate] {
+  z-index: 2;
+  margin-block-start: -200svh;
+}
+html[data-motion='full'] .wel-gate[data-gate] .w3-ride:not([data-plain]) {
+  block-size: 340svh;
+  background: none;
+}
+.wel-gate .w3-text {
+  transition: opacity 0.5s, translate 0.8s var(--e-out);
+}
+.wel-gate[data-gate]:not([data-open]) :is(.w3-text, .w3-foot) {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 28px;
+}
+.wel:has(.wel-gate[data-opening]) .w3-wel .w3-text {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+/* the copper frame of the star */
+.wel-ring {
+  display: none;
+}
+.wel-gate[data-gate] .wel-ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.wel-ring svg {
+  position: sticky;
+  inset-block-start: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100svh;
+  overflow: hidden;
+}
+.wel-ring polygon {
+  fill: none;
+  stroke: var(--cu-hi);
+  stroke-width: 5;
+  stroke-linejoin: miter;
+  filter: drop-shadow(0 0 18px rgb(232 177 132 / 0.55));
+}
+
+/* --- how we grow ------------------------------------------------------------ */
+.wel-how {
+  padding-block: clamp(88px, 11vw, 176px);
+  background: var(--ivory);
+  color: var(--em);
+  --ink: var(--em);
+  --ink-2: #33513f;
+  scroll-margin-block-start: var(--head);
+}
+.wel-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 20px;
+  margin-block-start: clamp(40px, 5vw, 72px);
+  overflow-wrap: anywhere;
+}
+.wel-steps .pic {
+  aspect-ratio: 1;
+  isolation: isolate;
+  margin-block-end: 20px;
+  border-radius: 2px;
+  background: #e9e3d2;
+}
+.wel-steps .pic img {
+  mix-blend-mode: multiply;
+}
+.wel-steps b,
+.wel-steps span {
+  display: block;
+}
+.wel-steps b {
+  color: var(--em);
+}
+.wel-steps span {
+  margin-block-start: 6px;
+  color: var(--ink-2);
+}
+@media (min-width: 64em) {
+  .wel-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .wel-steps .pic {
+    aspect-ratio: 4 / 5;
+  }
+}
+/* the pictures rise one after the other */
+@supports (animation-timeline: view()) {
+  html[data-motion='full'] .wel-steps .pic img {
+    animation: wel-open linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+}
+@keyframes wel-open {
+  from {
+    scale: 1.28;
+  }
+  to {
+    scale: 1;
   }
 }
 

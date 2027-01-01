@@ -37,6 +37,8 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
 
   if (!e) { on.fail(); return { ask() {}, pause() {}, turn() {}, destroy() {} }; }
 
+  /** On the screen, and not behind another scene (`data-covered`, see components/welcome/Gate.tsx). */
+  const shown = () => seen && root.dataset.covered === undefined;
   const tooSmall = () => { stop(); setTimeout(() => !dead && on.fail()); };
   function measure() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -105,7 +107,7 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
     last = now;
     pace(ms);
     const dt = Math.min(ms / 1000, 0.05);
-    const moving = seen && !paused && !still && !document.hidden;
+    const moving = shown() && !paused && !still && !document.hidden;
     const s = clamp((scrollY - top) / Math.max(1, room), 0, room > 40 ? 1 : 0);
     n.dt = dt;
     if (!paused || n.intro < 1) { n.t += dt; n.intro = Math.min(1, n.intro + dt / BUILD); }
@@ -136,13 +138,13 @@ export function mountWorld(root: HTMLElement, name: ViewName, on: Hooks, first: 
     e!.draw(!(weak || sharp > 2) || count++ % 2 === 0);
     if (e!.lost) { stop(); on.fail(); return; }
     const calm = !leaving && dive < 0.001 && Math.abs(yawTo - yaw) + Math.abs(pitTo - pit) + Math.abs(s - n.hold) + Math.abs(turnTo - n.turn) < 0.0008;
-    if (moving || (seen && (!calm || n.intro < 1 || performance.now() < awake))) raf = requestAnimationFrame(tick);
+    if (moving || (shown() && (!calm || n.intro < 1 || performance.now() < awake))) raf = requestAnimationFrame(tick);
     else last = 0;
   }
   let awake = 0, leaving = 0, dive = 0;
   function kick(ms = 0) {
     awake = Math.max(awake, performance.now() + ms);
-    if (!raf && live && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); }
+    if (!raf && live && shown() && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); }
   }
   const stop = () => { live = false; cancelAnimationFrame(raf); raf = 0; };
 

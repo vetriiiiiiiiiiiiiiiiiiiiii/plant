@@ -431,14 +431,23 @@ for (const [label, w] of [['desktop', 1440], ['phone', 390]])
   }, { w });
 
 /* -------------------------------------------------------------- front page */
+test('The bare address opens in Arabic for everybody, and a chosen language is remembered', async (p, h) => {
+  await p.setExtraHTTPHeaders({ 'accept-language': 'en-GB,en' });
+  await h.go('/');
+  await h.at('/ar/welcome');
+  same(await p.evaluate(() => document.documentElement.dir), 'rtl', 'direction');
+  await h.click('English', '.langs');
+  await h.at('/en/welcome');
+  await h.go('/');
+  await h.at('/en/welcome');
+}, { w: 1440 });
 for (const [lang, w] of [['en', 1440], ['ar', 390], ['ur', 390]])
-  test(`Green front page in ${lang}: the bare address opens it, and every way on works`, async (p, h) => {
-    await p.setExtraHTTPHeaders({ 'accept-language': lang });
-    await h.go('/');
-    await h.at(`/${lang}/welcome`);
+  test(`Front page in ${lang}: every way on works`, async (p, h) => {
+    await h.go(`/${lang}/welcome`);
     const to = await p.$$eval('.wel a[href]', (e) => e.map((x) => x.getAttribute('href')));
-    for (const t of ['', '/c03', '/c08', '/farms', '/gifting', '/gifting#company', '/supplies', '#where']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
-    ok(/مزرع|Mazra/.test(await p.$eval('.wel-word h2', (e) => e.textContent)), 'the word is not explained');
+    for (const t of ['', '/c03', '/c08', '/farms', '/gifting', '/gifting#company', '/supplies', '#how']) ok(to.includes(t[0] === '#' ? t : `/${lang}${t}`), `no way to ${t || 'the homepage'}: ${to}`);
+    same(await p.$$eval('.wel-steps li', (e) => e.length), 4, 'steps of growing');
+    ok(!/Arabic word/.test(await h.text('.wel')), 'the name is explained to people who know the word');
     await h.press('.wel .wel-btn');
     await h.at(`/${lang}`);
     await h.go(`/${lang}/welcome`);
@@ -451,13 +460,27 @@ for (const [lang, w] of [['ar', 1440], ['en', 390]])
     await h.go(`/${lang}/welcome`);
     if (process.env.CALM) { same(await p.$$eval('.w3-wel .w3-text', (e) => e.filter((x) => x.checkVisibility()).length), 4, 'chapters without motion'); return; }
     await h.until(() => document.querySelector('.w3-wel')?.dataset.live !== undefined, 'the room did not come alive');
-    for (const [at, scene] of [[0.3, '2'], [0.6, '3'], [0.96, '4'], [0, '1']]) {
+    for (const [at, scene] of [[0.3, '2'], [0.55, '3'], [0.78, '4'], [0, '1']]) {
       await p.evaluate((at) => { const e = document.querySelector('.w3-wel'); scrollTo({ top: (e.offsetHeight - innerHeight) * at, behavior: 'instant' }); }, at);
       await h.until((s) => document.querySelector('.w3-wel').dataset.scene === s, `chapter ${scene} did not come`, scene);
       await wait(700);
       same(await p.$$eval('.w3-wel .w3-copy', (e) => e.filter((x) => x.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length), 1, `texts shown in chapter ${scene}`);
       if (scene === '4') same(await p.evaluate(() => { const e = document.querySelector('.w3-wel').__world.e; const set = new Set(Object.entries(e.meshes).filter(([k]) => k.startsWith('mazraa/')).map(([, m]) => m)); return e.parts.filter((x) => set.has(x.mesh) && x.show && x.size > 0.99 && Math.abs(x.turn) < 0.02).length; }), 5, 'pieces of the word in place');
+      if (scene === '3') { const g = await p.evaluate(() => { const e = document.querySelector('.w3-wel').__world.e; return { water: e.parts.find((x) => x.kind === 'stream').grow, plants: e.parts.filter((x) => x.kind === 'plant' && !x.on && x.show && x.grow > 0.8).length }; }); ok(g.water > 0.3 && g.plants >= 5, `the water has not made anything grow: ${JSON.stringify(g)}`); }
     }
+  }, { w });
+
+for (const [lang, w] of [['ar', 1440], ['ar', 390]])
+  test(`Star gate at ${w}: closed, half open, then the field fills the screen with its words`, async (p, h) => {
+    await h.go(`/${lang}/welcome`);
+    if (process.env.CALM) { ok(await p.$eval('.wel-gate', (e) => !e.hasAttribute('data-gate') && e.querySelector('.w3-text').checkVisibility()), 'the field is not simply the next picture'); return; }
+    await h.until(() => document.querySelector('.w3-wel')?.dataset.live !== undefined, 'the room did not come alive');
+    const to = (k) => p.evaluate((k) => { const e = document.querySelector('.wel-gate'); scrollTo({ top: e.getBoundingClientRect().top + scrollY + innerHeight * k, behavior: 'instant' }); }, k);
+    const cut = () => p.$eval('.wel-gate .w3-pin', (e) => e.style.clipPath), words = () => p.$eval('.wel-gate .w3-text', (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+    await to(0.45); await h.until(() => document.querySelector('.wel-gate .w3').dataset.live !== undefined, 'the field did not come alive'); await wait(300);
+    ok(/^polygon/.test(await cut()) && !(await words()), 'the star is not half open, or the words are there too early');
+    await to(1.3); await wait(900);
+    ok(!(await cut()) && (await words()), 'the field does not fill the screen');
   }, { w });
 
 /* ---------------------------------------------------------------- supplies */
